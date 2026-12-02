@@ -120,11 +120,12 @@ $parameters['intellectit_mcp_send_ignore_dnc'] = false;     // keep false, see b
 ```
 
 - The token also needs the opt-in scope `mcp:send`.
-- `mautic_send_email` without `confirm=true` sends nothing and returns the preview (recipients, exclusions, warnings, blockers). With `confirm=true` it also needs `expectedRecipientCount` (the `recipient_count` the preview showed) and `targetsHash` (the preview's `targets_hash`, which covers the email and the exact `contactIds`/`segmentIds`); a send whose recipients now differ, or whose selection differs from the previewed one, is refused.
+- `mautic_send_email` without `confirm=true` returns the preview, including a sample of up to 10 recipients, warnings and blockers. Confirm with the same selection, `expectedRecipientCount` from `recipient_count` and `targetsHash` from `targets_hash`. The hash covers the email, selected contact or segment IDs, and every resolved recipient ID and address within the cap. If any of these changes, preview again before confirming.
 - Email can also go out indirectly, outside this tier: steps added to running campaigns (needs `intellectit_mcp_live_campaign_edits`, off by default, and scope `mcp:campaigns:live`), contacts entering running campaigns through segments, and published point triggers.
 - Unpublished emails are never sent: a person publishes them in Mautic.
-- Target either contacts (`contactIds`) or segments (`segmentIds`, only the email's own segments, segment emails only).
-- Contacts on Do Not Contact and contacts without a valid address are skipped and named in the preview. `intellectit_mcp_send_ignore_dnc` overrides this for direct contact sends only (Mautic's segment sending always skips them). Do not enable it unless you are certain of your legal basis: emailing unsubscribed people can breach the Spam Act, GDPR and similar rules.
+- Target either contacts (`contactIds`) or the email's own segments (`segmentIds`, segment emails only). For segments, the tool selects eligible contacts in the requested segment order and by ascending contact ID within each segment. A contact in several selected segments counts once. If a confirmed recipient becomes ineligible before delivery, the tool skips them without adding a replacement.
+- Mautic's frequency limits still apply. The tool skips frequency-limited recipients because Mautic's deferred delivery would reload their addresses.
+- Contacts on Do Not Contact and contacts without a valid address are skipped. Direct contact previews identify excluded contacts. `intellectit_mcp_send_ignore_dnc` overrides Do Not Contact for direct contact sends only. Do not enable it unless you are certain of your legal basis: emailing unsubscribed people can breach the Spam Act, GDPR and similar rules.
 
 ## Development
 

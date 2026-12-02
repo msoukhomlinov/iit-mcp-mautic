@@ -57,6 +57,13 @@ wrongcount="$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactId
 grep -q 'expectedRecipientCount' <<<"$nocount" && grep -q 'you expected 2 recipients but 1' <<<"$wrongcount" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em")" == 0 ]] \
   && pass "confirm needs expectedRecipientCount, and a count that differs from the preview is refused (nothing sent)" || { echo "$nocount $wrongcount" | head -c 800; fail "expectedRecipientCount not enforced"; }
 
+# The contact ID and eligible count match, but the preview approved a different address.
+db_exec "UPDATE leads SET email = 'send-changed@example.com' WHERE id = $c_ok" >/dev/null
+address_changed="$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactIds\":[$c_ok],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$h_ok\"}")"
+grep -q 'targetsHash does not match' <<<"$address_changed" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em")" == 0 ]] \
+  && pass "confirmation refuses a changed address at the same count" || { echo "$address_changed"; fail "address binding"; }
+db_exec "UPDATE leads SET email = 'send-ok@example.com' WHERE id = $c_ok" >/dev/null
+
 sent="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactIds\":[$c_ok,$c_dnc],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$h_two\"}")")"
 jq -e '.sent == true and .sent_count == 1 and .failed_count == 0' <<<"$sent" >/dev/null \
   && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em AND lead_id = $c_ok")" == 1 && "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em AND lead_id = $c_dnc")" == 0 ]] \
@@ -112,6 +119,42 @@ jq -e '.pending_total >= 2 and .recipient_count == 1 and (.warnings | join(" ") 
 segsent="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_seg,\"segmentIds\":[$seg],\"confirm\":true,\"expectedRecipientCount\":2,\"targetsHash\":\"$(th $em_seg segmentIds $seg)\"}")")"
 jq -e '.sent == true and .sent_count >= 2' <<<"$segsent" >/dev/null && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_seg AND lead_id = $c_ok")" == 1 ]] \
   && pass "segment send with confirm reached the segment's contact" || { echo "$segsent" | head -c 700; fail "segment send"; }
+
+# A changed membership with the same cap and count requires a fresh preview.
+em_bound="$(mk_email 'Bound segment send' list 1 "$seg")"
+c_seg3="$(mk_contact send-seg3@example.com)"
+set_params '{"intellectit_mcp_send_max_recipients": 1, "intellectit_mcp_send_ignore_dnc": true}'
+h_bound="$(th "$em_bound" segmentIds "$seg")"
+api -X POST "$BASE/api/segments/$seg/contact/$c_ok/remove" >/dev/null
+api -X POST "$BASE/api/segments/$seg/contact/$c_seg3/add" >/dev/null
+bound_args="{\"emailId\":$em_bound,\"segmentIds\":[$seg],\"confirm\":true,\"expectedRecipientCount\":1"
+membership_changed="$(call "$send_token" mautic_send_email "$bound_args,\"targetsHash\":\"$h_bound\"}")"
+repreview="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_bound,\"segmentIds\":[$seg]}")")"
+jq -e --argjson id "$c_seg2" '.pending_total == 2 and .recipient_count == 1 and .recipients[0].id == $id' <<<"$repreview" >/dev/null \
+  && grep -q 'targetsHash does not match' <<<"$membership_changed" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_bound")" == 0 ]] \
+  && pass "segment membership changes invalidate confirmation at the same count" || { echo "$membership_changed $repreview"; fail "segment recipient binding"; }
+
+# A new DNC exclusion cannot silently substitute another recipient, even with the direct-send override on.
+api -X POST "$BASE/api/contacts/$c_seg2/dnc/email/add" -d reason=3 >/dev/null
+dnc_changed="$(call "$send_token" mautic_send_email "$bound_args,\"targetsHash\":\"$(jq -r .targets_hash <<<"$repreview")\"}")"
+grep -q 'targetsHash does not match' <<<"$dnc_changed" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_bound")" == 0 ]] \
+  && pass "a new segment DNC exclusion invalidates the previous confirmation" || { echo "$dnc_changed"; fail "segment DNC binding"; }
+c_seg4="$(mk_contact send-seg4@example.com)"
+api -X POST "$BASE/api/segments/$seg/contact/$c_seg4/add" >/dev/null
+bound_send="$(result "$(call "$send_token" mautic_send_email "$bound_args,\"targetsHash\":\"$(th "$em_bound" segmentIds "$seg")\"}")")"
+jq -e '.sent == true and .sent_count == 1 and .failed_count == 0' <<<"$bound_send" >/dev/null \
+  && [[ "$(db "SELECT lead_id FROM email_stats WHERE email_id = $em_bound")" == "$c_seg3" ]] \
+  && pass "fresh segment confirmation delivers only to the confirmed contact within the cap" || { echo "$bound_send"; fail "bounded segment delivery"; }
+
+# Mautic's frequency queue would resolve the address again on a later run.
+em_limited="$(mk_email 'Frequency-limited segment send' list 1 "$seg")"
+set_params '{"email_frequency_number": 1, "email_frequency_time": "DAY"}'
+limited_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_limited,\"segmentIds\":[$seg],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$(th "$em_limited" segmentIds "$seg")\"}")")"
+jq -e '.sent == true and .sent_count == 0 and .failed_count == 0' <<<"$limited_send" >/dev/null \
+  && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_limited")" == 0 ]] \
+  && [[ "$(db "SELECT COUNT(*) FROM message_queue WHERE channel = 'email' AND channel_id = $em_limited")" == 0 ]] \
+  && pass "frequency rules skip the confirmed recipient without replacement or deferred delivery" || { echo "$limited_send"; fail "frequency exclusion"; }
+set_params '{"intellectit_mcp_send_max_recipients": 100, "intellectit_mcp_send_ignore_dnc": false, "email_frequency_number": 0}'
 
 # A role that may see the segment and its own contacts, but not edit other people's contacts, cannot email the segment.
 srid="$(api -X POST "$BASE/api/roles/new" -d name='Sender (smoke)' -d isAdmin=0 \
