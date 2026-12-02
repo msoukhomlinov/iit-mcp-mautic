@@ -25,6 +25,8 @@ Counts and sizes are measured by `tests/functional/surface.sh` (see Budget).
 
 OAuth 2.1 (authorization code with PKCE, dynamic client registration) from `kopexa/mautic-oauth-bundle`; the token's subject becomes the Mautic user, so every call runs with that user's Mautic permissions. No shared service credential, no credentials in tool arguments.
 
+Cross-origin browser access to `/mcp` is opt-in through `intellectit_mcp_allowed_origins`. Preflight requires no bearer token. Every tool request requires one, including requests from listed origins.
+
 ## Write safety model
 
 1. Operator switches decide which tools exist (not registered when off).

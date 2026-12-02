@@ -43,10 +43,11 @@ A Mautic administrator can also ask the connected assistant to run `mautic_setup
 
 ### Operator settings
 
-All off by default. Set them in `config/local.php` (details in the sections below):
+Set these in `config/local.php`.
 
 | Parameter | Default | Effect |
 |---|---|---|
+| `intellectit_mcp_allowed_origins` | `[]` | allow listed browser origins to access `/mcp` across origins |
 | `intellectit_mcp_allow_write` | `false` | register the write tools (drafts, contacts, segments, scoring, campaign flows) |
 | `intellectit_mcp_live_campaign_edits` | `false` | allow changes to running campaigns (also scope `mcp:campaigns:live`) |
 | `intellectit_mcp_allow_send` / `_allow_segment_send` | `false` | register email sending / allow whole segments (scope `mcp:send`) |
@@ -54,6 +55,40 @@ All off by default. Set them in `config/local.php` (details in the sections belo
 | `intellectit_mcp_caller_mode` | `attended` | `unattended` for cron or agent callers: no questions to a person |
 | `intellectit_mcp_send_max_recipients` / `_send_max_per_hour` | 100 / 500 | per-call and rolling hourly send caps |
 | `intellectit_mcp_hidden_groups` | `[]` | hide tool groups your team does not use: any of `points`, `stages`, `projects`, `companies` (smaller context for the assistant; the instructions stop mentioning them) |
+
+For a cross-origin browser client, add its origin to the array in `config/local.php`, for example `$parameters['intellectit_mcp_allowed_origins'] = ['https://app.example.com', 'http://localhost:3000'];`. Use the exact browser origin (scheme, host and any non-default port, with no path or trailing slash), then run `php bin/console cache:clear`. The allowlist defaults to empty. Tool requests from every client require an OAuth bearer token.
+
+**Browser preflight on stock Mautic 7.2.3.** Mautic answers `OPTIONS` before the bundle and its global CORS middleware does not advertise the MCP session and protocol headers. If you opt in to cross-origin browser access, configure the reverse proxy to answer preflight for the exact `/mcp` path using the same allowlist. For example, with Nginx, put the `map` directives in `http` and the `location` in your existing Mautic `server` block. Keep the usual Mautic upstream and forwarded-header settings in this location.
+
+```nginx
+map $http_origin $mcp_allowed_origin {
+    default "";
+    ~^https://app\.example\.com$ $http_origin;
+    ~^http://localhost:3000$    $http_origin;
+}
+
+map "$request_method:$http_access_control_request_method" $mcp_preflight {
+    default 0;
+    ~^OPTIONS:.+$ 1;
+}
+
+location = /mcp {
+    if ($mcp_preflight) {
+        add_header Access-Control-Allow-Origin $mcp_allowed_origin;
+        add_header Access-Control-Allow-Methods "GET, POST, DELETE";
+        add_header Access-Control-Allow-Headers "Accept, Authorization, Content-Type, Last-Event-ID, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name";
+        add_header Vary Origin;
+        return 204;
+    }
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Authorization $http_authorization;
+    proxy_pass http://mautic_upstream;
+}
+```
+
+Nginx omits `Access-Control-Allow-Origin` when the origin is unlisted. If the client uses `Mcp-Param-*` headers, add the specific header names it uses to `Access-Control-Allow-Headers`. The bundle supplies the CORS headers on tool responses.
 
 Claude, ChatGPT and other MCP clients can:
 

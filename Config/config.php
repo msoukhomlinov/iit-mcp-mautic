@@ -30,6 +30,8 @@ return [
         ],
     ],
     'parameters' => [
+        // Exact HTTP(S) origins allowed by CORS on /mcp. Empty disables cross-origin browser access.
+        'intellectit_mcp_allowed_origins' => [],
         // Operator ceiling for write tools (everything that creates or changes
         // data). Off by default: they are not listed and cannot be called, whatever
         // scopes the token holds. Turn on with intellectit_mcp_allow_write=true.
