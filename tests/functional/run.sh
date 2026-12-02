@@ -68,4 +68,7 @@ source "$here/surface.sh"
 source "$here/verify.sh"
 # shellcheck source=tests/functional/gating.sh
 source "$here/gating.sh"
+# Keep the stateless contact fixture out of the session-based assertions.
+# shellcheck source=tests/functional/stateless.sh
+source "$here/stateless.sh"
 echo "all MCP checks passed"
