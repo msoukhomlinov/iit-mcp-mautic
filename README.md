@@ -176,7 +176,9 @@ $parameters['intellectit_mcp_send_ignore_dnc'] = false;     // keep false, see b
   Mautic's cron, running campaigns and their locks, roles;
   `scenarios.sh`: two realistic campaigns incl. a tracked email open;
   `contacts.sh`, `crm.sh`, `points.sh`, `stages.sh`, `topics.sh`, then
-  `insight.sh`, `send.sh`, `surface.sh` (served tools, instructions) and `gating.sh`). `setup.sh` (setup command and status tool, with Mautic's API setting off) and `inspector.sh` are run by hand.
+  `insight.sh`, `send.sh`, `surface.sh` (served tools, instructions) and `gating.sh`).
+  `stateless.sh` adds `2026-07-28` tool discovery, a read call, and a scope denial without a session ID.
+  `setup.sh` (setup command and status tool, with Mautic's API setting off) and `inspector.sh` are run by hand.
 - [kopexa-grc/mautic-stack](https://github.com/kopexa-grc/mautic-stack)
   only tests the integration in its image: discovery behind the public
   URL, MCP sessions across replicas, the operator switch via environment,

@@ -57,6 +57,8 @@ The duplicate finder counts normalized values across the newest 500,000 contacts
 
 `tests/functional/*.sh` install the plugin into a real Mautic 7.2 and drive it over HTTP: gating, scopes and roles, flows run by Mautic's cron, insights, sending (null mailer, delivery checked in `email_stats`), and the served surface (`surface.sh`). CI runs them on PHP 8.4 and 8.5.
 
+`run.sh` covers session-based `2025-06-18` and stateless `2026-07-28` requests. `stateless.sh` lists tools, reads a synthetic contact, and checks that a read-only token gets a write-scope denial. It sends per-request protocol metadata without an initialization handshake or session ID.
+
 ## Deviations from the IntellectIT MCP server standard
 
 See `SCOPING.md` section "Exceptions" (APPROVED and PENDING entries) and "Open gaps". Tool-surface size, tool-name prefix and stateful sessions are inherited from upstream and are pending the owner's decision.
