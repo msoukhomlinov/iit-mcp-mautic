@@ -12,7 +12,8 @@ here="$(dirname "$0")"
 install_mautic
 configure_oauth
 # Writes are off by default (gating.sh covers that); the other tests need them.
-set_params '{"intellectit_mcp_allow_write": true, "intellectit_mcp_live_campaign_edits": true}'
+set_params '{"intellectit_mcp_allow_write": true, "intellectit_mcp_live_campaign_edits": true,
+  "intellectit_mcp_allowed_origins": ["https://browser.example.test", "http://localhost:3000", "*"]}'
 start_server "$(cd "$here" && pwd)/fixtures/NullTransport.php"
 login >/dev/null
 
@@ -37,6 +38,8 @@ tools="$(mcp_post "$access" '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')"
 jq -e '(.result.tools | length) >= 55 and (.result | has("nextCursor") | not)' <<<"$tools" >/dev/null \
   && pass "tools/list: $(jq '.result.tools | length' <<<"$tools") tools on one page" || { echo "$tools" | head -c 600; fail "tools/list"; }
 
+# shellcheck source=tests/functional/cors.sh
+source "$here/cors.sh"
 # shellcheck source=tests/functional/core.sh
 source "$here/core.sh"
 # shellcheck source=tests/functional/scenarios.sh

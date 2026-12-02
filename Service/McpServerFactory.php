@@ -114,6 +114,9 @@ class McpServerFactory
         $factory  = new HttpFactory();
         $metadata = $this->resourceMetadata();
         $host     = (string) parse_url($this->oauth->issuer(), PHP_URL_HOST);
+        $origins  = $this->parameters->get('intellectit_mcp_allowed_origins', []);
+        $origins  = is_array($origins) ? array_filter($origins, static fn ($origin): bool => is_string($origin)
+            && (str_starts_with($origin, 'https://') || str_starts_with($origin, 'http://'))) : [];
 
         $validator = new JwtTokenValidator(
             issuer: $this->oauth->issuer(),
@@ -134,9 +137,8 @@ class McpServerFactory
             $factory,
             $this->logger,
             [
-                new CorsMiddleware(),
-                // Bearer tokens are never sent by browsers on their own, so
-                // any Origin may call; the Host must be this instance.
+                new CorsMiddleware(allowedOrigins: array_values($origins)),
+                // CORS controls browser access. The Host must be this instance and callers supply a bearer token.
                 new DnsRebindingProtectionMiddleware([$host], ['*'], $factory, $factory),
                 new ProtectedResourceMetadataMiddleware($metadata),
                 new AuthorizationMiddleware($validator, $metadata, $scopes, $factory, $factory),

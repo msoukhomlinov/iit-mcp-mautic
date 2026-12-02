@@ -16,6 +16,8 @@ MCP client --POST /mcp--> McpController
 
 Sessions are stored in the Mautic database (`<prefix>intellectit_mcp_sessions`), so several web replicas work.
 
+On `/mcp`, the SDK CORS middleware returns `Access-Control-Allow-Origin` for exact HTTP(S) origins listed in `intellectit_mcp_allowed_origins` (empty by default). At the bundle boundary, the transport answers `OPTIONS` without dispatching a tool. Stock Mautic 7.2.3 handles `OPTIONS` before that boundary, so deployments enabling cross-origin browser access need the MCP-specific proxy rule in [Operator settings](../README.md#operator-settings). Tool requests go through bearer-token validation and scope checks.
+
 ## Tiers (decided at server build time, per request)
 
 | Tier | Parameter (default) | Tools registered | Scope |
