@@ -92,6 +92,8 @@ client. OAuth 2.1 comes from
 
 Design and safety model: [SCOPING.md](SCOPING.md) and [docs/architecture.md](docs/architecture.md).
 
+`mautic_find_duplicate_contacts` scans the newest 500,000 contacts and returns up to `limit` groups, largest first. In each group, `contacts` is the full count within that scan, `contact_ids` lists up to 100 IDs in ascending order, and `contact_ids_truncated` is true when the group contains more than 100 contacts.
+
 
 > **Tool names:** every tool is prefixed `mautic_` (for example `mautic_get_contact`), unlike the upstream Kopexa bundle. Clients and prompts written for the upstream names must be updated.
 

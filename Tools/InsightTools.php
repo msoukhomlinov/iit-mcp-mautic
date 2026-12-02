@@ -26,6 +26,8 @@ class InsightTools
     /** mautic_find_duplicate_contacts looks at the newest this many contacts only. */
     private const DUPLICATE_SCAN_ROWS = 500000;
 
+    private const DUPLICATE_SAMPLE_IDS = 100;
+
     /** Statement time cap for mautic_find_duplicate_contacts, in milliseconds (MySQL only). */
     private const DUPLICATE_TIME_MS = 10000;
 
@@ -88,7 +90,7 @@ class InsightTools
     }
 
     /**
-     * Find contacts that share the same email, phone or mobile number (case and surrounding spaces ignored). Returns groups of contact IDs, largest first. Read-only: merging is done in Mautic.
+     * Find contacts that share the same email, phone or mobile number (case and surrounding spaces ignored). Returns groups largest first, each with a full count within the scan, up to 100 ascending contact IDs, and a truncation flag. Read-only: merging is done in Mautic.
      *
      * @param string $field Which field must match: email, phone or mobile
      * @param int    $limit Maximum number of groups
@@ -103,18 +105,24 @@ class InsightTools
         }
         $leads = $this->table('leads');
         $limit = min(max(1, $limit), 100);
-        // GROUP_CONCAT cuts at 1,024 bytes on MySQL by default and would corrupt the last id silently.
-        $this->db->executeStatement('SET SESSION group_concat_max_len = 1048576');
         // Budget: only the newest DUPLICATE_SCAN_ROWS contacts (walked on the primary key), and a
         // statement time cap on MySQL (the optimizer hint is a comment that MariaDB ignores).
         $rowBudget = self::DUPLICATE_SCAN_ROWS;
+        $sampleIds = self::DUPLICATE_SAMPLE_IDS;
         $timeMs    = self::DUPLICATE_TIME_MS;
         try {
             $rows = $this->db->fetchAllAssociative(
-                "SELECT /*+ MAX_EXECUTION_TIME($timeMs) */ LOWER(TRIM(v)) AS value, COUNT(*) AS contacts, GROUP_CONCAT(id ORDER BY id) AS ids
-                 FROM (SELECT id, $field AS v FROM $leads ORDER BY id DESC LIMIT $rowBudget) recent
-                 WHERE v IS NOT NULL AND TRIM(v) <> ''
-                 GROUP BY LOWER(TRIM(v)) HAVING COUNT(*) > 1 ORDER BY contacts DESC, value LIMIT $limit",
+                "WITH recent AS (
+                     SELECT id, LOWER(TRIM($field)) AS value FROM $leads ORDER BY id DESC LIMIT $rowBudget
+                 ), duplicate_groups AS (
+                     SELECT value, COUNT(*) AS contacts FROM recent WHERE value <> ''
+                     GROUP BY value HAVING COUNT(*) > 1 ORDER BY contacts DESC, value LIMIT $limit
+                 ), ranked_ids AS (
+                     SELECT g.value, g.contacts, r.id, ROW_NUMBER() OVER (PARTITION BY g.value ORDER BY r.id) AS id_position
+                     FROM duplicate_groups g JOIN recent r ON r.value = g.value
+                 )
+                 SELECT /*+ MAX_EXECUTION_TIME($timeMs) */ value, contacts, id FROM ranked_ids
+                 WHERE id_position <= $sampleIds ORDER BY contacts DESC, value, id",
             );
         } catch (\Doctrine\DBAL\Exception $e) {
             if (!str_contains($e->getMessage(), 'maximum statement execution time')) {
@@ -123,14 +131,23 @@ class InsightTools
             throw McpError::from(sprintf('Mautic did not finish the duplicate search within %d seconds; try again when the database is less busy.', intdiv($timeMs, 1000)));
         }
 
+        $groups = [];
+        foreach ($rows as $row) {
+            $value = $row['value'];
+            $count = (int) $row['contacts'];
+            $groups[$value] ??= [
+                'value'                 => $value,
+                'contacts'              => $count,
+                'contact_ids'           => [],
+                'contact_ids_truncated' => $count > $sampleIds,
+            ];
+            $groups[$value]['contact_ids'][] = (int) $row['id'];
+        }
+
         return [
             'field'  => $field,
-            'groups' => array_map(static fn (array $r): array => [
-                'value'       => $r['value'],
-                'contacts'    => (int) $r['contacts'],
-                'contact_ids' => array_map('intval', explode(',', (string) $r['ids'])),
-            ], $rows),
-            'hint'   => 'Review the contacts with mautic_get_contact, then merge them with mautic_merge_contacts if the destructive tier is on, otherwise in Mautic (contact list, select, Merge). Groups are capped by limit; only the newest 500,000 contacts are checked.',
+            'groups' => array_values($groups),
+            'hint'   => 'Review the contacts with mautic_get_contact, then merge them with mautic_merge_contacts if the destructive tier is on, otherwise in Mautic (contact list, select, Merge). Groups are capped by limit. Only the newest 500,000 contacts are checked, and contact_ids_truncated indicates when the group has more than 100 IDs.',
         ];
     }
 
