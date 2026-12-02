@@ -152,12 +152,13 @@ class SendTools
 
         /** @var Email $email */
         $email = $plan['email'];
+        $exclusions = array_intersect_key($preview, ['excluded' => true]);
         try {
             [$result, $budgetCount] = $this->deliver($email, $plan['recipients'], $plan['segmentGroups']);
         } catch (\Throwable $e) {
             // Mautic may have sent some before failing: count the planned recipients against the hourly limit.
             try {
-                $this->auth->audit('email', (int) $email->getId(), 'send', ['mode' => $preview['mode'], 'targets_hash' => $preview['targets_hash'], 'contactIds' => $contactIds, 'segmentIds' => $segmentIds, 'budget_count' => $preview['recipient_count'], 'error' => $e->getMessage()]);
+                $this->auth->audit('email', (int) $email->getId(), 'send', ['mode' => $preview['mode'], 'targets_hash' => $preview['targets_hash'], 'contactIds' => $contactIds, 'segmentIds' => $segmentIds, 'budget_count' => $preview['recipient_count'], 'error' => $e->getMessage()] + $exclusions);
             } catch (\Throwable $auditError) {
                 // the delivery error below matters more than a failed audit write; the hourly cap reads this audit row, so log it
                 $this->logger->error('MCP send audit write failed after a delivery error; the hourly cap does not count this send.', ['exception' => $auditError]);
@@ -175,17 +176,18 @@ class SendTools
                 'sent'         => $result['sent_count'],
                 'queued'       => $result['queued_count'],
                 'failed'       => $result['failed_count'],
+                'skipped'      => $result['skipped_count'],
                 'budget_count' => $budgetCount,
                 'cap'          => $preview['max_recipients_per_call'],
                 'dnc_override' => filter_var($this->parameters->get('intellectit_mcp_send_ignore_dnc', false), FILTER_VALIDATE_BOOLEAN),
-            ]);
+            ] + $exclusions);
         } catch (\Throwable $auditError) {
             // The hourly cap reads this audit row.
             $auditFailed = true;
             $this->logger->error('MCP send audit write failed; the hourly cap does not count this send.', ['exception' => $auditError]);
         }
 
-        return $result + ['email' => ['id' => $email->getId(), 'name' => $email->getName()]] + ($auditFailed ? ['audit' => 'failed'] : []);
+        return $result + $exclusions + ['email' => ['id' => $email->getId(), 'name' => $email->getName()]] + ($auditFailed ? ['audit' => 'failed'] : []);
     }
 
     /**
@@ -233,7 +235,10 @@ class SendTools
             $failures += $errors;
         }
 
-        $result = ['sent' => true, 'sent_count' => $sent, 'queued_count' => $queued, 'failed_count' => count($failures)];
+        $failed = count($failures);
+        // Confirmed recipients can drop out during the eligibility recheck or inside Mautic without an error.
+        $skipped = count($recipients) - $sent - $queued - $failed;
+        $result = ['sent' => true, 'sent_count' => $sent, 'queued_count' => $queued, 'failed_count' => $failed, 'skipped_count' => $skipped];
         if ($queued > 0) {
             $result['message'] = 'Mautic deferred recipients due to frequency limits. This tool removes any queue entries it creates because a retry would look up their addresses again.';
         }
@@ -303,7 +308,7 @@ class SendTools
         // Mautic can defer a recipient using an existing queue row without dispatching another event.
         $unrecorded = array_diff(array_keys($batch), $sentIds, array_keys($errors), $discarded);
         $stillQueued = [] === $unrecorded ? 0 : (int) $this->db->fetchOne(
-            'SELECT COUNT(DISTINCT lead_id) FROM '.MAUTIC_TABLE_PREFIX."message_queue WHERE channel = 'email' AND channel_id = :email AND lead_id IN (:ids) AND success = 0 AND attempts < max_attempts",
+            'SELECT COUNT(DISTINCT lead_id) FROM '.MAUTIC_TABLE_PREFIX."message_queue WHERE channel = 'email' AND channel_id = :email AND lead_id IN (:ids) AND success = 0 AND attempts < max_attempts AND status IN ('pending', 'rescheduled')",
             ['email' => $email->getId(), 'ids' => $unrecorded],
             ['ids' => ArrayParameterType::INTEGER],
         );

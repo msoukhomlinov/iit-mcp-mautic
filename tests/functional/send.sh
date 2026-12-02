@@ -183,7 +183,39 @@ jq -e '.sent == true and .sent_count == 0 and .queued_count == 1 and .failed_cou
   && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$after_mixed")" '.sent_last_hour == ($before + 1)' <<<"$after_pending" >/dev/null \
   && pass "a pre-existing queue entry is reported, retained, and charged under the existing hourly rule" \
   || { echo "$pending_send $pending_audit $after_pending"; fail "pre-existing frequency queue outcome and hourly budget"; }
+
+em_terminal="$(mk_email 'Terminal queue direct send' template 1)"
+db_exec "INSERT INTO message_queue (lead_id, channel, channel_id, priority, max_attempts, attempts, success, status, scheduled_date, options) VALUES
+  ($c_seg3, 'email', $em_terminal, 1, 3, 3, 0, 'rescheduled', NOW(), 'a:0:{}'),
+  ($c_hour, 'email', $em_terminal, 1, 3, 1, 1, 'sent', NOW(), 'a:0:{}'),
+  ($c_ok, 'email', $em_terminal, 1, 3, 1, 0, 'cancelled', NOW(), 'a:0:{}')" >/dev/null
+terminal_ids="$c_seg3,$c_hour,$c_ok"
+terminal_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_terminal,\"contactIds\":[$terminal_ids],\"confirm\":true,\"expectedRecipientCount\":3,\"targetsHash\":\"$(th "$em_terminal" contactIds "$terminal_ids")\"}")")"
+terminal_audit="$(db "SELECT details FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'email' AND object_id = $em_terminal AND action = 'send'")"
+after_terminal="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_terminal,\"contactIds\":[$c_seg3]}")")"
+jq -e '.sent_count == 0 and .queued_count == 0 and .failed_count == 0 and .skipped_count == 3' <<<"$terminal_send" >/dev/null \
+  && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_terminal")" == 0 ]] \
+  && [[ "$(db "SELECT COUNT(*) FROM message_queue WHERE channel = 'email' AND channel_id = $em_terminal")" == 3 ]] \
+  && php -r '$d = unserialize($argv[1]); exit((int) !(0 === $d["sent"] && 0 === $d["queued"] && 0 === $d["failed"] && 3 === $d["skipped"] && 3 === $d["budget_count"]));' "$terminal_audit" \
+  && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$after_pending")" '.sent_last_hour == ($before + 3)' <<<"$after_terminal" >/dev/null \
+  && pass "exhausted, completed, and cancelled queue rows are skipped, with all three recipients charged" \
+  || { echo "$terminal_send $terminal_audit $after_terminal"; fail "terminal frequency queue outcomes"; }
 set_params '{"email_frequency_number": 0}'
+
+em_partial="$(mk_email 'Partial transport failure' template 1)"
+c_fail="$(mk_contact send-test-transport-failure@example.com)"
+c_pass="$(mk_contact send-test-transport-success@example.com)"
+call "$send_token" mautic_send_email "{\"emailId\":$em_partial,\"contactIds\":[$c_hour],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$(th "$em_partial" contactIds "$c_hour")\"}" >/dev/null
+partial_preview="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_partial,\"contactIds\":[$c_pass,$c_fail,$c_dnc,$c_hour]}")")"
+partial_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_partial,\"contactIds\":[$c_pass,$c_fail,$c_dnc,$c_hour],\"confirm\":true,\"expectedRecipientCount\":2,\"targetsHash\":\"$(jq -r .targets_hash <<<"$partial_preview")\"}")")"
+partial_audit="$(db "SELECT details FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'email' AND object_id = $em_partial AND action = 'send' ORDER BY id DESC LIMIT 1")"
+after_partial="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_partial,\"contactIds\":[$c_fail]}")")"
+jq -e --arg fail "$c_fail" --argjson dnc "$c_dnc" --argjson prior "$c_hour" '.sent_count == 1 and .queued_count == 0 and .failed_count == 1 and .skipped_count == 0 and .excluded.do_not_contact == [$dnc] and .excluded.already_sent == [$prior] and (.failures[$fail] | contains("Synthetic mail transport failure"))' <<<"$partial_send" >/dev/null \
+  && [[ "$(db "SELECT lead_id FROM email_stats WHERE email_id = $em_partial AND lead_id IN ($c_pass,$c_fail)")" == "$c_pass" ]] \
+  && php -r '$d = unserialize($argv[1]); exit((int) !(1 === $d["sent"] && 0 === $d["queued"] && 1 === $d["failed"] && 0 === $d["skipped"] && 1 === $d["budget_count"] && [(int) $argv[2]] === $d["excluded"]["do_not_contact"] && [(int) $argv[3]] === $d["excluded"]["already_sent"]));' "$partial_audit" "$c_dnc" "$c_hour" \
+  && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$partial_preview")" '.sent_last_hour == ($before + 1)' <<<"$after_partial" >/dev/null \
+  && pass "mocked partial transport failure reports one failure and charges one recipient, with prior exclusions visible" \
+  || { echo "$partial_send $partial_audit $after_partial"; fail "partial transport failure and hourly budget"; }
 
 # A role that may see the segment and its own contacts, but not edit other people's contacts, cannot email the segment.
 srid="$(api -X POST "$BASE/api/roles/new" -d name='Sender (smoke)' -d isAdmin=0 \
