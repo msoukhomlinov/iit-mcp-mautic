@@ -48,6 +48,8 @@ Campaign steps added to running campaigns, contacts entering running campaigns t
 
 Read-only SQL: segment summary, duplicate finder (column whitelist, needs `lead:leads:viewother`), campaign health. Limits are clamped server-side.
 
+The duplicate finder counts normalized values across the newest 500,000 contacts, selects groups by descending count then value, and ranks IDs in the selected groups in the same SQL statement. It returns the first 100 IDs per group as integers and sets `contact_ids_truncated` when the count exceeds that cap.
+
 ## Testing
 
 `tests/functional/*.sh` install the plugin into a real Mautic 7.2 and drive it over HTTP: gating, scopes and roles, flows run by Mautic's cron, insights, sending (null mailer, delivery checked in `email_stats`), and the served surface (`surface.sh`). CI runs them on PHP 8.4 and 8.5.
