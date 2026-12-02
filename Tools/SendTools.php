@@ -4,28 +4,31 @@ declare(strict_types=1);
 
 namespace MauticPlugin\IntellectItMcpBundle\Tools;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Query\QueryBuilder;
+use Mautic\ChannelBundle\ChannelEvents;
+use Mautic\ChannelBundle\Event\MessageQueueEvent;
 use Psr\Log\LoggerInterface;
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\EmailBundle\Entity\Email;
 use Mautic\EmailBundle\Model\EmailModel;
 use Mautic\LeadBundle\Entity\DoNotContact as DncEntity;
 use Mautic\LeadBundle\Entity\Lead;
-use Mautic\LeadBundle\Entity\LeadList;
 use Mautic\LeadBundle\Model\DoNotContact;
 use Mautic\LeadBundle\Model\LeadModel;
-use Mautic\LeadBundle\Model\ListModel;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Real email sending (scope mcp:send, off unless intellectit_mcp_allow_send).
  * Every send is previewed first: mautic_send_email without confirm=true only
  * returns the preview. Do-Not-Contact contacts are excluded unless the
  * operator set intellectit_mcp_send_ignore_dnc (direct contact sends only:
- * Mautic's own segment sending always skips them). Publishing an email
+ * segment sends always skip them). Publishing an email
  * stays with a person: unpublished emails are never sent.
  */
 class SendTools
@@ -34,11 +37,11 @@ class SendTools
         private readonly McpUserContext $auth,
         private readonly EmailModel $emails,
         private readonly LeadModel $leads,
-        private readonly ListModel $segments,
         private readonly DoNotContact $dnc,
         private readonly CoreParametersHelper $parameters,
         private readonly Connection $db,
         private readonly LoggerInterface $logger,
+        private readonly EventDispatcherInterface $dispatcher,
     ) {
     }
 
@@ -83,14 +86,14 @@ class SendTools
     }
 
     /**
-     * Send an email to real recipients. Without confirm=true nothing is sent and the preview is returned. Check the preview (an attending person must see it and agree) and call again with confirm=true, expectedRecipientCount the preview's targets_hash and EXACTLY the same contactIds/segmentIds. The email must be published (a person publishes it in Mautic). Do-Not-Contact contacts and contacts who already got this email are skipped. Sends are capped per call; segment sends need an extra operator setting.
+     * Send an email to real recipients. Without confirm=true nothing is sent and the preview is returned. Check the preview (an attending person must see it and agree) and call again with confirm=true, the preview's recipient_count and targets_hash, and the same contactIds/segmentIds. The email must be published (a person publishes it in Mautic). Do-Not-Contact contacts and contacts who already got this email are skipped. Sends are capped per call; segment sends need an extra operator setting.
      *
      * @param int       $emailId    Email ID
      * @param list<int> $contactIds Contacts to email directly
      * @param list<int> $segmentIds Segments of a segment email (must be segments the email is assigned to)
      * @param bool      $confirm    true = really send what the preview shows
      * @param int|null  $expectedRecipientCount With confirm=true: the recipient_count the preview showed. The send is refused if the recipients now differ.
-     * @param string    $targetsHash With confirm=true: the targets_hash the preview showed. The send is refused if the contactIds/segmentIds differ from the previewed ones.
+     * @param string    $targetsHash With confirm=true: the preview's targets_hash, binding the selection and the resolved recipient IDs and addresses.
      *
      * @return array<string, mixed>
      */
@@ -135,7 +138,7 @@ class SendTools
 
         if ('' === $targetsHash || !hash_equals($preview['targets_hash'], $targetsHash)) {
             $this->auth->audit('email', $emailId, 'send_blocked', ['mode' => $preview['mode'], 'reason' => 'targets_hash', 'targets_hash' => $targetsHash]);
-            throw McpError::from(sprintf('Not sent: targetsHash does not match these contactIds/segmentIds. Preview this exact selection and confirm with its targets_hash (%s).', $preview['targets_hash']));
+            throw McpError::from('Not sent: targetsHash does not match the current selection and resolved recipients. Preview again and confirm with the new targets_hash.');
         }
         if (null === $expectedRecipientCount) {
             throw McpError::from(sprintf('Pass expectedRecipientCount (the preview shows %d) to confirm this send.', $preview['recipient_count']));
@@ -148,7 +151,7 @@ class SendTools
         /** @var Email $email */
         $email = $plan['email'];
         try {
-            $result = $this->deliver($email, $plan, $preview);
+            $result = $this->deliver($email, $plan['recipients'], $plan['segmentGroups']);
         } catch (\Throwable $e) {
             // Mautic may have sent some before failing: count the planned recipients against the hourly limit.
             try {
@@ -182,33 +185,100 @@ class SendTools
     }
 
     /**
-     * @param array<string, mixed> $plan
-     * @param array<string, mixed> $preview
+     * @param array<int, array<string, mixed>> $recipients
+     * @param array<int, list<int>>            $segmentGroups
      *
      * @return array<string, mixed>
      */
-    private function deliver(Email $email, array $plan, array $preview): array
+    private function deliver(Email $email, array $recipients, array $segmentGroups): array
     {
-        if ('segments' === $preview['mode']) {
-            [$sent, $failed] = $this->emails->sendEmailToLists($email, $plan['lists'], $plan['cap']);
-            $result          = ['sent' => true, 'sent_count' => (int) $sent, 'failed_count' => (int) $failed];
-        } else {
-            $errors = $this->emails->sendEmail($email, $plan['recipients'], [
+        $sent = 0;
+        $failures = [];
+        foreach ($segmentGroups ?: [0 => array_keys($recipients)] as $segmentId => $ids) {
+            $batch = array_intersect_key($recipients, array_flip($ids));
+            $options = [
                 'source'        => ['mcp', 0],
                 'allowResends'  => false,
                 'ignoreDNC'     => filter_var($this->parameters->get('intellectit_mcp_send_ignore_dnc', false), FILTER_VALIDATE_BOOLEAN),
                 'return_errors' => true,
-            ]);
+            ];
+            if ($segmentId) {
+                // Recheck exclusions without filling gaps or substituting a changed address.
+                $current = $this->segmentPendingQuery($email, [$segmentId])
+                    ->select('l.id', 'l.email')
+                    ->andWhere('l.id IN (:confirmedIds)')
+                    ->setParameter('confirmedIds', $ids, ArrayParameterType::INTEGER)
+                    ->executeQuery()->fetchAllKeyValue();
+                $batch = array_filter($batch, static fn (array $r): bool => ($current[$r['id']] ?? null) === $r['email']);
+                $options = [
+                    'source'        => ['email', $email->getId()],
+                    'listId'        => $segmentId,
+                    'customHeaders' => ['Precedence' => 'Bulk', 'X-EMAIL-ID' => $email->getId()],
+                    'ignoreDNC'     => false,
+                ] + $options;
+            }
+            if ([] === $batch) {
+                continue;
+            }
+            [$errors, $deferred] = $this->sendBatch($email, $batch, $options);
             if (false === $errors) {
                 throw McpError::from('Mautic did not send the email.');
             }
-            $failed = is_array($errors) ? count($errors) : 0;
-            $result = ['sent' => true, 'sent_count' => count($plan['recipients']) - $failed, 'failed_count' => $failed];
-            if ($failed > 0) {
-                $result['failures'] = array_slice(array_map('strval', $errors), 0, 10, true);
-            }
+            $errors = is_array($errors) ? $errors : [];
+            $sent += count($batch) - count($errors) - $deferred;
+            $failures += $errors;
+        }
+
+        $result = ['sent' => true, 'sent_count' => $sent, 'failed_count' => count($failures)];
+        if ([] !== $failures && [] === $segmentGroups) {
+            $result['failures'] = array_map('strval', array_slice($failures, 0, 10, true));
         }
         return $result;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $batch
+     * @param array<string, mixed>            $options
+     *
+     * @return array{mixed, int}
+     */
+    private function sendBatch(Email $email, array $batch, array $options): array
+    {
+        $queuedIds = [];
+        $capture = static function (MessageQueueEvent $event) use ($email, $batch, &$queuedIds): void {
+            $message = $event->getMessageQueue();
+            if ('email' === $message->getChannel() && $email->getId() === (int) $message->getChannelId()
+                && 0 === $message->getMaxAttempts() && isset($batch[$message->getLead()?->getId()])) {
+                $queuedIds[] = $message->getId();
+            }
+        };
+        $this->dispatcher->addListener(ChannelEvents::MESSAGE_QUEUED, $capture);
+        try {
+            // Mautic's frequency queue reloads contact addresses. Keep frequency limits without scheduling delivery.
+            $errors = $this->emails->sendEmail($email, $batch, ['email_attempts' => 0] + $options);
+        } finally {
+            $this->dispatcher->removeListener(ChannelEvents::MESSAGE_QUEUED, $capture);
+            if ([] !== $queuedIds) {
+                $this->db->executeStatement(
+                    'DELETE FROM '.MAUTIC_TABLE_PREFIX.'message_queue WHERE id IN (:ids)',
+                    ['ids' => $queuedIds],
+                    ['ids' => ArrayParameterType::INTEGER],
+                );
+            }
+        }
+
+        return [$errors, count($queuedIds)];
+    }
+
+    /** @param list<int> $segmentIds */
+    private function segmentPendingQuery(Email $email, array $segmentIds): QueryBuilder
+    {
+        return $this->emails->getRepository()->getEmailPendingQuery(
+            $email->getId(),
+            $email->getRelatedEntityIds(),
+            $segmentIds,
+            sendStopDate: $email->isSegmentEmail() && !$email->getContinueSending() ? $email->getPublishUp() : null,
+        );
     }
 
     /**
@@ -227,7 +297,7 @@ class SendTools
         $ids    = $this->db->fetchFirstColumn(
             "SELECT DISTINCT lead_id FROM {$prefix}email_stats WHERE email_id = :email AND lead_id IN (:ids)",
             ['email' => $emailId, 'ids' => $contactIds],
-            ['ids' => \Doctrine\DBAL\ArrayParameterType::INTEGER],
+            ['ids' => ArrayParameterType::INTEGER],
         );
 
         return array_fill_keys(array_map('intval', $ids), true);
@@ -254,7 +324,7 @@ class SendTools
      * @param list<int> $contactIds
      * @param list<int> $segmentIds
      *
-     * @return array{preview: array<string, mixed>, email: Email, recipients: list<array<string, mixed>>, lists: list<LeadList>, cap: int}
+     * @return array{preview: array<string, mixed>, email: Email, recipients: array<int, array<string, mixed>>, segmentGroups: array<int, list<int>>}
      */
     private function plan(RequestContext $context, int $emailId, array $contactIds, array $segmentIds, string $leadAction): array
     {
@@ -276,9 +346,9 @@ class SendTools
             $blockers[] = 'The email is not published. A person must publish it in Mautic first.';
         }
 
-        $recipients = [];
-        $lists      = [];
-        $preview    = ['email' => ['id' => $email->getId(), 'name' => $email->getName(), 'subject' => $email->getSubject(), 'published' => $email->isPublished()], 'max_recipients_per_call' => $cap];
+        $recipients    = [];
+        $segmentGroups = [];
+        $preview       = ['email' => ['id' => $email->getId(), 'name' => $email->getName(), 'subject' => $email->getSubject(), 'published' => $email->isPublished()], 'max_recipients_per_call' => $cap];
 
         if ([] !== $contactIds) {
             if (count($contactIds) > $cap) {
@@ -293,7 +363,8 @@ class SendTools
                     throw McpError::from(sprintf('Contact %d not found.', $id));
                 }
                 $this->auth->requireEntityAccess($context, $lead, 'lead:leads', $leadAction);
-                if (false === filter_var((string) $lead->getEmail(), FILTER_VALIDATE_EMAIL)) {
+                $address = $lead->getEmail();
+                if (false === filter_var($address, FILTER_VALIDATE_EMAIL)) {
                     $excluded['no_valid_email'][] = $id;
                     continue;
                 }
@@ -306,9 +377,9 @@ class SendTools
                     $excluded['already_sent'][] = $id;
                     continue;
                 }
-                $fields       = array_merge($lead->getProfileFields(), ['id' => $id]); // profile fields carry id as a string
+                $fields = array_merge($lead->getProfileFields(), ['id' => $id, 'email' => $address]);
                 $fields['owner_id'] = $lead->getOwner()?->getId();
-                $recipients[] = $fields;
+                $recipients[$id] = $fields;
             }
             if ($ignoreDnc) {
                 $warnings[] = 'The operator setting intellectit_mcp_send_ignore_dnc is on: contacts on the Do Not Contact list are NOT excluded.';
@@ -316,8 +387,6 @@ class SendTools
             $preview += [
                 'mode'             => 'contacts',
                 'targets'          => ['contactIds' => $contactIds],
-                'recipient_count'  => count($recipients),
-                'recipients'       => array_map(static fn (array $r): array => ['id' => $r['id'], 'email' => $r['email'] ?? null], array_slice($recipients, 0, 10)),
                 'excluded'         => $excluded,
             ];
             if ([] === $recipients && [] === $blockers) {
@@ -336,7 +405,6 @@ class SendTools
             foreach ($email->getLists() as $list) {
                 $assigned[(int) $list->getId()] = $list;
             }
-            $pending = 0;
             $perList = [];
             foreach ($segmentIds as $sid) {
                 if (!isset($assigned[$sid])) {
@@ -344,26 +412,47 @@ class SendTools
                 }
                 $this->auth->requireEntityAccess($context, $assigned[$sid], 'lead:lists', 'view');
                 $count     = (int) $this->emails->getPendingLeads($email, $sid, true);
-                $pending  += $count;
                 $perList[] = ['segment_id' => $sid, 'name' => $assigned[$sid]->getName(), 'pending_contacts' => $count];
-                $lists[]   = $assigned[$sid];
+                $lastId = 0;
+                while (count($recipients) < $cap) {
+                    $limit = $cap - count($recipients);
+                    $batch = $this->segmentPendingQuery($email, [$sid])
+                        ->andWhere('l.id > :lastId')->setParameter('lastId', $lastId)
+                        ->orderBy('l.id', 'ASC')->setMaxResults($limit)
+                        ->executeQuery()->fetchAllAssociative();
+                    foreach ($batch as $lead) {
+                        $lastId = $lead['id'] = (int) $lead['id'];
+                        if (!isset($recipients[$lastId]) && false !== filter_var($lead['email'], FILTER_VALIDATE_EMAIL)) {
+                            $recipients[$lastId] = $lead;
+                            $segmentGroups[$sid][] = $lastId;
+                        }
+                    }
+                    if (count($batch) < $limit) {
+                        break;
+                    }
+                }
             }
+            $pending = count($perList) === 1 ? $perList[0]['pending_contacts'] : (int) $this->emails->getPendingLeads($email, $segmentIds, true);
             $preview += [
                 'mode'             => 'segments',
                 'targets'          => ['segmentIds' => $segmentIds],
-                'recipient_count'  => min($pending, $cap),
                 'pending_total'    => $pending,
                 'segments'         => $perList,
-                'note'             => 'Pending contacts exclude Do Not Contact and people who already got this email. A contact in several segments may be counted twice here but is emailed once.',
+                'note'             => 'Mautic pending counts apply its segment exclusions. Delivery skips invalid addresses and includes each contact at most once.',
             ];
             $warnings[] = 'Once a person publishes a segment email, Mautic\'s own broadcast (mautic:broadcasts:send, run by cron) can also send it to ALL its segments, outside the per-call and hourly caps of this tool.';
             if ($pending > $cap) {
-                $warnings[] = sprintf('%d contacts are pending but one call sends at most %d; repeat the call for the rest.', $pending, $cap);
+                $warnings[] = sprintf('%d contacts are pending but one call sends at most %d; preview again to send to any remaining eligible contacts.', $pending, $cap);
             }
-            if (0 === $pending && [] === $blockers) {
+            if ([] === $recipients && [] === $blockers) {
                 $blockers[] = 'No pending recipients.';
             }
         }
+
+        $identities = array_values(array_map(static fn (array $r): array => ['id' => $r['id'], 'email' => $r['email']], $recipients));
+        $preview['recipient_count'] = count($identities);
+        $preview['recipients'] = array_slice($identities, 0, 10);
+        $preview['targets_hash'] = hash('sha256', json_encode([$emailId, $preview['targets'], $identities], JSON_THROW_ON_ERROR));
 
         $perHour = max(0, (int) $this->parameters->get('intellectit_mcp_send_max_per_hour', 500));
         if ($perHour > 0) {
@@ -374,14 +463,11 @@ class SendTools
             }
         }
 
-        $preview['targets_hash'] = substr(hash('sha256', json_encode([$emailId, $preview['targets']])), 0, 16);
-
         return [
-            'preview'    => $preview + ['warnings' => $warnings, 'blockers' => $blockers, 'can_send' => [] === $blockers],
-            'email'      => $email,
-            'recipients' => $recipients,
-            'lists'      => $lists,
-            'cap'        => $cap,
+            'preview'       => $preview + ['warnings' => $warnings, 'blockers' => $blockers, 'can_send' => [] === $blockers],
+            'email'         => $email,
+            'recipients'    => $recipients,
+            'segmentGroups' => $segmentGroups,
         ];
     }
 }
