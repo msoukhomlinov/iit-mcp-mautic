@@ -308,7 +308,7 @@ class SendTools
         // Mautic can defer a recipient using an existing queue row without dispatching another event.
         $unrecorded = array_diff(array_keys($batch), $sentIds, array_keys($errors), $discarded);
         $stillQueued = [] === $unrecorded ? 0 : (int) $this->db->fetchOne(
-            'SELECT COUNT(DISTINCT lead_id) FROM '.MAUTIC_TABLE_PREFIX."message_queue WHERE channel = 'email' AND channel_id = :email AND lead_id IN (:ids) AND success = 0 AND attempts < max_attempts AND status IN ('pending', 'rescheduled')",
+            'SELECT COUNT(DISTINCT lead_id) FROM '.MAUTIC_TABLE_PREFIX."message_queue WHERE channel = 'email' AND channel_id = :email AND lead_id IN (:ids) AND success = 0 AND attempts < max_attempts",
             ['email' => $email->getId(), 'ids' => $unrecorded],
             ['ids' => ArrayParameterType::INTEGER],
         );

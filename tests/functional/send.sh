@@ -169,36 +169,35 @@ jq -e '.sent == true and .sent_count == 1 and .queued_count == 1 and .failed_cou
   && pass "direct send records one send and one frequency deferral, charging one recipient" \
   || { echo "$mixed_send $mixed_audit $after_mixed"; fail "direct delivery outcomes and hourly budget"; }
 
-# Mautic reuses a matching queue entry without emitting another MESSAGE_QUEUED event.
+# Mautic reuses existing rows and can retry any unsuccessful row with attempts left.
 em_pending="$(mk_email 'Already queued direct send' template 1)"
-db_exec "INSERT INTO message_queue (lead_id, channel, channel_id, priority, max_attempts, attempts, success, status, scheduled_date, options) VALUES ($c_seg3, 'email', $em_pending, 1, 3, 0, 0, 'pending', DATE_ADD(NOW(), INTERVAL 1 DAY), 'a:0:{}')" >/dev/null
+db_exec "INSERT INTO message_queue (lead_id, channel, channel_id, priority, max_attempts, attempts, success, status, scheduled_date, options) VALUES ($c_seg3, 'email', $em_pending, 1, 3, 1, 0, 'cancelled', NOW(), 'a:0:{}')" >/dev/null
 pending_id="$(db "SELECT id FROM message_queue WHERE channel_id = $em_pending AND lead_id = $c_seg3")"
 pending_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_pending,\"contactIds\":[$c_seg3],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$(th "$em_pending" contactIds "$c_seg3")\"}")")"
 pending_audit="$(db "SELECT details FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'email' AND object_id = $em_pending AND action = 'send'")"
 after_pending="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_pending,\"contactIds\":[$c_seg3]}")")"
-jq -e '.sent == true and .sent_count == 0 and .queued_count == 1 and .failed_count == 0' <<<"$pending_send" >/dev/null \
+jq -e '.sent == true and .sent_count == 0 and .queued_count == 1 and .failed_count == 0 and .skipped_count == 0' <<<"$pending_send" >/dev/null \
   && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_pending")" == 0 ]] \
   && [[ "$(db "SELECT id FROM message_queue WHERE channel_id = $em_pending AND lead_id = $c_seg3")" == "$pending_id" ]] \
-  && php -r '$d = unserialize($argv[1]); exit((int) !(0 === $d["sent"] && 1 === $d["queued"] && 0 === $d["failed"] && 1 === $d["budget_count"]));' "$pending_audit" \
+  && php -r '$d = unserialize($argv[1]); exit((int) !(0 === $d["sent"] && 1 === $d["queued"] && 0 === $d["failed"] && 0 === $d["skipped"] && 1 === $d["budget_count"]));' "$pending_audit" \
   && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$after_mixed")" '.sent_last_hour == ($before + 1)' <<<"$after_pending" >/dev/null \
-  && pass "a pre-existing queue entry is reported, retained, and charged under the existing hourly rule" \
+  && pass "an unsuccessful queue row with retries left is reported as queued, retained, and charged" \
   || { echo "$pending_send $pending_audit $after_pending"; fail "pre-existing frequency queue outcome and hourly budget"; }
 
 em_terminal="$(mk_email 'Terminal queue direct send' template 1)"
 db_exec "INSERT INTO message_queue (lead_id, channel, channel_id, priority, max_attempts, attempts, success, status, scheduled_date, options) VALUES
   ($c_seg3, 'email', $em_terminal, 1, 3, 3, 0, 'rescheduled', NOW(), 'a:0:{}'),
-  ($c_hour, 'email', $em_terminal, 1, 3, 1, 1, 'sent', NOW(), 'a:0:{}'),
-  ($c_ok, 'email', $em_terminal, 1, 3, 1, 0, 'cancelled', NOW(), 'a:0:{}')" >/dev/null
-terminal_ids="$c_seg3,$c_hour,$c_ok"
-terminal_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_terminal,\"contactIds\":[$terminal_ids],\"confirm\":true,\"expectedRecipientCount\":3,\"targetsHash\":\"$(th "$em_terminal" contactIds "$terminal_ids")\"}")")"
+  ($c_hour, 'email', $em_terminal, 1, 3, 1, 1, 'sent', NOW(), 'a:0:{}')" >/dev/null
+terminal_ids="$c_seg3,$c_hour"
+terminal_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_terminal,\"contactIds\":[$terminal_ids],\"confirm\":true,\"expectedRecipientCount\":2,\"targetsHash\":\"$(th "$em_terminal" contactIds "$terminal_ids")\"}")")"
 terminal_audit="$(db "SELECT details FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'email' AND object_id = $em_terminal AND action = 'send'")"
 after_terminal="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_terminal,\"contactIds\":[$c_seg3]}")")"
-jq -e '.sent_count == 0 and .queued_count == 0 and .failed_count == 0 and .skipped_count == 3' <<<"$terminal_send" >/dev/null \
+jq -e '.sent_count == 0 and .queued_count == 0 and .failed_count == 0 and .skipped_count == 2' <<<"$terminal_send" >/dev/null \
   && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_terminal")" == 0 ]] \
-  && [[ "$(db "SELECT COUNT(*) FROM message_queue WHERE channel = 'email' AND channel_id = $em_terminal")" == 3 ]] \
-  && php -r '$d = unserialize($argv[1]); exit((int) !(0 === $d["sent"] && 0 === $d["queued"] && 0 === $d["failed"] && 3 === $d["skipped"] && 3 === $d["budget_count"]));' "$terminal_audit" \
-  && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$after_pending")" '.sent_last_hour == ($before + 3)' <<<"$after_terminal" >/dev/null \
-  && pass "exhausted, completed, and cancelled queue rows are skipped, with all three recipients charged" \
+  && [[ "$(db "SELECT COUNT(*) FROM message_queue WHERE channel = 'email' AND channel_id = $em_terminal")" == 2 ]] \
+  && php -r '$d = unserialize($argv[1]); exit((int) !(0 === $d["sent"] && 0 === $d["queued"] && 0 === $d["failed"] && 2 === $d["skipped"] && 2 === $d["budget_count"]));' "$terminal_audit" \
+  && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$after_pending")" '.sent_last_hour == ($before + 2)' <<<"$after_terminal" >/dev/null \
+  && pass "exhausted and completed queue rows are skipped, with both recipients charged" \
   || { echo "$terminal_send $terminal_audit $after_terminal"; fail "terminal frequency queue outcomes"; }
 set_params '{"email_frequency_number": 0}'
 
