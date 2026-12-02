@@ -112,7 +112,7 @@ class ContactTools
     }
 
     /**
-     * Create or update contacts (up to 100 per call), matched by email and the other unique fields: existing contacts are updated, new ones created. Optionally add them all to segments. Do-Not-Contact status can only be added to (contact flag unsubscribe=true, for contacts who asked to be removed from emails); it is never removed or changed. Call with dryRun first when adding to segments: live_effects lists running campaigns and segment emails these contacts would get.
+     * Create or update contacts (up to 100 per call), matched by email and the other unique fields: existing contacts are updated, new ones created. A row whose unique fields match multiple contacts fails in both dry runs and writes. Optionally add contacts to segments. Do-Not-Contact status can only be added to (contact flag unsubscribe=true, for contacts who asked to be removed from emails); it is never removed or changed. Call with dryRun first when adding to segments: live_effects lists running campaigns and segment emails these contacts would get.
      *
      * @param list<array<string, mixed>> $contacts   Contacts: {email, fields, tags}
      * @param list<int>                  $segmentIds Add every contact to these segments
@@ -154,7 +154,7 @@ class ContactTools
                 }
                 $seen[$key] = $i;
 
-                $lead  = $this->leads->checkForDuplicateContact($data);
+                $lead  = $this->resolveUpsertContact($data);
                 $isNew = !$lead->getId();
                 if ($isNew) {
                     $this->auth->require($context, 'lead:leads:create');
@@ -470,6 +470,45 @@ class ContactTools
             "SELECT lead_id FROM {$prefix}lead_lists_leads WHERE leadlist_id = ? AND manually_removed = 0 AND lead_id IN (?)",
             [$segmentId, $ids], [ParameterType::INTEGER, ArrayParameterType::INTEGER]
         ));
+    }
+
+    /** @param array<string, mixed> $data */
+    private function resolveUpsertContact(array $data): Lead
+    {
+        $new = new Lead();
+        $this->leads->setFieldValues($new, $data, false, false);
+        $uniqueFields = $this->uniqueFields->getFieldsWithUniqueIdentifier();
+        $unique = [];
+        foreach ($new->getFields() as $group) {
+            foreach (array_intersect_key($group, $uniqueFields) as $alias => $field) {
+                if (!empty($field['value'])) {
+                    $unique[$alias] = $field['value'];
+                }
+            }
+        }
+        if ([] === $unique) {
+            return $new;
+        }
+
+        $repository = $this->leads->getRepository();
+        $matches = $repository->getLeadsByUniqueFields($unique, limit: 2);
+        $matchIds = array_fill_keys(array_map(fn (Lead $match): int => (int) $match->getId(), $matches), true);
+        if (count($unique) > 1 && 'andWhere' === $repository->getUniqueIdentifiersWherePart()) {
+            // An AND lookup can hide conflicting identifiers on separate contacts.
+            foreach ($unique as $alias => $value) {
+                foreach ($repository->getLeadIdsByUniqueFields([$alias => $value], limit: 2) as $match) {
+                    $matchIds[$match['id']] = true;
+                }
+                if (count($matchIds) > 1) {
+                    break;
+                }
+            }
+        }
+        if (count($matchIds) > 1) {
+            throw McpError::from('Contact match conflict: unique identifiers match multiple contacts.');
+        }
+
+        return $matches[0] ?? $new;
     }
 
     /**

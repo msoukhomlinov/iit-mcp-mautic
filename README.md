@@ -105,6 +105,8 @@ $parameters['intellectit_mcp_allow_write'] = true;
 
 Token scopes (`mcp:write`, `mcp:contacts:write`, `mcp:campaigns:live`) still apply on top of this. The send tools are a separate tier (see below). Delete and merge are a further tier (see Sending email, below); a raw-API tool is not built.
 
+`mautic_upsert_contacts` reports a failed row when its unique identifiers match more than one contact. Dry runs and writes both report the conflict, and the conflicting row leaves the matched contacts untouched. Correct the identifiers on that row before retrying it.
+
 ## Sending email (opt-in)
 
 `mautic_preview_email_send` and `mautic_send_email` can email real recipients. They are **off by default** and are not even listed until an operator turns them on in `config/local.php`:
