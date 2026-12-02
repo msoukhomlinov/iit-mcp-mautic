@@ -150,11 +150,40 @@ jq -e '.sent == true and .sent_count == 1 and .failed_count == 0' <<<"$bound_sen
 em_limited="$(mk_email 'Frequency-limited segment send' list 1 "$seg")"
 set_params '{"email_frequency_number": 1, "email_frequency_time": "DAY"}'
 limited_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_limited,\"segmentIds\":[$seg],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$(th "$em_limited" segmentIds "$seg")\"}")")"
-jq -e '.sent == true and .sent_count == 0 and .failed_count == 0' <<<"$limited_send" >/dev/null \
+jq -e '.sent == true and .sent_count == 0 and .queued_count == 1 and .failed_count == 0' <<<"$limited_send" >/dev/null \
   && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_limited")" == 0 ]] \
   && [[ "$(db "SELECT COUNT(*) FROM message_queue WHERE channel = 'email' AND channel_id = $em_limited")" == 0 ]] \
-  && pass "frequency rules skip the confirmed recipient without replacement or deferred delivery" || { echo "$limited_send"; fail "frequency exclusion"; }
-set_params '{"intellectit_mcp_send_max_recipients": 100, "intellectit_mcp_send_ignore_dnc": false, "email_frequency_number": 0}'
+  && pass "segment send reports a frequency deferral without scheduling later delivery" || { echo "$limited_send"; fail "frequency exclusion"; }
+
+set_params '{"intellectit_mcp_send_max_recipients": 100, "intellectit_mcp_send_ignore_dnc": false}'
+em_mixed="$(mk_email 'Mixed frequency direct send' template 1)"
+mixed_preview="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_mixed,\"contactIds\":[$c_seg3,$c_hour]}")")"
+mixed_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_mixed,\"contactIds\":[$c_seg3,$c_hour],\"confirm\":true,\"expectedRecipientCount\":2,\"targetsHash\":\"$(jq -r .targets_hash <<<"$mixed_preview")\"}")")"
+mixed_audit="$(db "SELECT details FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'email' AND object_id = $em_mixed AND action = 'send'")"
+after_mixed="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_mixed,\"contactIds\":[$c_seg3]}")")"
+jq -e '.sent == true and .sent_count == 1 and .queued_count == 1 and .failed_count == 0' <<<"$mixed_send" >/dev/null \
+  && [[ "$(db "SELECT lead_id FROM email_stats WHERE email_id = $em_mixed")" == "$c_hour" ]] \
+  && [[ "$(db "SELECT COUNT(*) FROM message_queue WHERE channel = 'email' AND channel_id = $em_mixed")" == 0 ]] \
+  && php -r '$d = unserialize($argv[1]); exit((int) !(1 === $d["sent"] && 1 === $d["queued"] && 0 === $d["failed"] && 1 === $d["budget_count"]));' "$mixed_audit" \
+  && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$mixed_preview")" '.sent_last_hour == ($before + 1)' <<<"$after_mixed" >/dev/null \
+  && pass "direct send records one send and one frequency deferral, charging one recipient" \
+  || { echo "$mixed_send $mixed_audit $after_mixed"; fail "direct delivery outcomes and hourly budget"; }
+
+# Mautic reuses a matching queue entry without emitting another MESSAGE_QUEUED event.
+em_pending="$(mk_email 'Already queued direct send' template 1)"
+db_exec "INSERT INTO message_queue (lead_id, channel, channel_id, priority, max_attempts, attempts, success, status, scheduled_date, options) VALUES ($c_seg3, 'email', $em_pending, 1, 3, 0, 0, 'pending', DATE_ADD(NOW(), INTERVAL 1 DAY), 'a:0:{}')" >/dev/null
+pending_id="$(db "SELECT id FROM message_queue WHERE channel_id = $em_pending AND lead_id = $c_seg3")"
+pending_send="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em_pending,\"contactIds\":[$c_seg3],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$(th "$em_pending" contactIds "$c_seg3")\"}")")"
+pending_audit="$(db "SELECT details FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'email' AND object_id = $em_pending AND action = 'send'")"
+after_pending="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em_pending,\"contactIds\":[$c_seg3]}")")"
+jq -e '.sent == true and .sent_count == 0 and .queued_count == 1 and .failed_count == 0' <<<"$pending_send" >/dev/null \
+  && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em_pending")" == 0 ]] \
+  && [[ "$(db "SELECT id FROM message_queue WHERE channel_id = $em_pending AND lead_id = $c_seg3")" == "$pending_id" ]] \
+  && php -r '$d = unserialize($argv[1]); exit((int) !(0 === $d["sent"] && 1 === $d["queued"] && 0 === $d["failed"] && 1 === $d["budget_count"]));' "$pending_audit" \
+  && jq -e --argjson before "$(jq '.sent_last_hour' <<<"$after_mixed")" '.sent_last_hour == ($before + 1)' <<<"$after_pending" >/dev/null \
+  && pass "a pre-existing queue entry is reported, retained, and charged under the existing hourly rule" \
+  || { echo "$pending_send $pending_audit $after_pending"; fail "pre-existing frequency queue outcome and hourly budget"; }
+set_params '{"email_frequency_number": 0}'
 
 # A role that may see the segment and its own contacts, but not edit other people's contacts, cannot email the segment.
 srid="$(api -X POST "$BASE/api/roles/new" -d name='Sender (smoke)' -d isAdmin=0 \
