@@ -11,7 +11,9 @@ use Mautic\ChannelBundle\ChannelEvents;
 use Mautic\ChannelBundle\Event\MessageQueueEvent;
 use Psr\Log\LoggerInterface;
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use Mautic\EmailBundle\EmailEvents;
 use Mautic\EmailBundle\Entity\Email;
+use Mautic\EmailBundle\Event\EmailStatEvent;
 use Mautic\EmailBundle\Model\EmailModel;
 use Mautic\LeadBundle\Entity\DoNotContact as DncEntity;
 use Mautic\LeadBundle\Entity\Lead;
@@ -150,12 +152,13 @@ class SendTools
 
         /** @var Email $email */
         $email = $plan['email'];
+        $exclusions = array_intersect_key($preview, ['excluded' => true]);
         try {
-            $result = $this->deliver($email, $plan['recipients'], $plan['segmentGroups']);
+            [$result, $budgetCount] = $this->deliver($email, $plan['recipients'], $plan['segmentGroups']);
         } catch (\Throwable $e) {
             // Mautic may have sent some before failing: count the planned recipients against the hourly limit.
             try {
-                $this->auth->audit('email', (int) $email->getId(), 'send', ['mode' => $preview['mode'], 'targets_hash' => $preview['targets_hash'], 'contactIds' => $contactIds, 'segmentIds' => $segmentIds, 'sent' => (int) $preview['recipient_count'], 'failed' => 0, 'error' => $e->getMessage()]);
+                $this->auth->audit('email', (int) $email->getId(), 'send', ['mode' => $preview['mode'], 'targets_hash' => $preview['targets_hash'], 'contactIds' => $contactIds, 'segmentIds' => $segmentIds, 'budget_count' => $preview['recipient_count'], 'error' => $e->getMessage()] + $exclusions);
             } catch (\Throwable $auditError) {
                 // the delivery error below matters more than a failed audit write; the hourly cap reads this audit row, so log it
                 $this->logger->error('MCP send audit write failed after a delivery error; the hourly cap does not count this send.', ['exception' => $auditError]);
@@ -171,28 +174,33 @@ class SendTools
                 'contactIds'   => $contactIds,
                 'segmentIds'   => $segmentIds,
                 'sent'         => $result['sent_count'],
+                'queued'       => $result['queued_count'],
                 'failed'       => $result['failed_count'],
+                'skipped'      => $result['skipped_count'],
+                'budget_count' => $budgetCount,
                 'cap'          => $preview['max_recipients_per_call'],
                 'dnc_override' => filter_var($this->parameters->get('intellectit_mcp_send_ignore_dnc', false), FILTER_VALIDATE_BOOLEAN),
-            ]);
+            ] + $exclusions);
         } catch (\Throwable $auditError) {
-            // sentInLastHour reads this audit row: without it the hourly cap misses this send.
+            // The hourly cap reads this audit row.
             $auditFailed = true;
             $this->logger->error('MCP send audit write failed; the hourly cap does not count this send.', ['exception' => $auditError]);
         }
 
-        return $result + ['email' => ['id' => $email->getId(), 'name' => $email->getName()]] + ($auditFailed ? ['audit' => 'failed'] : []);
+        return $result + $exclusions + ['email' => ['id' => $email->getId(), 'name' => $email->getName()]] + ($auditFailed ? ['audit' => 'failed'] : []);
     }
 
     /**
      * @param array<int, array<string, mixed>> $recipients
      * @param array<int, list<int>>            $segmentGroups
      *
-     * @return array<string, mixed>
+     * @return array{array<string, mixed>, int}
      */
     private function deliver(Email $email, array $recipients, array $segmentGroups): array
     {
         $sent = 0;
+        $queued = 0;
+        $budgetCount = 0;
         $failures = [];
         foreach ($segmentGroups ?: [0 => array_keys($recipients)] as $segmentId => $ids) {
             $batch = array_intersect_key($recipients, array_flip($ids));
@@ -220,54 +228,92 @@ class SendTools
             if ([] === $batch) {
                 continue;
             }
-            [$errors, $deferred] = $this->sendBatch($email, $batch, $options);
-            if (false === $errors) {
-                throw McpError::from('Mautic did not send the email.');
-            }
-            $errors = is_array($errors) ? $errors : [];
-            $sent += count($batch) - count($errors) - $deferred;
+            [$errors, $recorded, $deferred, $discarded] = $this->sendBatch($email, $batch, $options);
+            $sent += $recorded;
+            $queued += $deferred;
+            $budgetCount += count($batch) - count($errors) - $discarded;
             $failures += $errors;
         }
 
-        $result = ['sent' => true, 'sent_count' => $sent, 'failed_count' => count($failures)];
+        $failed = count($failures);
+        // Confirmed recipients can drop out during the eligibility recheck or inside Mautic without an error.
+        $skipped = count($recipients) - $sent - $queued - $failed;
+        $result = ['sent' => true, 'sent_count' => $sent, 'queued_count' => $queued, 'failed_count' => $failed, 'skipped_count' => $skipped];
+        if ($queued > 0) {
+            $result['message'] = 'Mautic deferred recipients due to frequency limits. This tool removes any queue entries it creates because a retry would look up their addresses again.';
+        }
         if ([] !== $failures && [] === $segmentGroups) {
             $result['failures'] = array_map('strval', array_slice($failures, 0, 10, true));
         }
-        return $result;
+
+        return [$result, $budgetCount];
     }
 
     /**
      * @param array<int, array<string, mixed>> $batch
      * @param array<string, mixed>            $options
      *
-     * @return array{mixed, int}
+     * @return array{array<int, string>, int, int, int}
      */
     private function sendBatch(Email $email, array $batch, array $options): array
     {
         $queuedIds = [];
-        $capture = static function (MessageQueueEvent $event) use ($email, $batch, &$queuedIds): void {
+        $captureQueue = static function (MessageQueueEvent $event) use ($email, $batch, &$queuedIds): void {
             $message = $event->getMessageQueue();
+            $leadId = $message->getLead()?->getId();
             if ('email' === $message->getChannel() && $email->getId() === (int) $message->getChannelId()
-                && 0 === $message->getMaxAttempts() && isset($batch[$message->getLead()?->getId()])) {
-                $queuedIds[] = $message->getId();
+                && 0 === $message->getMaxAttempts() && isset($batch[$leadId])) {
+                $queuedIds[$message->getId()] = $leadId;
             }
         };
-        $this->dispatcher->addListener(ChannelEvents::MESSAGE_QUEUED, $capture);
+        $statIds = [];
+        [$source, $sourceId] = $options['source'];
+        $captureStats = static function (EmailStatEvent $event) use ($source, $sourceId, $batch, &$statIds): void {
+            foreach ($event->getStats() as $stat) {
+                if ($source === $stat->getSource() && $sourceId === $stat->getSourceId()
+                    && isset($batch[$stat->getLead()?->getId()])) {
+                    $statIds[] = $stat->getId();
+                }
+            }
+        };
+        $this->dispatcher->addListener(ChannelEvents::MESSAGE_QUEUED, $captureQueue);
+        $this->dispatcher->addListener(EmailEvents::ON_EMAIL_STAT_POST_SAVE, $captureStats);
         try {
             // Mautic's frequency queue reloads contact addresses. Keep frequency limits without scheduling delivery.
             $errors = $this->emails->sendEmail($email, $batch, ['email_attempts' => 0] + $options);
         } finally {
-            $this->dispatcher->removeListener(ChannelEvents::MESSAGE_QUEUED, $capture);
+            $this->dispatcher->removeListener(ChannelEvents::MESSAGE_QUEUED, $captureQueue);
+            $this->dispatcher->removeListener(EmailEvents::ON_EMAIL_STAT_POST_SAVE, $captureStats);
             if ([] !== $queuedIds) {
                 $this->db->executeStatement(
                     'DELETE FROM '.MAUTIC_TABLE_PREFIX.'message_queue WHERE id IN (:ids)',
-                    ['ids' => $queuedIds],
+                    ['ids' => array_keys($queuedIds)],
                     ['ids' => ArrayParameterType::INTEGER],
                 );
             }
         }
 
-        return [$errors, count($queuedIds)];
+        if (false === $errors) {
+            throw McpError::from('Mautic did not send the email.');
+        }
+        // Mautic saves stats before transport and removes failed sends when it flushes.
+        $sentIds = [] === $statIds ? [] : $this->db->fetchFirstColumn(
+            'SELECT DISTINCT lead_id FROM '.MAUTIC_TABLE_PREFIX.'email_stats WHERE id IN (:ids)',
+            ['ids' => $statIds],
+            ['ids' => ArrayParameterType::INTEGER],
+        );
+
+        $errors = array_intersect_key(is_array($errors) ? $errors : [], $batch);
+        $discarded = array_unique($queuedIds);
+        // Mautic can defer a recipient using an existing queue row without dispatching another event.
+        $unrecorded = array_diff(array_keys($batch), $sentIds, array_keys($errors), $discarded);
+        $stillQueued = [] === $unrecorded ? 0 : (int) $this->db->fetchOne(
+            'SELECT COUNT(DISTINCT lead_id) FROM '.MAUTIC_TABLE_PREFIX."message_queue WHERE channel = 'email' AND channel_id = :email AND lead_id IN (:ids) AND success = 0 AND attempts < max_attempts",
+            ['email' => $email->getId(), 'ids' => $unrecorded],
+            ['ids' => ArrayParameterType::INTEGER],
+        );
+
+        return [$errors, count($sentIds), count($discarded) + $stillQueued, count($discarded)];
     }
 
     /** @param list<int> $segmentIds */
@@ -303,8 +349,8 @@ class SendTools
         return array_fill_keys(array_map('intval', $ids), true);
     }
 
-    /** Recipients sent through this plugin in the last hour, from the audit log (all users). */
-    private function sentInLastHour(): int
+    /** Send budget used in the last hour, from the audit log (all users). */
+    private function sendBudgetUsedInLastHour(): int
     {
         $prefix = defined('MAUTIC_TABLE_PREFIX') ? (string) MAUTIC_TABLE_PREFIX : '';
         $rows   = $this->db->fetchFirstColumn(
@@ -314,7 +360,7 @@ class SendTools
         $sum = 0;
         foreach ($rows as $details) {
             $decoded = @unserialize((string) $details, ['allowed_classes' => false]); // the audit log stores details serialized
-            $sum    += is_array($decoded) ? (int) ($decoded['sent'] ?? 0) : 0;
+            $sum    += is_array($decoded) ? (int) ($decoded['budget_count'] ?? $decoded['sent'] ?? 0) : 0;
         }
 
         return $sum;
@@ -456,10 +502,10 @@ class SendTools
 
         $perHour = max(0, (int) $this->parameters->get('intellectit_mcp_send_max_per_hour', 500));
         if ($perHour > 0) {
-            $already = $this->sentInLastHour();
+            $already = $this->sendBudgetUsedInLastHour();
             $preview += ['sent_last_hour' => $already, 'max_recipients_per_hour' => $perHour];
             if ($already + (int) $preview['recipient_count'] > $perHour) {
-                $blockers[] = sprintf('Hourly limit: %d already sent in the last hour, this send adds %d, the limit is %d (intellectit_mcp_send_max_per_hour). Try again later.', $already, $preview['recipient_count'], $perHour);
+                $blockers[] = sprintf('Hourly limit: %d recipients already counted in the last hour, this send needs room for %d, the limit is %d (intellectit_mcp_send_max_per_hour). Try again later.', $already, $preview['recipient_count'], $perHour);
             }
         }
 

@@ -63,7 +63,7 @@ Rule, reason, approver, date. "PENDING" means inherited from upstream and not ye
 - Audit has no approver record beyond the audit-log row; a `send_preview` row records that a preview happened, not who agreed to it.
 - No per-day send limit (per-call and per-hour only; the hourly count comes from the audit log).
 - The raw-API passthrough tool was considered and skipped by the owner (2026-11-07): the named tools cover the work and a passthrough widens the surface.
-- Contact merge, delete and the hourly send limit are built. Confirmed sends hold a database lock (`GET_LOCK`) so the hourly check and its audit row cannot interleave; a send that fails midway is counted at its planned size.
+- Contact merge, delete and the hourly send limit are built. Confirmed sends hold a database lock (`GET_LOCK`) across the hourly check and audit write. The audit records sent, frequency-deferred, failed and skipped counts separately from the hourly charge. Discarded deferrals and reported recipient errors are excluded from that charge. A send that throws midway is charged at its planned size.
 - No `composer audit` step in CI: the package has no lock file; its dependencies resolve inside Mautic.
 - The protocol check is the MCP Inspector CLI (v2.10.1, `tests/functional/inspector.sh`, run by hand: it downloads the Inspector); there is no full conformance suite beyond it and the JSON-RPC functional suite.
 
