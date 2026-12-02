@@ -28,6 +28,10 @@ Sessions are stored in the Mautic database (`<prefix>intellectit_mcp_sessions`),
 
 Related tools are merged behind an `action` or `type` parameter (`mautic_change_segment_contacts`, `mautic_change_company_contacts`, `mautic_change_project_items`, `mautic_campaign_step_types`, `mautic_point_action_types`, `mautic_point_trigger_event_types`); each is a thin dispatcher over the original methods. `McpServerFactory::server()` filters the registration list by these switches. A tool that is not registered does not appear in `tools/list` and answers "Tool not found".
 
+## Contact upserts (`Tools/ContactTools.php`)
+
+Dry runs and writes share contact resolution. The resolver uses Mautic's normalized values for published unique contact fields. If those identifiers match multiple distinct contacts, the row fails before any changes are applied. When Mautic requires all identifiers to match for an update, the conflict check evaluates identifiers individually. The result uses the existing `failed` status and omits matched contact IDs.
+
 ## Sending (`Tools/SendTools.php`)
 
 1. `plan()` builds the recipient list and blockers for either contacts or the email's own segments. Contacts must be viewable (preview) or editable (send) by the user; segments additionally need `lead:leads:viewother`/`editother`.

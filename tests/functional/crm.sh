@@ -6,7 +6,7 @@
 # console, db).
 
 echo "MCP CRM package (fields, companies, dynamic segments)"
-f="$(result "$(call "$contacts_token" mautic_create_contact_field '{"label":"Twenty ID","alias":"twenty_id"}')")"
+f="$(result "$(call "$contacts_token" mautic_create_contact_field '{"label":"Twenty ID","alias":"twenty_id","unique":true}')")"
 again="$(result "$(call "$contacts_token" mautic_create_contact_field '{"label":"Twenty ID","alias":"twenty_id"}')")"
 sel="$(result "$(call "$contacts_token" mautic_create_contact_field '{"label":"Deal stage","type":"select","options":["Lead","Qualified","Won"]}')")"
 arr="$(result "$(call "$contacts_token" mautic_create_contact_field '{"label":"ARR","alias":"arr","type":"number","object":"company"}')")"
@@ -18,6 +18,29 @@ up="$(result "$(call "$contacts_token" mautic_upsert_contacts '{"contacts":[{"em
 ada="$(api "$BASE/api/contacts/$ada_id" | jq '.contact')"
 jq -e '.counts.updated == 1' <<<"$up" >/dev/null && jq -e '.fields.all.twenty_id == "tw-1" and .fields.all.deal_stage == "Qualified" and .points == 42' <<<"$ada" >/dev/null \
   && pass "mautic_upsert_contacts writes custom fields and points" || { echo "$up" | head -c 600; jq -c '{points, f: .fields.all | {twenty_id, deal_stage}}' <<<"$ada"; fail "custom fields / points"; }
+
+fixtures="$(result "$(call "$contacts_token" mautic_upsert_contacts '{"contacts":[
+  {"email":"crm-fixture-a@example.test","fields":{"twenty_id":"fixture-a","firstname":"Fixture A"}},
+  {"email":"crm-fixture-b@example.test","fields":{"twenty_id":"fixture-b","firstname":"Fixture B"}}
+]}')")"
+jq -e '.counts.created == 2' <<<"$fixtures" >/dev/null || { echo "$fixtures"; fail "contact match fixtures"; }
+fixture_a="$(jq -r '.results[0].id' <<<"$fixtures")"
+fixture_b="$(jq -r '.results[1].id' <<<"$fixtures")"
+fixture_snapshot() { db "SELECT id, email, twenty_id, firstname FROM leads WHERE id IN ($fixture_a, $fixture_b) ORDER BY id"; }
+before="$(fixture_snapshot)"
+for dry_run in true false; do
+  conflict="$(result "$(call "$contacts_token" mautic_upsert_contacts "{\"dryRun\":$dry_run,\"contacts\":[
+    {\"email\":\"crm-fixture-a@example.test\",\"fields\":{\"twenty_id\":\"fixture-b\"}},
+    {\"email\":\"crm-fixture-b@example.test\",\"fields\":{\"twenty_id\":\"fixture-b\"}}
+  ]}")")"
+  jq -e --argjson dry "$dry_run" --argjson id "$fixture_b" '.dry_run == $dry
+    and .counts == {"created": 0, "updated": 0, "unchanged": 1, "failed": 1}
+    and (.results[0] | .index == 0 and .status == "failed" and (.error | contains("Contact match conflict")) and (has("id") | not))
+    and (.results[1] | .index == 1 and .status == "unchanged" and .id == $id)' <<<"$conflict" >/dev/null \
+    && [[ "$(fixture_snapshot)" == "$before" ]] \
+    && pass "contact upsert (dryRun=$dry_run) rejects an ambiguous row and preserves both contacts" \
+    || { echo "$conflict"; fixture_snapshot; fail "contact match conflict (dryRun=$dry_run)"; }
+done
 
 comp="$(result "$(call "$contacts_token" mautic_upsert_companies "{\"companies\":[{\"fields\":{\"companyname\":\"Kopexa Smoke AG\",\"companycity\":\"Kiel\",\"arr\":120000},\"contactIds\":[$ada_id]},{\"fields\":{\"companycity\":\"no name\"}}]}")")"
 coid="$(jq -r '.results[0].id' <<<"$comp")"
