@@ -5,7 +5,7 @@ description: Package check script, functional shell test suites run against a re
 tags: [testing, ci, release, versioning]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-17T00:16:34.909Z
+    at: 2026-12-04T16:23:44.242Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -15,7 +15,7 @@ sources:
     resource: repo://release-please-config.json
   - id: openwiki-source-b5cc96a24e4e1972c0672ff6
     resource: repo://tests/functional/run.sh
-generated: { by: "openwiki/0.9.0", at: "2026-11-17T00:16:34.909Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-04T16:23:44.242Z" }
 ---
 
 # Testing, CI and release
@@ -35,9 +35,9 @@ A static check that needs `php` and `composer`. It:
 
 ## Functional tests
 
-`tests/functional/run.sh` installs a real Mautic 7 (`install_mautic`), configures OAuth, then sets the parameters `intellectit_mcp_allow_write` and `intellectit_mcp_live_campaign_edits` to true (the other tests need writes; gating is covered separately), starts a server and logs in. It first checks RFC 9728 metadata, that an unauthenticated call returns 401 with a `WWW-Authenticate` header containing `resource_metadata`, and that a forged token is rejected. It then initializes a session, asserts `tools/list` returns a single page (no `nextCursor`), and sources the topic scripts in order; later scripts reuse IDs created by earlier ones.
+`tests/functional/run.sh` installs a real Mautic 7 (`install_mautic`), configures OAuth, then sets the parameters `intellectit_mcp_allow_write` and `intellectit_mcp_live_campaign_edits` to true (the other tests need writes; gating is covered separately) and `intellectit_mcp_allowed_origins` to two valid origins plus a `*` entry (used to show the wildcard grants nothing; see [server-and-request-flow.md](../architecture/server-and-request-flow.md#transport-middleware-and-token-validation)), starts a server and logs in. It first checks RFC 9728 metadata, that an unauthenticated call returns 401 with a `WWW-Authenticate` header containing `resource_metadata`, and that a forged token is rejected. It then initializes a session, asserts `tools/list` returns a single page (no `nextCursor`), and sources the topic scripts in order; later scripts reuse IDs created by earlier ones.
 
-Order: `core.sh`, `scenarios.sh`, `contacts.sh`, `crm.sh`, `points.sh`, `stages.sh`, `topics.sh`, `insight.sh`, `send.sh`, `review.sh`, `destructive.sh`, `surface.sh`, `verify.sh`, `gating.sh`. Tests use tokens with different scope sets (read only, contacts-write, campaigns:live) to exercise [scope enforcement](../architecture/capability-gating.md).
+Order: `cors.sh` (browser preflight and bearer-token checks), `core.sh`, `scenarios.sh`, `contacts.sh`, `crm.sh`, `points.sh`, `stages.sh`, `topics.sh`, `insight.sh`, `send.sh`, `review.sh`, `destructive.sh`, `surface.sh`, `verify.sh`, `gating.sh`, and last `stateless.sh` (sessionless protocol requests, kept last so its contact fixture stays out of the session-based assertions). Tests use tokens with different scope sets (read only, contacts-write, campaigns:live) to exercise [scope enforcement](../architecture/capability-gating.md).
 
 Two scripts are separate entry points: `setup.sh` covers the [setup command and status tool](setup.md) on a fresh install, and `inspector.sh` is manual only (needs `npx`). Shared helpers live in `tests/functional/lib.sh`.
 

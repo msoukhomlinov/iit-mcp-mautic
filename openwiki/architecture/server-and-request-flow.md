@@ -5,7 +5,7 @@ description: How an MCP request travels through routes, McpController, McpServer
 tags: [architecture, http, oauth, sessions, errors]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-17T00:16:34.909Z
+    at: 2026-12-04T16:23:44.242Z
 sources:
   - id: openwiki-source-b0ee022fd73f8d5b24347cb4
     resource: repo://Config/config.php
@@ -19,7 +19,9 @@ sources:
     resource: repo://Service/McpServerFactory.php
   - id: openwiki-source-3a4b610f8deef9c04161a844
     resource: repo://Service/McpUserContext.php
-generated: { by: "openwiki/0.9.0", at: "2026-11-17T00:16:34.909Z" }
+  - id: openwiki-source-2cb787f648b400dae444db1a
+    resource: repo://tests/functional/stateless.sh
+generated: { by: "openwiki/0.9.0", at: "2026-12-04T16:23:44.242Z" }
 ---
 
 # Server and request flow
@@ -54,6 +56,7 @@ Because the server object is rebuilt on every request, nothing is held in PHP me
 
 `McpServerFactory::transport` stacks, in order: CORS, DNS-rebinding protection, protected-resource-metadata handling, and authorization.
 
+- **CORS:** `CorsMiddleware` receives the `intellectit_mcp_allowed_origins` parameter (default and meaning in [capability-gating.md](capability-gating.md#operator-parameters)). Entries that are not strings starting with `https://` or `http://` are dropped, so a wildcard entry grants nothing. A listed origin still needs a valid bearer token for `tools/call`.
 - **DNS rebinding:** the allowed host is the host of the OAuth issuer; any `Origin` is allowed, on the stated reasoning that browsers never send bearer tokens on their own.
 - **Token validation** is offline: a `JwtTokenValidator` checks RS256 signatures against the authorization server's public key (keyed by its key ID), the issuer, and the audience (the MCP resource URL), requires token type `at+jwt`, and allows 30 seconds of clock leeway.
 - Per-tool scope checks come from the `ScopePolicy`; the mapping is owned by [capability-gating.md](capability-gating.md).
@@ -69,7 +72,7 @@ Because the server object is rebuilt on every request, nothing is held in PHP me
 
 ### Sessions
 
-MCP sessions are stored in the Mautic database through a Symfony `DoctrineDbalAdapter` wrapped as PSR-16, table `<MAUTIC_TABLE_PREFIX>intellectit_mcp_sessions`, with session key prefix `session-` and a TTL of 3600 seconds. This makes sessions shared across web replicas. Expired rows are only deleted by `prune()`, which is run on roughly 1% of requests (`random_int(1,100) === 1`) and whose failures are swallowed.
+MCP sessions are stored in the Mautic database through a Symfony `DoctrineDbalAdapter` wrapped as PSR-16, table `<MAUTIC_TABLE_PREFIX>intellectit_mcp_sessions`, with session key prefix `session-` and a TTL of 3600 seconds. This makes sessions shared across web replicas. Stateless requests are also exercised end to end: with protocol version `2026-07-28`, each request carries its own protocol metadata in `_meta` plus `Mcp-Method` (and `Mcp-Name` for `tools/call`) headers, and `tools/list` returns tools without any `Mcp-Session-Id` response header (`tests/functional/stateless.sh`). Expired rows are only deleted by `prune()`, which is run on roughly 1% of requests (`random_int(1,100) === 1`) and whose failures are swallowed.
 
 ## User context and permissions
 

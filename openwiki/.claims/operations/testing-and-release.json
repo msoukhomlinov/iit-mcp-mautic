@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:31a518d329c26a8fe9a03f74cef79ec5509ea39edf169b1e7f7d4daa0eee94a0",
+  "pageVersion": "sha256:578782e6a40c9b0c4609a2f37e744c934ccee021a9da215b53a4444f2a2ae5b0",
   "claims": [
     {
       "id": "claim_bf8d0061d6674f6eaa3e7c16c8739e8a",
@@ -14,11 +14,11 @@
     },
     {
       "id": "claim_c7f0bfbdd40e4d9dbc7ce50f43b9fa8c",
-      "statement": "tests/functional/run.sh installs a real Mautic 7, enables write and live-campaign-edit parameters, checks protected-resource metadata, 401 handling and a single-page tools/list, then sources the topic test scripts in a fixed order.",
+      "statement": "tests/functional/run.sh installs a real Mautic 7, enables write, live-campaign-edit and allowed-origins parameters, checks protected-resource metadata, 401 handling and a single-page tools/list, then sources the topic scripts in a fixed order starting with cors.sh and ending with gating.sh and stateless.sh.",
       "evidence": [
         {
-          "resource": "repo://tests/functional/run.sh#L12-L67",
-          "version": "repo-lines-v1:sha256:95f940051a018dc4888b0adb974afdd5e4f8bf0fc82dc2b925b1005c82bcfd9a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmNmODEyNjcwMzQ4NmRmYWMwMTczY2Y3NjljNmZmZWQ2OWQxYzRiNzFiMmVkMzBlMzU1MjQwMjczZGJkYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZmFjYzU0Nzk5OWQ2ZGRjMTMzMmM2MTFiYTY4ZTJmMzliZGNiOTM1NjJjMDQxYmQ2MGU4YjUxY2QyZjcwOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzM4NWQwYjVmZWMxZDJmNDQ5YjRlYmJiM2FlMzlmMzMxYjExZjQ2MGRlMjJkYzI4NGIzNzkwZjY2MzEyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZTViMWU2NDhkNDkwMTZiMmFjYmQ2OGM5NjJkYzg3NThjNDc0ZmZhZjMxNzc5NjRjYWU4MTZlMTcxMzYwYmYifQ"
+          "resource": "repo://tests/functional/run.sh#L12-L74",
+          "version": "repo-lines-v1:sha256:54c9aec91e16eff6b7f4174ad2f60d1d87692cace9bf28e616b49d27be34c82d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmNmODEyNjcwMzQ4NmRmYWMwMTczY2Y3NjljNmZmZWQ2OWQxYzRiNzFiMmVkMzBlMzU1MjQwMjczZGJkYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZTViMWU2NDhkNDkwMTZiMmFjYmQ2OGM5NjJkYzg3NThjNDc0ZmZhZjMxNzc5NjRjYWU4MTZlMTcxMzYwYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzM4NWQwYjVmZWMxZDJmNDQ5YjRlYmJiM2FlMzlmMzMxYjExZjQ2MGRlMjJkYzI4NGIzNzkwZjY2MzEyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -49,6 +49,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-04T16:23:44.242Z"
   }
 }

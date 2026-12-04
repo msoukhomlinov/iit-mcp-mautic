@@ -1,56 +1,52 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c2f3a35f529b1e8efee280b25f29802d8daf3c51662dd15018e90a566120ef06",
+  "pageVersion": "sha256:8af808bd16bb401b67ab7aa9e8d2857963c5569f3339b8d40219e1ab3b3501f9",
   "claims": [
     {
       "id": "claim_cb1f799ab3624ef893430b14589ca458",
       "statement": "Preview and send share one plan() method; it requires exactly one of contactIds/segmentIds, requires the email be published, and excludes contacts with no valid email, Do Not Contact (unless intellectit_mcp_send_ignore_dnc), or already sent.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L259-L325",
-          "version": "repo-lines-v1:sha256:1b64241a1d3422b00246acb2ce54da046824c17909c7a52c066606eb873a68f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMGQzZjlhNDUwNTJlOTA3NDM3NjVhNmZlNGJhNWIyY2RlOTEzYmQ1ZmIyNDViZDg1MTk2NjdjNzVjODk0ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZGYxODU2NmVkMDIwZDExYmNjOTI2YTVhM2E3YjVkNjMwMGE3MWZiMzgyOGRmZWY3NDM2NGYyNTFkODJmZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxY2IwNzY1ZWYzODgxNzk4YmY5MDcxMDQyNzQ5NDVmNTdiOTkwOTJjMmVhZTg5ODA2YTA2NjZjNTY0ZmYxZGEifQ"
+          "resource": "repo://Tools/SendTools.php#L375-L440",
+          "version": "repo-lines-v1:sha256:6652ef004702b1ebee47d8c14019f58736cacede3e4a3a19f2b38dc6699e20e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMGQzZjlhNDUwNTJlOTA3NDM3NjVhNmZlNGJhNWIyY2RlOTEzYmQ1ZmIyNDViZDg1MTk2NjdjNzVjODk0ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1MTY3NDhhOGZjNzFjNjJjYzJmNTdlNTdmYzBkYmZkNDQ4ZWY3NTY5YmMwOWIzZWQyZmFhYjQzNGZkOWFjNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxY2IwNzY1ZWYzODgxNzk4YmY5MDcxMDQyNzQ5NDVmNTdiOTkwOTJjMmVhZTg5ODA2YTA2NjZjNTY0ZmYxZGEifQ"
         }
       ]
     },
     {
       "id": "claim_31c850c523f94ea9b2cf3772faf08b8d",
-      "statement": "Segment sends require a segment-type email, intellectit_mcp_allow_segment_send, and segments assigned to the email; recipient_count is pending leads capped at the per-call cap.",
+      "statement": "Segment sends require a segment-type email, intellectit_mcp_allow_segment_send, and segments assigned to the email; recipients are resolved from the pending query in ascending ID order up to the per-call cap, and recipient_count is the resolved count.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L326-L366",
-          "version": "repo-lines-v1:sha256:da44ad1e0a22cb46e2308cf0d709c48629ff772cff1c3bd0f4a93fcb54c61c63:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5MTA4OWZkYWUxYzRlMTQ5YWVhODQ0NDZkMTZjNzQ2MTY0MjE2MWZkODM5MGRjMTkyZmUwOWViYzQ4ZjMzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2N2UwYjNjYWEzNWI0OGFkNmVlOTU4MzNkMjkxNjYxMjhhZTFlNmNkZDM3Y2U0ZWNhMGQ2M2MzY2EwYTVkZmYifQ"
+          "resource": "repo://Tools/SendTools.php#L441-L496",
+          "version": "repo-lines-v1:sha256:dbb8aa6946e4ab1575bdec30c22991827ffc6b6051a6f0bcb33498ba8ad12fff:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5MTA4OWZkYWUxYzRlMTQ5YWVhODQ0NDZkMTZjNzQ2MTY0MjE2MWZkODM5MGRjMTkyZmUwOWViYzQ4ZjMzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZTBjZDBiYTNkMjRjMDQyZDYwZTI2YjQzODEzNjE0YWRlOTVhNWQ3NTAzMTkxZjRiOGZiMTNkNWRkYWFiNjIifQ"
         }
       ]
     },
     {
       "id": "claim_b5785d3418c14119b6051c626b49cdb0",
-      "statement": "targets_hash is the first 16 hex chars of sha256 over JSON of [emailId, targets]; a confirmed send must match it (hash_equals) and expectedRecipientCount must equal the recomputed count.",
+      "statement": "targets_hash is the sha256 of JSON of [emailId, targets, resolved recipient ids and emails]; a confirmed send must match it (hash_equals) and expectedRecipientCount must equal the recomputed count.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L119-L146",
-          "version": "repo-lines-v1:sha256:f23b620147f11c570c538ed9680e68a8569e1ddea1a3b9a16f304b32206c138f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2M2E3ZmNkMWUxODg4MjE1ZTA4ZjA4NWNlNWM4MGNiNmUwY2RkOTZmNTYwZTQ3ODVlZjRkMmYzOTMxZTc5MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YjI5ZDg3MmFlNjQ2YWU2ZWE4NzIzMDZmNzBjMjBhY2E3MzkwYWRjZDIyZmQzM2VjNzc0ODZhMWEyYzc1ZTcifQ"
+          "resource": "repo://Tools/SendTools.php#L141-L151",
+          "version": "repo-lines-v1:sha256:44b12de52804a9bc26dab73fe972ef1a9d52b016cb181ff1fcf954422fc54842:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZTIwMTA5N2UzZmVjMjhkMzA0MGIyZjliN2E4NGFhNTYyZDc3OWIzYzBiZWEyMmMxNGFhOGUwMDJhM2ZlY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZDA5MGQ2MDllZmY5YTNiODNmZTY3Yjc3ZTEyYzc2NWNmYjBiYTQ1MGJkODBiNzliZDMxMGViYTNiZDBmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YjI5ZDg3MmFlNjQ2YWU2ZWE4NzIzMDZmNzBjMjBhY2E3MzkwYWRjZDIyZmQzM2VjNzc0ODZhMWEyYzc1ZTcifQ"
         },
         {
-          "resource": "repo://Tools/SendTools.php#L377-L377",
-          "version": "repo-lines-v1:sha256:8eceb5b493da2230653cb9a38799b3adfce2f08f21457deacf592ef0aed31587:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVjZWI1YjQ5M2RhMjIzMDY1M2NiOWEzODc5OWIzYWRmY2UyZjA4ZjIxNDU3ZGVhY2Y1OTJlZjBhZWQzMTU4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVjZWI1YjQ5M2RhMjIzMDY1M2NiOWEzODc5OWIzYWRmY2UyZjA4ZjIxNDU3ZGVhY2Y1OTJlZjBhZWQzMTU4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGE5Zjg2ZDI4ZTc4NGY5ZmQzMWZiNzJkMTVmNjBjYmNlYWFmZGQ2NjljYmQ1YjZkYTc4ODhhMDIzMzIxZWJiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWEwMGNkM2U0MDdmZmFhMDAxYTE0MTZjNThjMGUzMjYyMThiYzUxMjcwNjZhYjhjYmYzNmJhYzkwNjllNGUxNSJ9"
+          "resource": "repo://Tools/SendTools.php#L498-L501",
+          "version": "repo-lines-v1:sha256:3ad3080dfdb31c3394155d4c5cd4e0ddf938027d4029a4fdcee3afd5efc9f2c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmJiZGEwOTJlMmQ4YTU4MDNlNGZlZGIyY2E0MDJiNjQ3NTVlYWZiY2NiZWYzNTU4Y2ZiZDg5MWZiZTUwMzJiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNlNjBkZDM1Y2Q0NWJjYzg3ODQ5ZGFiYzljMzhhZTBhOGM4ODZlZWFlNjUwNjBlOTUyOTBiZjNjZDMyNmQ1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGE5Zjg2ZDI4ZTc4NGY5ZmQzMWZiNzJkMTVmNjBjYmNlYWFmZGQ2NjljYmQ1YjZkYTc4ODhhMDIzMzIxZWJiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY3ZTBiM2NhYTM1YjQ4YWQ2ZWU5NTgzM2QyOTE2NjEyOGFlMWU2Y2RkMzdjZTRlY2EwZDYzYzNjYTBhNWRmZiJ9"
         }
       ]
     },
     {
       "id": "claim_882f3b00089542dfb8d740645a60c151",
-      "statement": "Confirmed sends are serialised by a database advisory lock GET_LOCK('intellectit_mcp_send', 10) and the hourly limit is computed from send audit rows of the last hour across all users.",
+      "statement": "Confirmed sends are serialised by a database advisory lock GET_LOCK('intellectit_mcp_send', 10) and the hourly limit is computed from budget_count of send audit rows of the last hour across all users.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L236-L251",
-          "version": "repo-lines-v1:sha256:1c0b434b3243b38e5a954d1de2c619cbc232fa0c55c3d1c04629e7c7b1a04d49:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMjdiMjVjMzAxY2RkMjAzNTY4YTkyMTllMzExNjc3ODAxNWU2NmMzYzUwYjQ1MDEwOTJjOTUwMjcwMmZjOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNzI1NmI3NmJiZWJiNjM1MzlkNmU4ZTZiNjFiYTQ0YzIyMzU0NjUzOTllYWRlODY1MmIzMWRkN2ExYjVkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1Y2FlMDM2ZTZmMTgyN2Q0Yzg2ZTRlZWY3M2FkMTVhMzM5ODQ3MzE4YzMxOGIwYzEyYTNkYTE1ZDg2Y2Y1NDIifQ"
+          "resource": "repo://Tools/SendTools.php#L107-L115",
+          "version": "repo-lines-v1:sha256:cb40e1e3b6f9e672d070d1b4805ac7739a1c03c6df03d95b32683f0fdc07e2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5Njc2YzdmYTM2OTNiOGU2ZTIyYjFlYTEzNWE2YTdlOTIxYWIyOTkxNDE4NmU5MTJjMmIxZDZmOGI3Yjk0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q0ZmZhMjFhYWFmZTE5ZDlmY2ZiYWIyM2JhYzdjMGQ5OTU1MGYxZDNhYmI4NWViZGIzZDdmM2ZlMjUyNGQzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUyYjllMjFmZGM4NmZjMmMyZWU0NDcyMTg1ZDY3NjQ2N2JkZDFjYmYyZTI0YjRkYzY0NGFiMWFiYjMzMjU0NyJ9"
         },
         {
-          "resource": "repo://Tools/SendTools.php#L368-L375",
-          "version": "repo-lines-v1:sha256:9533750aba6a556406563b496bfa830d5a0b3b0315608cea87ac159dbd7eca97:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU5NjI5OWMxZjJkYWJmMWFhNTdmMDcyNjBkZWIyM2Y2N2M3ZGFhMTgwNWI2ZjA3MjgzMmVhOGI4ZGU5ZDk0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGE5Zjg2ZDI4ZTc4NGY5ZmQzMWZiNzJkMTVmNjBjYmNlYWFmZGQ2NjljYmQ1YjZkYTc4ODhhMDIzMzIxZWJiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNmZmZjODQ3YTZkNDI5NTQxYmZjNjIyOWM0YTQzZDg0ZTJmYjg0NGJhNzUwNzRhNjNiNDkyYzQ2ODQ4MWQ4MiJ9"
-        },
-        {
-          "resource": "repo://Tools/SendTools.php#L97-L111",
-          "version": "repo-lines-v1:sha256:329a5ba5d389bfea880cf114cd62dc8b692af6e4e6df2d8556c5130ec484f69e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZmNkYjFkMGU5MDU3Y2RjNzQ3YjUxMTMzNDQwNjU5ZTlmNWNjM2VjNzRhOWE5MzhkMDFkNGYxMmQ2YTNmMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1Y2FlMDM2ZTZmMTgyN2Q0Yzg2ZTRlZWY3M2FkMTVhMzM5ODQ3MzE4YzMxOGIwYzEyYTNkYTE1ZDg2Y2Y1NDIifQ"
+          "resource": "repo://Tools/SendTools.php#L352-L367",
+          "version": "repo-lines-v1:sha256:8f726e75185550b6eba515a54a8912ff342b64cc6a1779bea01f68b0cf9558ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NWQ3YWM2ZTIzMGRmM2YyMzBkZGFjMGUzNzRkZmVhYWJkOTQ4MGViYTNiYWI3NzEyZGEzZWM2NjlkZGRkYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNzI1NmI3NmJiZWJiNjM1MzlkNmU4ZTZiNjFiYTQ0YzIyMzU0NjUzOTllYWRlODY1MmIzMWRkN2ExYjVkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1Y2FlMDM2ZTZmMTgyN2Q0Yzg2ZTRlZWY3M2FkMTVhMzM5ODQ3MzE4YzMxOGIwYzEyYTNkYTE1ZDg2Y2Y1NDIifQ"
         }
       ]
     },
@@ -59,8 +55,8 @@
       "statement": "If delivery throws, a send audit row with the planned count is still written; if the audit write fails after success, the result carries audit: failed and the hourly cap misses the send.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L148-L182",
-          "version": "repo-lines-v1:sha256:fd8eb44c8fe08545483589996837118d34cffd9b3d167111d12688eaa9328b4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NjdmNzllMjg0MDE3YWZhNzczNjM1NGE5NzA4YzMwZTg2MjAzNjNlMzE4NDZmNjk5ZDNjZjYwMDQ4MzNjNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MTg5ZWMzMmQ5NTAwN2E3NTEwZmQ1Yzg2NDcyNjExMTI0ZDAwMmFiOGFmNDhlODVkNTI0Y2VmZWZmNTgxOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyNTQ5NmI3ZjQyNjYzNDBjNmMyZjRiYWY4ZWI1ZTc1N2MxZmI4ZTRmN2M4ODJhYTU4NjlmOTZjNDNiODU2Y2MifQ"
+          "resource": "repo://Tools/SendTools.php#L156-L190",
+          "version": "repo-lines-v1:sha256:3322fb64262c7901fbf336802db839b03670a3e500c85be6bf2ba86d9d0eda2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NzhhMDdmNWU3MGFhMjU1NTZlYTAwYWVkZmVhNGRmOWVmOTllZTg2ZDI3NDI3NWUwM2I3ZTk3YjRmY2FkNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMzY4NTdhODUxZTUwODdiMDFjNjFhMmE0M2Y4NDc2OGVhMGFjYzVhZDBiNWEwYmRjMWYxZWYxZThmNDA0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkOTU4ZWMwOTRjOWMxODkwMWUwYmYxMmE3MDk4OWJkMjVkYjJiMjI0M2M2YmVkMDBhMDNmMDdjNWRlMjVhOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
         }
       ]
     },
@@ -73,10 +69,20 @@
           "version": "repo-lines-v1:sha256:8e1a465d62267ca21b5d479e67de68fcd22ddb7d7e5113c72acb000393565534:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMmYwODBkNDRlZmE0NWE4YmQ0NzU0MGI0ZTBmNjk5NTE5ZGJlM2EyMjEwMDkxZjQ4OWM3OTY5ZTkyN2IzMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNWU5YjUyYWFjZjhkMmFjOWU4MjVkYmNiNDExZWQ4MzczNzM2ODYyZmVhZGYwN2U5Y2VmOWI2YzE2NzZkODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e05e96da32784e58a58a5ee30bd5b089",
+      "statement": "Delivery reports sent, queued, failed and skipped counts separately and deletes queue entries it creates.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L199-L250",
+          "version": "repo-lines-v1:sha256:c14ecd2aa39e2cb49cca929b55aee4d32027395f93225807b0c076a87a097471:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNTMyYjFhMDQ5MTVhNjJmYTgwYzMyOGU1NDhmZWJmZTM4NTIzMTJjNjg0MDU0NTYyMTc0ODc0ZTExY2RlNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3NGVlMGFiMmJjYjgyZjIzNjA1MDUxMDQ3N2M1ZjFkNWI2MzUxNzJlZjg2ZmM0OGM5N2QyN2RkMGUxMjFhMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYTVjY2VhNDk0OTY3Y2E0NmEyYTZkZGU2M2RkNTkwYmNjYjM2MWNkOTk1ZTUyNTM3ZTc1OTJkMDFhMTA3YmMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-04T16:23:44.242Z"
   }
 }

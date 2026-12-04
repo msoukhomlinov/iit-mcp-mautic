@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4fed1eeb369de4dd2261b8760b95366b51c85aa13182c1c4aa780f8e1d493c34",
+  "pageVersion": "sha256:4c6bf9c03a48d2ab93293c61b94e2fb9ce965a3493d0b7707f35417e796b67af",
   "claims": [
     {
       "id": "claim_cf2872e7d55c4b44bd1325f28b2c1bf5",
@@ -37,8 +37,8 @@
       "statement": "Bearer tokens are validated offline: RS256 against the authorization server's public key, issuer and audience checks, token type at+jwt and 30 seconds leeway; the DNS-rebinding check allows only the issuer host but any Origin.",
       "evidence": [
         {
-          "resource": "repo://Service/McpServerFactory.php#L112-L145",
-          "version": "repo-lines-v1:sha256:0bb9badf85488db2a7b49890da557c973351b0f727657d4952e7be65e0ca4692:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYmYyZWEzM2I1NGFjYWRlOTAxZTFlMmUwYjNjYzdjZjQ5MDNhNDBiMTRhZDZlZTdiN2JmOGM4YTY1YWE2M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZDgyOGEwMzdhYzFjODE1MzViMWQ1NTAwODMyMzIzYmZiYjg2NmEzYTNmODdlN2E2OGMxM2EyYmFlNTZmZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMWU3ZWE1Y2ZjMTFjODNlZjIxNmE4MmExZTkzNGNjZGI4ZmU5ODM2NmJhNTE0MmY0NzczZDFhMjM3NGY1MzIifQ"
+          "resource": "repo://Service/McpServerFactory.php#L112-L147",
+          "version": "repo-lines-v1:sha256:c200db38e1bcce2347330dabfe4ba624686d4fbdea5a1e5b1de53acdca021718:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYmYyZWEzM2I1NGFjYWRlOTAxZTFlMmUwYjNjYzdjZjQ5MDNhNDBiMTRhZDZlZTdiN2JmOGM4YTY1YWE2M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZDgyOGEwMzdhYzFjODE1MzViMWQ1NTAwODMyMzIzYmZiYjg2NmEzYTNmODdlN2E2OGMxM2EyYmFlNTZmZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMWU3ZWE1Y2ZjMTFjODNlZjIxNmE4MmExZTkzNGNjZGI4ZmU5ODM2NmJhNTE0MmY0NzczZDFhMjM3NGY1MzIifQ"
         }
       ]
     },
@@ -47,7 +47,7 @@
       "statement": "MCP sessions are stored in the Mautic database table intellectit_mcp_sessions (with table prefix) via a PSR-16 cache with a 3600 second session TTL, and expired rows are pruned on about 1% of requests with failures swallowed; pagination limit is 200.",
       "evidence": [
         {
-          "resource": "repo://Service/McpServerFactory.php#L182-L224",
+          "resource": "repo://Service/McpServerFactory.php#L184-L226",
           "version": "repo-lines-v1:sha256:be05d35620559574beb34bacd2404dc919bedbabd6752f0ef3652c88c7b96059:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZjI1MzE3OThkYmFjMDRiYmQzMjdmNzFkOTE0OGVhYTcxMWE1NTY1MzEwODY2NzVhZThiMjcwYTkzYjEzOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZjdmOGFkMDA5NzA4YTZmZDk2MmU1NGM4MmI3ZmJiNDU1OTE5YTg1NmRjNzYyMTg2ZTM4YjcxM2EyZmE1YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MWVlNTYwZDBmZjlmZmI3MmQ5YzU0NGEzNzFkMGZlZTA3MjkzOTY4MjM5ZDg4ZmY0YWJiYzA0MzI4NWY2NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4NTY4OWFkZmQxZjdhMzNlMTdjY2U1MGIzNTUyZjE5NGE4MzI5MWFkZDAxZmE5NmM3MmRlM2I3OTI1MjQyZTIifQ"
         }
       ]
@@ -85,10 +85,30 @@
           "version": "repo-lines-v1:sha256:b782bd5f80efd78872eb48f90380c2b2552e045b11f4c1569f763da5b9b0c750:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNzY3MDBjMTQ1NmE3ODliNDg4MjM1NDE4ZjIyMjM1OWI5YjA1ODNlMmM4ZjQxZTMyNjU0NGI3ZmJjNGI1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiY2YzMzQ0NDMzMmFlOTM5MDQ5MTIyMzQ5OTdkY2QwNDRjMTM3ZjkxNzVhNGU4YjY5NzVjODYzZjAyMjNmYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZjY5N2E1Y2JmMjc0ZGNjYWQ0YTRlMTczZmY3ODg5YWZjZTgxMGY1YzY1MzYyNTRmMjgwMWJmOGExZDJiYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_41ff02354b5f4d4aab8d0de264094115",
+      "statement": "CORS allowed origins come from intellectit_mcp_allowed_origins; entries not starting with http:// or https:// are discarded before being passed to CorsMiddleware.",
+      "evidence": [
+        {
+          "resource": "repo://Service/McpServerFactory.php#L117-L140",
+          "version": "repo-lines-v1:sha256:6e36863d108fb19d66e76967428752b986fb79a5f4f37a0cbffeb9cece046d8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNDc3ZTlhZTU3ZjQ2OTMyYmNlMDAxNDljMjVkN2NmNDIyY2RhOGRkZjRiNmZiM2JkMDhjY2E5ZTM5ZDMxN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NWFkMTM5YjUxMWFmYTk1MzYyOGNiZmMyZWE3ZDllYTEyNjk1ZWFiMjc4MzlhZTUxYjg0ZmVjNDIyZDg5NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MDM2ZmRmMjY1ZDBlZGFjNWJmNDFmZTM5YmQyNjIzMzkyZGI5NjZhYzFiNWRlYmI5YmZiOTQ0YWExOTFmMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliYjVhMmVmMGZkMjE3ZDU2ODNmNWFiMWVjYmJmYjc2NTgxNWJjODhlNWQxOTQzOTc0ZWExYmMyMGU5NmFlNjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f75b1e0cf59e4cbca48601597c4eed48",
+      "statement": "With protocol version 2026-07-28 a request carries its own metadata and tools/list works without returning an Mcp-Session-Id header.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/stateless.sh#L1-L30",
+          "version": "repo-lines-v1:sha256:4f75de571d6c0df9545ecc5d2e2c4386b094c23baba03242f0ff45e7a004a917:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWM2Y2Q3ZmY2ODYwZDYwODU2ZmUzMTg0ZjFiMzY5YzAzYWQ4MzZmNzE4YzlkOThiYmJmMTIwNjM2ODMzMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZjBiNTJmODJkMWQ1NTU1MTMzNGE1YmVmMDZhZmMxZTQyYjE5MjAzZWRkZTVjMGNkMmQwYTFiYmRhZGUzYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlNmI0NTU4NGZiOWNkMzUzMGM3MTA5ODFlMGNmNzM5NWU2NjFkODM0NjM5YjQyMzc0ODA5MDNmNGRhM2Y3MTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-04T16:23:44.242Z"
   }
 }

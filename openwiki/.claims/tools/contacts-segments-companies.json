@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:34db7710301453ab09ec46cb8b2b9d47f21dc8f8f9ff1d29bd3b30bb5cd17ba5",
+  "pageVersion": "sha256:ed44d7f80a80dad8b154d4cb122597a1c6cdf34c42ceb5fa1f2b45ebe9e184b3",
   "claims": [
     {
       "id": "claim_de7312be65f445419de580bd62f197f2",
@@ -51,12 +51,12 @@
       "statement": "mautic_find_duplicate_contacts requires permission to view other users' contacts, accepts only email, phone or mobile, and scans at most 500,000 newest contacts with a 10 second statement cap.",
       "evidence": [
         {
-          "resource": "repo://Tools/InsightTools.php#L24-L31",
-          "version": "repo-lines-v1:sha256:592cb2f836346c05578bed380f87903940b116932142a403108f3e7b894e0aa5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFmMmJhOGE3ZjI1ODIzZGZhNzNiOWJmMDI4OWFlZmRjNDAwOWYxOGMyNzc2YTIwZjg5M2ZkMjY1NTAyYmYwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY2ZmZlM2NmMGFhYmIyODk0NWQxNGZhMjk5ZDM0YzhmODc0ZjUwZGI0NzY4NThhYjcxYjkzODczNDhhYmFhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNkNTI1MDdiZWEwZDBmMTg5ZTBmYjEwMTU1NTJhYTUzYzEwYjRhZDA1YWNiZTNhNmMwYzRmOGI0ZGJhMzFhZCJ9"
+          "resource": "repo://Tools/InsightTools.php#L100-L112",
+          "version": "repo-lines-v1:sha256:3c47f8555441dfbca36d1857a173c4be16b282cb0287d87b238b0c96cf153b09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmODkzMjA3MmVlMjU5ZDNiY2RhYmJhNzE5MjAwZTFmNDVlNDMxZjRhOTdjZTEzYzQzOWVkNmZjMzZiZjliMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MWU1MDNkM2M0ZDg4MDgxOGIyODcyNTRkMTYwYjJkMTExZTI1MzNmY2MwMjBjMzZjMDY0YTgyYTliOGJhOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjMGExOGVlNGMxOWQ5ZmY1MGQwZDM0ODVjZTFlOGZkMmMzMWRmMWJjZThiMzIyZGMwOGUyZDY4Y2Q1YWZlN2EifQ"
         },
         {
-          "resource": "repo://Tools/InsightTools.php#L98-L112",
-          "version": "repo-lines-v1:sha256:a4774c317317569b19bbede5aa5904ffa6f0b7b1494403c4fd9e02fc3f5b6bbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmODkzMjA3MmVlMjU5ZDNiY2RhYmJhNzE5MjAwZTFmNDVlNDMxZjRhOTdjZTEzYzQzOWVkNmZjMzZiZjliMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NzhhMDdmNWU3MGFhMjU1NTZlYTAwYWVkZmVhNGRmOWVmOTllZTg2ZDI3NDI3NWUwM2I3ZTk3YjRmY2FkNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxYjZhZTFlMGI2ZDU1YTQ3ZjZhNTdkYjlhYmI2MWU3MDQ4ZDBiM2MyYjBjZTBlYWZlYzFlNzE3ZmNiMjRjYjYifQ"
+          "resource": "repo://Tools/InsightTools.php#L23-L32",
+          "version": "repo-lines-v1:sha256:b0a25035f8821fced87185825fae5faf5e6fe7909a3f4ac85605054bd00b8260:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNWI5YzIzN2Q0MzhjMTliZTQ2ODQ4ZjEwNTg2YWEwM2MzNmU5NDhhMzkxZjE0ODEwNjYzNTI5YzA1Mjg1MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDBiZGVjYWE2ZTY0ZTUwYTI1YTVlYzYzN2FjODFlODdlMTkyYzk5MWQxOTdlYjI0MWJkYmI0ODRlZDY5NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ODRiYTc5M2JmMWY0M2RiYmI5OWRkNzdiOTg2MDMyZTRmNTM4ZmI4NTRlOTUwNGNlZmE2MjJjM2NkZjRmYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlY2Q3ODdiNTVmZDI2ZmQ0NGE0YTM0ZTlmNDY3ODVjNDMzNzFhODgyM2RmMDA5NDhiNzIwMWJhY2I4ZTliMDQifQ"
         }
       ]
     },
@@ -83,10 +83,30 @@
           "version": "repo-lines-v1:sha256:58298320aa8b919d67f2ec50f0d9f879f5bc694522dc7ce6776f67fde178972e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgyOTgzMjBhYThiOTE5ZDY3ZjJlYzUwZjBkOWY4NzlmNWJjNjk0NTIyZGM3Y2U2Nzc2ZjY3ZmRlMTc4OTcyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgyOTgzMjBhYThiOTE5ZDY3ZjJlYzUwZjBkOWY4NzlmNWJjNjk0NTIyZGM3Y2U2Nzc2ZjY3ZmRlMTc4OTcyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM0YzIyODI1ZGY3OGViMTRkN2VjNjVkMjk5ZmIzNTE1ZmNlODJhNmY1YTkzNzUzYmQ5YjYxNjA0MzZiYzQ5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGVjZDc4N2I1NWZkMjZmZDQ0YTRhMzRlOWY0Njc4NWM0MzM3MWE4ODIzZGYwMDk0OGI3MjAxYmFjYjhlOWIwNCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_2b2f82742fe84e118039eca718f5985c",
+      "statement": "mautic_upsert_contacts fails a row whose unique identifiers match more than one existing contact, in dry runs and writes.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/ContactTools.php#L475-L511",
+          "version": "repo-lines-v1:sha256:1069e7678917e20e2500c35b9b8df95434468c9e2d84048467e1ad57ebf960c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNDBhZGQyNmU5OGEyMjAyYmZjMjM4N2JjMjU2NGRiZTIwZTAxNDkzOGRiOTdhZDg4YTFiN2JhMDE1YTExNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZmNlMWQ4NjVlYWU0YTgzM2UwZjA4NWQ2ZTRmMmFjOTQ3NThmYTA0NGYwNzY2MTViYjk5ZmVlZmEwMzJiZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZWI3YTNhOTczMjQxZTlhNDMxNDc5MmE1MDlmOGMyZDUyODVlYzEzMjVmZDYxNjEzOWQwMzViYTA3MTJjYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1254a84156f04ccba1c2ea8126ae0155",
+      "statement": "mautic_find_duplicate_contacts returns groups largest first with the full count, up to 100 ascending contact IDs and a contact_ids_truncated flag.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/InsightTools.php#L113-L145",
+          "version": "repo-lines-v1:sha256:ec472e6f566d379043aac26f173f014598d75837f7faabcaeb3354ce12e10c0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NzhhMDdmNWU3MGFhMjU1NTZlYTAwYWVkZmVhNGRmOWVmOTllZTg2ZDI3NDI3NWUwM2I3ZTk3YjRmY2FkNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5ZjE0MjE5ZTU4ODQyZjFiNGMyYjg2YmE5Njg4YTgxZWIzNjAwNDI4OTYwNDRiZDFjMzcxYzc3MWEzYWQ1NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYjA1YWEwYmFjNTgxZjUzY2U1YzA0YTU1MzU5M2Y2NDMxODY4YWU5ZjFhODFhYmYwMjQyYTlmMWRiNDQyMzQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-04T16:23:44.242Z"
   }
 }
