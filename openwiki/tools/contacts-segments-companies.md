@@ -5,7 +5,7 @@ description: Behaviour of the read tools, contact and company upserts, segment c
 tags: [contacts, segments, companies, read-tools, dry-run]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-17T00:16:34.909Z
+    at: 2026-12-04T16:23:44.242Z
 sources:
   - id: openwiki-source-f6177d923840e64c3a84ba00
     resource: repo://Service/EmailTopics.php
@@ -21,7 +21,7 @@ sources:
     resource: repo://Tools/ReadTools.php
   - id: openwiki-source-6146ad584335d3de58607fc3
     resource: repo://Tools/SegmentTools.php
-generated: { by: "openwiki/0.9.0", at: "2026-11-17T00:16:34.909Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-04T16:23:44.242Z" }
 ---
 
 # Contacts, segments, companies and read tools
@@ -43,11 +43,13 @@ Read tools need only `mcp:read`; contact, company and segment writes need `mcp:c
 
 `mautic_upsert_contacts` creates or updates up to 100 contacts per call (`MAX_CONTACTS`), matching on email and the other unique contact fields.
 
+- **Ambiguous matches fail.** `resolveUpsertContact` looks up at most two contacts by the row's non-empty unique identifiers. If they match more than one contact, the row fails with "Contact match conflict: unique identifiers match multiple contacts." This applies to dry runs and writes. When Mautic combines identifiers with AND, each identifier is also looked up on its own so conflicting identifiers on separate contacts are caught.
+
 - `overwrite=false` fills only empty fields on existing contacts; it also keeps an existing non-zero score and an existing stage.
-- Rows may carry `tags` (with removals marked), segment membership, `points`, `stage`, and `unsubscribe`. The `points` and `stage` fields are refused with `BLOCKED_BY_POLICY` if the matching tool group is hidden.
+- Rows may carry `email`, `fields`, `tags` (a `-` prefix marks a removal), `points`, `stage` and `unsubscribe`; the call-level `segmentIds` adds every row's contact to those segments. The `points` and `stage` fields are refused with `BLOCKED_BY_POLICY` if the matching tool group is hidden.
 - **Do Not Contact is add-only.** `unsubscribe: true` adds an email Do Not Contact entry unless the contact is already not contactable (reported as "already on the list, unchanged"); it never removes or alters entries. A non-boolean value is rejected.
 - Each non-unchanged row is saved in its own transaction; a failing row is reported as failed and the remaining rows are still processed, unless the failure closed the entity manager, in which case the later rows are reported as `skipped`.
-- `dryRun` validates and reports per-row status (created, updated, unchanged, failed) without saving, including `live_effects` for segment joins and any point triggers that would fire.
+- `dryRun` validates and reports per-row status (created, updated, unchanged, failed) without saving. Per-row results carry `joins_segments`, `triggers` (point triggers that would fire) and, for stage moves, `live_effects`; when `segmentIds` is given the response also has a top-level `live_effects` for those segments.
 - Contact fields can be listed with `mautic_list_contact_fields` and created with `mautic_create_contact_field` (field types are a fixed list of text, number, date, select and similar types).
 
 ## Segments
@@ -73,7 +75,7 @@ Read tools need only `mcp:read`; contact, company and segment writes need `mcp:c
 ## Insight tools
 
 - `mautic_get_segment_summary` (view access to the segment): member count excluding manually removed members, static or dynamic, filters (field and operator only), last rebuild, and `sampleSize` sample contacts, clamped to 0 to 10 server-side.
-- `mautic_find_duplicate_contacts`: needs permission to view other users' contacts; the field must be `email`, `phone` or `mobile`; `limit` is clamped to 1 to 100. To stay cheap on large databases it scans only the newest 500,000 contacts and caps the statement at 10 seconds (the time cap is a MySQL optimizer hint that MariaDB ignores).
+- `mautic_find_duplicate_contacts`: needs permission to view other users' contacts; the field must be `email`, `phone` or `mobile`; `limit` is clamped to 1 to 100. To stay cheap on large databases it scans only the newest 500,000 contacts and caps the statement at 10 seconds (the time cap is a MySQL optimizer hint that MariaDB ignores). Groups are returned largest first, each with its full count within the scan and up to 100 ascending contact IDs; `contact_ids_truncated` is true when a group has more than 100 contacts.
 - `mautic_get_campaign_health` is described in [campaign-flows.md](campaign-flows.md).
 
 ## Email topics

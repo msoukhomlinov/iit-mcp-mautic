@@ -5,7 +5,7 @@ description: Operator parameters (intellectit_mcp_*) with defaults, OAuth scopes
 tags: [gating, scopes, configuration, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-17T00:16:34.909Z
+    at: 2026-12-04T16:23:44.242Z
 sources:
   - id: openwiki-source-b0ee022fd73f8d5b24347cb4
     resource: repo://Config/config.php
@@ -19,7 +19,7 @@ sources:
     resource: repo://Tools/PointTools.php
   - id: openwiki-source-c265c2fb8ccffcd324dccbfa
     resource: repo://Tools/WriteTools.php
-generated: { by: "openwiki/0.9.0", at: "2026-11-17T00:16:34.909Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-04T16:23:44.242Z" }
 ---
 
 # Capability gating, scopes and operator settings
@@ -47,6 +47,7 @@ Defaults are declared in `Config/config.php`; operators override them in `config
 | `intellectit_mcp_page_limit` | `50` | Maximum items returned by the contact, segment, email and campaign list and search tools |
 | `intellectit_mcp_live_campaign_edits` | `false` | Allow edits of running campaigns and published point triggers |
 | `intellectit_mcp_hidden_groups` | `[]` | Tool groups to hide |
+| `intellectit_mcp_allowed_origins` | `[]` | Exact `http://` or `https://` browser origins allowed by CORS on `/mcp`; empty disables cross-origin browser access (see [server-and-request-flow.md](server-and-request-flow.md#transport-middleware-and-token-validation)) |
 
 Enforcement of the send parameters is described in [tools/email-sending.md](../tools/email-sending.md). The page limit is read only in `Tools/ReadTools.php` (see [tools/contacts-segments-companies.md](../tools/contacts-segments-companies.md#reading) for the tools it caps). The live-edit switch is checked in `Tools/WriteTools.php` (campaign flows, see [tools/campaign-flows.md](../tools/campaign-flows.md)) and `Tools/PointTools.php` (published triggers, see [tools/scoring-stages-projects.md](../tools/scoring-stages-projects.md)).
 
