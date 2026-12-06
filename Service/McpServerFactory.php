@@ -46,7 +46,7 @@ use Symfony\Component\Cache\Psr16Cache;
  */
 class McpServerFactory
 {
-    public const VERSION = '0.8.0'; // x-release-please-version
+    public const VERSION = '0.9.0'; // x-release-please-version
 
     /** Tools that need the mcp:write scope. */
     private const WRITE_TOOLS = ['mautic_create_email_draft', 'mautic_update_email_draft', 'mautic_send_test_email', 'mautic_create_email_from_layout', 'mautic_update_email_layout', 'mautic_create_point_group', 'mautic_update_point_group', 'mautic_create_point_action', 'mautic_update_point_action', 'mautic_create_point_trigger', 'mautic_update_point_trigger', 'mautic_create_stage', 'mautic_update_stage', 'mautic_create_project', 'mautic_update_project', 'mautic_change_project_items', 'mautic_create_campaign_draft', 'mautic_update_campaign_draft', 'mautic_set_campaign_steps', 'mautic_update_campaign_step', 'mautic_add_campaign_step', 'mautic_remove_campaign_step'];
