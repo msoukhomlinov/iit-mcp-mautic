@@ -42,7 +42,7 @@ jobs:
             ghcr.io/kopexa-grc/php-apache:8.4-dev bin/check.sh
 
   # A real Mautic 7 (composer create-project) with this plugin installed from
-  # the checkout, MariaDB, PHP's built-in web server; tests/functional/run.sh
+  # the Git archive, MariaDB, PHP's built-in web server; tests/functional/run.sh
   # exercises the plugin over HTTP; setup.sh covers the setup command on a
   # fresh install (so it is its own job). inspector.sh stays manual (needs npx).
   # On every PHP version we support.
@@ -81,11 +81,13 @@ jobs:
       - name: Mautic 7 with this plugin
         run: |
           name="$(jq -r .name bundle/composer.json)"; version="$(tr -d '[:space:]' < bundle/VERSION)"
+          mkdir bundle-package
+          git -C bundle archive HEAD | tar -x -C bundle-package
           composer create-project --no-dev --no-interaction --no-progress --ignore-platform-req=ext-imap \
             "mautic/recommended-project:^7.2" mautic
           cd mautic
           composer config --no-plugins allow-plugins.php-http/discovery false
-          composer config repositories.bundle "{\"type\": \"path\", \"url\": \"../bundle\", \"options\": {\"symlink\": false, \"versions\": {\"$name\": \"$version\"}}}"
+          composer config repositories.bundle "{\"type\": \"path\", \"url\": \"../bundle-package\", \"options\": {\"symlink\": false, \"versions\": {\"$name\": \"$version\"}}}"
           composer require --no-progress --update-no-dev --ignore-platform-req=ext-imap "$name:$version"
           composer show "$name" | head -3
       - name: tests/functional/${{ matrix.script }}

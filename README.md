@@ -159,12 +159,14 @@ $parameters['intellectit_mcp_send_ignore_dnc'] = false;     // keep false, see b
 ```
 
 - The token also needs the opt-in scope `mcp:send`.
-- `mautic_send_email` without `confirm=true` returns the preview, including a sample of up to 10 recipients, warnings and blockers. Confirm with the same selection, `expectedRecipientCount` from `recipient_count` and `targetsHash` from `targets_hash`. The hash covers the email, selected contact or segment IDs, and every resolved recipient ID and address within the cap. If any of these changes, preview again before confirming.
+- `mautic_send_email` without `confirm=true` returns the preview, including a sample of up to 10 recipient IDs, warnings and blockers. Confirm with the same selection, `expectedRecipientCount` from `recipient_count` and `targetsHash` from `targets_hash`. The hash covers the email, selected contact or segment IDs, and every resolved recipient ID and address within the cap. If any of these changes, preview again before confirming.
 - Email can also go out indirectly, outside this tier: steps added to running campaigns (needs `intellectit_mcp_live_campaign_edits`, off by default, and scope `mcp:campaigns:live`), contacts entering running campaigns through segments, and published point triggers.
 - Unpublished emails are never sent: a person publishes them in Mautic.
 - Target either contacts (`contactIds`) or the email's own segments (`segmentIds`, segment emails only). For segments, the tool selects eligible contacts in the requested segment order and by ascending contact ID within each segment. A contact in several selected segments counts once. If a confirmed recipient becomes ineligible before delivery, the tool skips them without adding a replacement.
 - Confirmed sends report `sent_count`, `queued_count`, `failed_count`, and `skipped_count`. The skipped count covers confirmed recipients who became ineligible or had no recorded send, active queue entry, or failure. Direct sends also return the preview's `excluded` contacts. The tool removes any queue entries it creates because deferred delivery would reload their addresses. Removed entries do not use the hourly budget.
 - Contacts on Do Not Contact and contacts without a valid address are skipped. Direct contact previews identify excluded contacts. `intellectit_mcp_send_ignore_dnc` overrides Do Not Contact for direct contact sends only. Do not enable it unless you are certain of your legal basis: emailing unsubscribed people can breach the Spam Act, GDPR and similar rules.
+
+Hosts can render the [approval preview contract](docs/architecture.md#approval-preview-contract) for email sends, record deletions and contact merges.
 
 ## Development
 
