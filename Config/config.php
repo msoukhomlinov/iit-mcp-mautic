@@ -7,7 +7,7 @@ use MauticPlugin\IntellectItMcpBundle\Controller\McpController;
 return [
     'name'        => 'MCP',
     'description' => 'Model Context Protocol server for AI assistants (Claude, ChatGPT). Reads contacts, segments, emails and campaigns and offers insights. Operator-enabled tiers: writes (drafts, segments, contacts, scoring, campaign flows) and email sending with preview and confirmation.',
-    'version'     => '0.8.0', // x-release-please-version
+    'version'     => '0.9.0', // x-release-please-version
     'author'      => 'IntellectIT (based on Kopexa)',
     'routes'      => [
         'public' => [
