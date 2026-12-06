@@ -20,6 +20,8 @@ use Mautic\LeadBundle\Entity\Lead;
 use Mautic\LeadBundle\Model\DoNotContact;
 use Mautic\LeadBundle\Model\LeadModel;
 use Mcp\Capability\Attribute\Schema;
+use Mcp\Schema\Result\CallToolResult;
+use MauticPlugin\IntellectItMcpBundle\Service\ApprovalPreview;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
@@ -44,6 +46,7 @@ class SendTools
         private readonly Connection $db,
         private readonly LoggerInterface $logger,
         private readonly EventDispatcherInterface $dispatcher,
+        private readonly ApprovalPreview $approvalPreview,
     ) {
     }
 
@@ -54,14 +57,15 @@ class SendTools
      * @param list<int> $contactIds Contacts to email directly
      * @param list<int> $segmentIds Segments of a segment email (must be segments the email is assigned to)
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|CallToolResult
      */
-    public function previewEmailSend(RequestContext $context, int $emailId, array $contactIds = [], array $segmentIds = []): array
+    public function previewEmailSend(RequestContext $context, int $emailId, array $contactIds = [], array $segmentIds = []): array|CallToolResult
     {
-        $preview = $this->plan($context, $emailId, $contactIds, $segmentIds, 'view')['preview'];
+        $plan = $this->plan($context, $emailId, $contactIds, $segmentIds, 'view');
+        $preview = $plan['preview'];
         $this->auditPreview($emailId, $preview, 'preview');
 
-        return $preview;
+        return $preview['can_send'] ? $this->approvalPreview->send($preview, $plan['segmentGroups']) : $preview;
     }
 
     /**
@@ -97,9 +101,9 @@ class SendTools
      * @param int|null  $expectedRecipientCount With confirm=true: the recipient_count the preview showed. The send is refused if the recipients now differ.
      * @param string    $targetsHash With confirm=true: the preview's targets_hash, binding the selection and the resolved recipient IDs and addresses.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|CallToolResult
      */
-    public function sendEmail(RequestContext $context, int $emailId, array $contactIds = [], array $segmentIds = [], bool $confirm = false, #[Schema(minimum: 0)] ?int $expectedRecipientCount = null, string $targetsHash = ''): array
+    public function sendEmail(RequestContext $context, int $emailId, array $contactIds = [], array $segmentIds = [], bool $confirm = false, #[Schema(minimum: 0)] ?int $expectedRecipientCount = null, string $targetsHash = ''): array|CallToolResult
     {
         if (!$confirm) {
             return $this->sendPlanned($context, $emailId, $contactIds, $segmentIds, false, $expectedRecipientCount, $targetsHash);
@@ -119,19 +123,22 @@ class SendTools
      * @param list<int> $contactIds
      * @param list<int> $segmentIds
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|CallToolResult
      */
-    private function sendPlanned(RequestContext $context, int $emailId, array $contactIds, array $segmentIds, bool $confirm, ?int $expectedRecipientCount, string $targetsHash): array
+    private function sendPlanned(RequestContext $context, int $emailId, array $contactIds, array $segmentIds, bool $confirm, ?int $expectedRecipientCount, string $targetsHash): array|CallToolResult
     {
         $plan    = $this->plan($context, $emailId, $contactIds, $segmentIds, 'edit');
         $preview = $plan['preview'];
         if (!$confirm) {
             $this->auditPreview($emailId, $preview, 'send_without_confirm');
-            $next = 'unattended' === $this->parameters->get('intellectit_mcp_caller_mode', 'attended')
-                ? 'Check this preview against your task, then call again with confirm=true, expectedRecipientCount and targetsHash.'
-                : 'Show this preview to the user and call again with confirm=true after they agree.';
+            if (!$preview['can_send']) {
+                return ['sent' => false, 'message' => 'Nothing sent. Check the blockers and preview again.'] + $preview;
+            }
+            $next = $this->approvalPreview->requiresApproval()
+                ? 'Show this preview to the user and call again with confirm=true after they agree.'
+                : 'Check this preview against your task, then call again with confirm=true, expectedRecipientCount and targetsHash.';
 
-            return ['sent' => false, 'message' => 'Nothing sent. '.$next] + $preview;
+            return $this->approvalPreview->send(['sent' => false, 'message' => 'Nothing sent. '.$next] + $preview, $plan['segmentGroups']);
         }
         if ([] !== $preview['blockers']) {
             $this->auth->audit('email', $emailId, 'send_blocked', ['mode' => $preview['mode'], 'targets_hash' => $preview['targets_hash'], 'blockers' => $preview['blockers']]);
@@ -434,6 +441,7 @@ class SendTools
                 'mode'             => 'contacts',
                 'targets'          => ['contactIds' => $contactIds],
                 'excluded'         => $excluded,
+                'ignore_dnc'       => $ignoreDnc,
             ];
             if ([] === $recipients && [] === $blockers) {
                 $blockers[] = 'No eligible recipients.';
@@ -497,7 +505,7 @@ class SendTools
 
         $identities = array_values(array_map(static fn (array $r): array => ['id' => $r['id'], 'email' => $r['email']], $recipients));
         $preview['recipient_count'] = count($identities);
-        $preview['recipients'] = array_slice($identities, 0, 10);
+        $preview['recipients'] = array_map(static fn (array $identity): array => ['id' => $identity['id']], array_slice($identities, 0, 10));
         $preview['targets_hash'] = hash('sha256', json_encode([$emailId, $preview['targets'], $identities], JSON_THROW_ON_ERROR));
 
         $perHour = max(0, (int) $this->parameters->get('intellectit_mcp_send_max_per_hour', 500));

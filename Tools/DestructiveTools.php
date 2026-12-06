@@ -17,7 +17,9 @@ use Mautic\LeadBundle\Model\CompanyModel;
 use Mautic\LeadBundle\Model\LeadModel;
 use Mautic\LeadBundle\Model\ListModel;
 use Mcp\Capability\Attribute\Schema;
+use Mcp\Schema\Result\CallToolResult;
 use Mcp\Server\RequestContext;
+use MauticPlugin\IntellectItMcpBundle\Service\ApprovalPreview;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
 
@@ -40,6 +42,7 @@ class DestructiveTools
         private readonly EmailModel $emails,
         private readonly CampaignModel $campaigns,
         private readonly ContactMerger $merger,
+        private readonly ApprovalPreview $approvalPreview,
     ) {
     }
 
@@ -51,7 +54,7 @@ class DestructiveTools
      * @param bool        $confirm      true = really delete what the preview shows
      * @param string|null $expectedName With confirm=true: the "name" the preview showed (the contact's email or full name). The delete is refused if it differs.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|CallToolResult
      */
     public function deleteRecord(
         RequestContext $context,
@@ -59,7 +62,7 @@ class DestructiveTools
         int $id,
         bool $confirm = false,
         ?string $expectedName = null,
-    ): array {
+    ): array|CallToolResult {
         if (!in_array($type, self::TYPES, true)) {
             throw McpError::from(sprintf('type must be one of: %s.', implode(', ', self::TYPES)));
         }
@@ -96,7 +99,14 @@ class DestructiveTools
         $preview = ['type' => $type, 'id' => $id, 'name' => $name, 'impact' => $impacts, 'blockers' => $blockers, 'can_delete' => [] === $blockers];
 
         if (!$confirm) {
-            return ['deleted' => false, 'message' => 'Nothing deleted. Check this preview (an attending person must see it); to delete, call again with confirm=true and expectedName.'] + $preview;
+            if ([] !== $blockers) {
+                return ['deleted' => false, 'message' => 'Nothing deleted. Resolve the blockers and preview again.'] + $preview;
+            }
+            $next = $this->approvalPreview->requiresApproval()
+                ? 'Show the preview to the user. After they agree, call again with confirm=true and expectedName.'
+                : 'Check the preview against your task, then call again with confirm=true and expectedName.';
+
+            return $this->approvalPreview->delete(['deleted' => false, 'message' => 'Nothing deleted. '.$next] + $preview);
         }
         if ([] !== $blockers) {
             $this->auth->audit($type, $id, 'delete_blocked', ['blockers' => $blockers]);
@@ -120,9 +130,9 @@ class DestructiveTools
      * @param bool     $confirm         true = really merge what the preview shows
      * @param int|null $expectedLoserId With confirm=true: the loserId the preview showed
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|CallToolResult
      */
-    public function mergeContacts(RequestContext $context, int $winnerId, int $loserId, bool $confirm = false, ?int $expectedLoserId = null): array
+    public function mergeContacts(RequestContext $context, int $winnerId, int $loserId, bool $confirm = false, ?int $expectedLoserId = null): array|CallToolResult
     {
         if ($winnerId === $loserId) {
             throw McpError::from('winnerId and loserId must be different contacts.');
@@ -150,7 +160,11 @@ class DestructiveTools
             'note'          => 'For fields that differ, Mautic keeps the value of the more recently modified contact. The loser is deleted.',
         ];
         if (!$confirm) {
-            return ['merged' => false, 'message' => 'Nothing merged. Check this preview (an attending person must see it); to merge, call again with confirm=true and expectedLoserId.'] + $preview;
+            $next = $this->approvalPreview->requiresApproval()
+                ? 'Show the preview to the user. After they agree, call again with confirm=true and expectedLoserId.'
+                : 'Check the preview against your task, then call again with confirm=true and expectedLoserId.';
+
+            return $this->approvalPreview->merge(['merged' => false, 'message' => 'Nothing merged. '.$next] + $preview);
         }
         if ($expectedLoserId !== $loserId) {
             throw McpError::from(sprintf('Pass expectedLoserId %d (as the preview shows) to confirm this merge.', $loserId), McpError::CONFIRM_REQUIRED);

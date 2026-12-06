@@ -34,6 +34,41 @@ Related tools are merged behind an `action` or `type` parameter (`mautic_change_
 
 Dry runs and writes share contact resolution. The resolver uses Mautic's normalized values for published unique contact fields. If those identifiers match multiple distinct contacts, the row fails before any changes are applied. When Mautic requires all identifiers to match for an update, the conflict check evaluates identifiers individually. The result uses the existing `failed` status and omits matched contact IDs.
 
+## Approval preview contract
+
+Successful, unblocked previews return `result._meta["intellectit-mautic/approvalPreview"]`.
+The v1 envelope contains `v`, `plan`, `planHash`, `expiresAt` (`null` for these stateless previews),
+`requiresApproval`, and `presentation`. The presentation uses StreamOne's v1 shape with
+`origin: "connector_preview"`, a `question` and `effect`, `facts: [{label, value}]`,
+`buttons: {approve, decline}`, and ordered `operations: [{op, kind: "write", meaning}]`.
+Operations describe user-facing effects, including per-batch send and conditional queue cleanup
+and the update and delete effects of a merge. The bundle executes Mautic model calls in-process,
+so it omits HTTP `calls` and `request_json`. Operation entries are display descriptions.
+
+| Preview tool | `plan` | `planHash` | Existing apply contract |
+|---|---|---|---|
+| `mautic_preview_email_send` or `mautic_send_email` with `confirm=false` | `mautic_send_email:<emailId>` | The legacy `targets_hash` | Call `mautic_send_email` with the same email and contact or segment selection, `confirm=true`, `expectedRecipientCount` from `recipient_count`, and `targetsHash` from `targets_hash`. |
+| `mautic_delete_record` with `confirm=false` | `mautic_delete_record:<type>:<id>` | SHA-256 of the PHP JSON encoding of `[plan, name]` | Repeat the same type and ID with `confirm=true` and `expectedName` from `name` in the legacy result. |
+| `mautic_merge_contacts` with `confirm=false` | `mautic_merge_contacts:<winnerId>:<loserId>` | SHA-256 of the PHP JSON encoding of `[plan, loser.id]` | Repeat the same winner and loser IDs with `confirm=true` and `expectedLoserId` from `loser.id` in the legacy result. |
+
+Bind a card to the originating connector, connection, interaction and preview call, using both
+`plan` and `planHash`. Read apply values from the original call and its legacy result.
+Delete and merge display hashes reflect the existing name and loser ID checks. They provide
+no additional snapshot validation. The dedicated send preview tool checks whether the caller can
+view recipients. The send tool with `confirm=false` checks whether the caller can edit them.
+
+The JSON result remains in `structuredContent` and `content[0].text`. A host that ignores
+the metadata or sees an unknown version can show the same presentation from `content[1].text`.
+Recipient samples contain IDs only. Blocked previews, apply refusals and successful applies
+carry no approval card. Preview and refusal audit rows follow the existing audit policy.
+
+In attended mode, the host handles confirmation before making the explicit apply call.
+Declining or dismissing requires no tool call. There is no MCP elicitation request, response key
+or elicitation capability requirement. In unattended mode `requiresApproval` is false,
+the text omits the question and buttons, and callers still verify the preview and supply
+the original confirmation arguments. The server rechecks scopes, operator settings, Mautic
+permissions and existing apply safeguards in either mode.
+
 ## Sending (`Tools/SendTools.php`)
 
 1. `plan()` builds the recipient list and blockers for either contacts or the email's own segments. Contacts must be viewable (preview) or editable (send) by the user; segments additionally need `lead:leads:viewother`/`editother`.

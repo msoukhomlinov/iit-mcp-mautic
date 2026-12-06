@@ -62,6 +62,8 @@ source "$here/send.sh"
 source "$here/review.sh"
 # shellcheck source=tests/functional/destructive.sh
 source "$here/destructive.sh"
+# shellcheck source=tests/functional/approval.sh
+source "$here/approval.sh"
 # shellcheck source=tests/functional/surface.sh
 source "$here/surface.sh"
 # shellcheck source=tests/functional/verify.sh
