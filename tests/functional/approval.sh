@@ -37,7 +37,8 @@ check_card "$ap_delete" "mautic_delete_record:contact:$ap_l" 'Delete contact' 'K
 check_card "$ap_merge" "mautic_merge_contacts:$ap_w:$ap_l" 'Merge contacts' 'Keep both contacts' ||
   fail "approval presentation and plain-text fallback"
 
-ap_covered="$(jq -sc --arg k "$approval_key" 'map(.result._meta[$k].presentation.operations[0].op) | sort' +  <(printf '%s\n' "$ap_send" "$ap_delete" "$ap_merge"))"
+ap_covered="$(printf '%s\n' "$ap_send" "$ap_delete" "$ap_merge" |
+  jq -sc --arg k "$approval_key" 'map(.result._meta[$k].presentation.operations[0].op) | sort')"
 ap_registry="$(jq -c '[.result.tools[] | select(._meta["anthropic/requiresUserInteraction"] == true) | .name] | sort' <<<"$approval_list")"
 [[ "$ap_covered" == "$ap_registry" ]] || fail "approval-capable tool registry is missing preview coverage"
 jq -es --arg k "$approval_key" '
