@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Server and request flow
-description: How an MCP request travels through routes, McpController, McpServerFactory (OAuth validation, sessions, tool registry), user context and error/audit handling.
-tags: [architecture, http, oauth, sessions, errors]
+description: How an MCP request travels through routes, McpController, McpServerFactory (OAuth validation, sessions, tool registry) and the shared ApprovalPreview layer that renders approval cards, plus user context and error/audit handling.
+tags: [architecture, http, oauth, sessions, cors, errors]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-04T16:23:44.242Z
+    at: 2026-12-08T17:22:49.390Z
 sources:
   - id: openwiki-source-b0ee022fd73f8d5b24347cb4
     resource: repo://Config/config.php
@@ -13,15 +13,25 @@ sources:
     resource: repo://Config/services.php
   - id: openwiki-source-c440d03c72892ab931dc4ae2
     resource: repo://Controller/McpController.php
+  - id: openwiki-source-956f5a7fdd7f31c862242b7e
+    resource: repo://Service/ApprovalPreview.php
   - id: openwiki-source-94e83ec8b97d1078b3010c2c
     resource: repo://Service/McpError.php
   - id: openwiki-source-ebf7ea8a3de0c62b2477868b
     resource: repo://Service/McpServerFactory.php
   - id: openwiki-source-3a4b610f8deef9c04161a844
     resource: repo://Service/McpUserContext.php
+  - id: openwiki-source-c278cb26005830daa0ce36b9
+    resource: repo://tests/functional/approval.sh
+  - id: openwiki-source-ed9a28575fbdd8f8423c5473
+    resource: repo://tests/functional/cors.sh
   - id: openwiki-source-2cb787f648b400dae444db1a
     resource: repo://tests/functional/stateless.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-04T16:23:44.242Z" }
+  - id: openwiki-source-ee6046059a2dfa01454dd9df
+    resource: repo://Tools/DestructiveTools.php
+  - id: openwiki-source-8efbf0a641c356ae48992661
+    resource: repo://Tools/SendTools.php
+generated: { by: "openwiki/0.9.0", at: "2026-12-08T17:22:49.390Z" }
 ---
 
 # Server and request flow
@@ -42,6 +52,36 @@ The two metadata routes both serve RFC 9728 protected-resource metadata, so clie
 
 ## Request handling
 
+Every request to `/mcp` is a self-contained pipeline: the controller builds both the transport and the server from scratch.
+
+```mermaid
+sequenceDiagram
+    participant C as MCP client
+    participant K as McpController
+    participant T as StreamableHttpTransport
+    participant S as Server (per request)
+    participant TL as Tools (Send/Destructive)
+    participant AP as ApprovalPreview
+    C->>K: POST /mcp (JSON-RPC)
+    K->>K: 503 unless factory->isConfigured()
+    K->>T: factory->transport(psr7 request)
+    Note over T: CORS, DNS-rebinding,<br/>resource metadata, JWT + scopes
+    T->>S: run(transport)
+    alt approval-capable tool without confirm
+        S->>TL: handler call
+        TL->>AP: send / delete / merge card
+        AP-->>TL: CallToolResult with approval _meta
+        TL-->>S: approval card, no change made
+    else ordinary tool call
+        S->>TL: handler runs as the token user
+        TL-->>S: result or McpError refusal
+    end
+    S-->>K: PSR-7 response
+    K-->>C: Symfony response (widenScopeChallenge, SSE streamed)
+```
+
+*The per-request path from HTTP into the MCP SDK and back out; the approval-capable branch below shows the shared preview layer.*
+
 `McpController::mcpAction`:
 
 1. Returns HTTP 503 with a JSON error if the OAuth authorization server is not configured (`McpServerFactory::isConfigured`, delegating to the kopexa OAuth settings).
@@ -52,27 +92,44 @@ The two metadata routes both serve RFC 9728 protected-resource metadata, so clie
 
 Because the server object is rebuilt on every request, nothing is held in PHP memory across calls; cross-request state lives in the session store (below) and the audit log.
 
+## Stateless versus stateful request handling
+
+The server runs in two protocol modes against the same code path:
+
+- **Stateful (classic handshake).** A client initializes a session and sends `Mcp-Session-Id` on follow-up requests; the session lives in the Mautic database (below), so any web replica can serve any request.
+- **Stateless (protocol version `2026-07-28`).** No handshake and no session: each request carries its own protocol metadata in `_meta` (protocol version, client capabilities, client info) plus `Mcp-Method` (and `Mcp-Name` for `tools/call`) headers. `tests/functional/stateless.sh` pins the invariants: `tools/list` and `tools/call` succeed with HTTP 200 and **no** `mcp-session-id` response header, and a read-only token calling a write tool still gets 403 with `www-authenticate: Bearer ... insufficient_scope` naming `mcp:write` — again without a session header. Session storage is therefore an optimization for stateful clients, not a requirement for correct handling.
+
 ## Transport middleware and token validation
 
 `McpServerFactory::transport` stacks, in order: CORS, DNS-rebinding protection, protected-resource-metadata handling, and authorization.
 
-- **CORS:** `CorsMiddleware` receives the `intellectit_mcp_allowed_origins` parameter (default and meaning in [capability-gating.md](capability-gating.md#operator-parameters)). Entries that are not strings starting with `https://` or `http://` are dropped, so a wildcard entry grants nothing. A listed origin still needs a valid bearer token for `tools/call`.
+- **CORS (allowed MCP browser origins):** `CorsMiddleware` receives the origins listed in the `intellectit_mcp_allowed_origins` parameter from `Config/config.php`; the list is empty by default, which disables cross-origin browser access to `/mcp` entirely. Entries that are not strings starting with `https://` or `http://` are dropped in `transport()` before being passed to the middleware, so a wildcard entry grants nothing. The check applies to the Streamable HTTP transport on `/mcp`: it governs browser access only — `tests/functional/cors.sh` shows that preflights for listed `https://` and `http://` origins get `Access-Control-Allow-Origin` echoing that exact origin plus `Vary: Origin`, an unlisted origin gets no allow header even when a wildcard entry is configured, and an allowed origin **still needs a valid bearer token**: a `tools/call` with a missing or bogus `Authorization` header returns 401 (with `www-authenticate: Bearer`) while still echoing the allow header, and only a valid token actually runs the tool. The default value and full parameter semantics are documented in [capability-gating.md](capability-gating.md#operator-parameters).
 - **DNS rebinding:** the allowed host is the host of the OAuth issuer; any `Origin` is allowed, on the stated reasoning that browsers never send bearer tokens on their own.
 - **Token validation** is offline: a `JwtTokenValidator` checks RS256 signatures against the authorization server's public key (keyed by its key ID), the issuer, and the audience (the MCP resource URL), requires token type `at+jwt`, and allows 30 seconds of clock leeway.
-- Per-tool scope checks come from the `ScopePolicy`; the mapping is owned by [capability-gating.md](capability-gating.md).
+- Per-tool scope checks come from the `ScopePolicy`; the mapping is owned by [capability-gating.md](capability-gating.md#tool-to-scope-mapping).
 
 ## Server construction
 
-`McpServerFactory::server()`:
+`McpServerFactory::server()` (called by `McpController::mcpAction`, the only caller):
 
 - Server info is `Mautic` with the version constant (`McpServerFactory::VERSION`, replaced at release; see [operations/testing-and-release.md](../operations/testing-and-release.md)).
 - Pagination limit is 200 so all tools come in one page, because not every client follows `nextCursor`.
 - Server instructions are assembled from sections that depend on caller mode, hidden groups and whether brand layouts exist (details in [capability-gating.md](capability-gating.md)).
-- Tools are registered from a single table; which rows are registered is decided by the gating rules.
+- Tools are registered from a single table; which rows are registered is decided by the gating rules. The three approval-capable tools — `mautic_send_email`, `mautic_delete_record`, `mautic_merge_contacts` — carry the tool meta `anthropic/requiresUserInteraction` (a client prompts a person before the call) unless the operator runs unattended; that meta list is what the approval registry is checked against (see below).
 
 ### Sessions
 
-MCP sessions are stored in the Mautic database through a Symfony `DoctrineDbalAdapter` wrapped as PSR-16, table `<MAUTIC_TABLE_PREFIX>intellectit_mcp_sessions`, with session key prefix `session-` and a TTL of 3600 seconds. This makes sessions shared across web replicas. Stateless requests are also exercised end to end: with protocol version `2026-07-28`, each request carries its own protocol metadata in `_meta` plus `Mcp-Method` (and `Mcp-Name` for `tools/call`) headers, and `tools/list` returns tools without any `Mcp-Session-Id` response header (`tests/functional/stateless.sh`). Expired rows are only deleted by `prune()`, which is run on roughly 1% of requests (`random_int(1,100) === 1`) and whose failures are swallowed.
+MCP sessions are stored in the Mautic database through a Symfony `DoctrineDbalAdapter` wrapped as PSR-16, table `<MAUTIC_TABLE_PREFIX>intellectit_mcp_sessions`, with session key prefix `session-` and a TTL of 3600 seconds. This makes sessions shared across web replicas. Expired rows are only deleted by `prune()`, which is run on roughly 1% of requests (`random_int(1,100) === 1`) and whose failures are swallowed.
+
+## Shared approval previews
+
+`Service/ApprovalPreview.php` is one injected service (a single autowired instance, stateless apart from its injected `CoreParametersHelper`) that renders the confirmation card for every approval-capable tool, so all three tools emit the same `_meta["intellectit-mautic/approvalPreview"]` envelope instead of each tool hand-rolling its own presentation.
+
+- **Who uses it.** `SendTools` (for `mautic_preview_email_send` and the `confirm=false` path of `mautic_send_email`) and `DestructiveTools` (for `mautic_delete_record` without `confirm` and for `mautic_merge_contacts`) receive it through their constructors and call its `send()`, `delete()` and `merge()` methods exactly where their preview results are returned.
+- **What is shared versus per request.** Only the code and its one configuration input are shared: `requiresApproval()` reads `intellectit_mcp_caller_mode`, so `requiresApproval` on every card is true unless the operator set `unattended`. Everything on the card — the `plan` string, the `planHash`, the facts, the operations — is computed per request from the current preview data; nothing is cached between calls or across the preview and the later confirmed apply.
+- **The envelope.** Each card's `_meta` entry has `v: 1`, a `plan` identifier (`mautic_send_email:<emailId>`, `mautic_delete_record:<type>:<id>`, `mautic_merge_contacts:<winnerId>:<loserId>`), a `planHash` (for sends the preview's `targets_hash`; for delete and merge a SHA-256 of the plan plus the echoed value — the record name or the loser id), `expiresAt: null` (the previews are stateless, matching the stateless request mode), `requiresApproval`, and a `presentation` with `origin: "connector_preview"`, a question, effect, `facts` label/value list, `approve`/`decline` buttons and ordered `operations` entries of kind `write`. Because the bundle runs Mautic models in-process, operations carry no HTTP `calls`. The same JSON preview stays in `structuredContent` and `content[0]`, and `content[1]` is a plain-text rendition (question, effect, facts, numbered operations, options) so a host that ignores the `_meta` can still show the presentation; recipients are listed by ID only, never by address.
+- **Display only.** The card never authorizes or executes anything: the apply calls (`confirm=true`) still re-check the tool's own confirmation arguments (`targetsHash`, `expectedRecipientCount`, `expectedName`, `expectedLoserId`), blockers, scopes and permissions. Blocked previews and apply refusals carry no card at all.
+- **The registry invariant.** `tests/functional/approval.sh` enforces that the shared layer covers exactly the tools that promise human interaction: the set of tools whose `tools/list` entry carries `_meta["anthropic/requiresUserInteraction"]` must equal the set whose first card operation is an approval-capable op — checked from `tools/list` metadata rather than a duplicated list in code. It also pins the segment batch behavior: a segment send lists one `mautic_send_email` plus one `mautic_discard_send_deferrals` operation per segment in delivery order, that the preview card of `mautic_preview_email_send` is byte-identical to that of `mautic_send_email` with `confirm=false` (same card, same `planHash` as `targets_hash`), and that in `unattended` mode the card remains but the text drops the question and options. For the tool-side confirmation protocols themselves see [tools/email-sending.md](../tools/email-sending.md) and [tools/destructive-operations.md](../tools/destructive-operations.md).
 
 ## User context and permissions
 
