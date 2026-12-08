@@ -1,24 +1,28 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3914a44173068413e1ade81bd885d201a086622b0ad4b4f08249dd52a7fde2c4",
+  "pageVersion": "sha256:1eee68fd5ba27a473cb5e6b55271bacb2221a231b1795402aadb8ef83dd2a0f2",
   "claims": [
     {
       "id": "claim_b3fd42183ebc437bbcb88606327d9fa6",
-      "statement": "mautic_delete_record previews without confirm=true; the real delete requires expectedName equal to the previewed name (else CONFIRM_REQUIRED) and is refused when blockers exist (published email/campaign, segment used by campaign/email, email used by a campaign step).",
+      "statement": "mautic_delete_record computes blockers (published email or campaign, segment used by a campaign or email, email used by a campaign step); when blockers exist the unconfirmed preview returns the raw array with can_delete=false and no approval card, a confirmed call writes a delete_blocked audit entry and fails, and with no blockers the confirmed delete requires expectedName equal to the previewed name (else McpError::CONFIRM_REQUIRED) before writing a delete audit entry and running deleteEntity.",
       "evidence": [
         {
-          "resource": "repo://Tools/DestructiveTools.php#L56-L113",
-          "version": "repo-lines-v1:sha256:470487828c42ea3afbe9b2f676d834432271f3c60a5a856b8b190a74a6503265:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MDIzOTg4YWJmOWRhZWVkMmYyZTI3Yzc4MzRiZmE0ZGI0Yzg2YzQ5NWNhMGJiMWFhZDg0ZmNmZmJmM2NkNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhZjNhNjQwZDk3N2QwYTU3YzI3YzQ2ZTE1MjMzNDM1M2M0ZDA4NjdkM2Y3YzJiYjU1ZDk1MWNmNzM4MzZhMjUifQ"
+          "resource": "repo://Tools/DestructiveTools.php#L59-L125",
+          "version": "repo-lines-v1:sha256:e602037fe932750dcf3ac01f0f85c931e9d29de252c2cfb65dc72aeb13c08377:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MDIzOTg4YWJmOWRhZWVkMmYyZTI3Yzc4MzRiZmE0ZGI0Yzg2YzQ5NWNhMGJiMWFhZDg0ZmNmZmJmM2NkNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiYzBkM2Y2M2NiMWIwODAyODI0YzViOGQ4ZjNiODFiY2U1NzQyN2UwYjQ4NGI1NWUzMTNiMWI0MjczNTMwMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzYmQ5NzUwMDg1ZWZkMTJiMjAzNThmOWMxMTNiYjgxZDIyMTQxN2M0MThjZTUyYzUwYjI0Zjc4NjU2YzA3MmEifQ"
+        },
+        {
+          "resource": "repo://tests/functional/approval.sh#L69-L73",
+          "version": "repo-lines-v1:sha256:3c595240a4efcd8adc2d60f54d5308a2c41ade275a5dafa871fba719686f02ee:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFjMzM2YTdmMDA4Yjg2YTU0MTAzYjQ1ZDk2OGIyODhiNDg0ZTEyNWQyM2QwMTc2MmE1OTc4OGFlMTRlZmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODI0NTZhMjI3NjMyZDEyZTRmN2Q2MGUyZjk4YTA2OWNkYjcwNDQ1YzAzZDRlMmM1YjQxZDBiYmMwYTEzZmE3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzk2YjdjOTBjMDg2Zjc1MjBjMzY3ZjBlMmE0ODY2NzZlMGY3MDdlMzhiODYyZjRjNzBjODU0NzcxY2RjMmQ3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDIyMzFiYjM3MDY4NmE2OTIzNGE3YzZjOTlhOWQxZDZjNjVlNmRlOTExY2VlNGI3NWM3OTA0ZjY3YzVmYzU5OSJ9"
         }
       ]
     },
     {
       "id": "claim_5f65a4bacca948188366d86e1c72645a",
-      "statement": "mautic_merge_contacts previews both contacts and differing fields, and on confirm requires expectedLoserId to equal loserId before calling ContactMerger::merge, which deletes the loser.",
+      "statement": "mautic_merge_contacts rejects identical ids, requires edit on the winner and delete on the loser, previews both contact summaries, points_after and fields_differ (skipping id and points), and on confirm requires expectedLoserId to equal loserId (else CONFIRM_REQUIRED) before writing a merge audit entry and calling ContactMerger::merge, which deletes the loser.",
       "evidence": [
         {
-          "resource": "repo://Tools/DestructiveTools.php#L125-L163",
-          "version": "repo-lines-v1:sha256:58e1b718625525d366c474d0a5cae939fb19a9dbe993481d7e1e4100dba7f6ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NTQzZWFlMzRiNDE1ODJkYzMwYmQxN2Q0YTRhYjM3OTU5ZWI1Yjk4MTdjNzM4MGEzZTBhZWZkNTY2Y2JlMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlMTY1YTVjYzY3NDJmYzgwYTZlMDY5MTZiMGVhNGE2MTUzNDAxODFjNzEyYTQyODBlYWE0ODdkOTQ4ODM4ZDMifQ"
+          "resource": "repo://Tools/DestructiveTools.php#L135-L178",
+          "version": "repo-lines-v1:sha256:45f81e8d25a2970238426e208db725a702326756641d47d1acf8358bcc2b0d41:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNWM2ZjA1NDY4NzcyMmIyNTFjOGJlYzk3ZjM5OTAxYjAyZDYzODViZDQ2ZjVkYzEwMDA0YjY5NTRjZGRhMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiYzBkM2Y2M2NiMWIwODAyODI0YzViOGQ4ZjNiODFiY2U1NzQyN2UwYjQ4NGI1NWUzMTNiMWI0MjczNTMwMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYzM0MDBhODkyZTk5MmFjNTA1ODhhY2Y0N2Y5N2NmNDVhNTM0ZDIyOGRkNjEyMTBmMmRlYmQzNjg1NTgxNGMifQ"
         }
       ]
     },
@@ -57,10 +61,106 @@
           "version": "repo-lines-v1:sha256:50fb3cce876e1cc9a5e2cb452fd22080e3bdcbfaad1bed591d9227ce250cc3e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MjI0NDgyNzQ5OTgxOWJmMTA5NGE3N2MxMzU0Y2U2YzNlODc3ZGM1ZjJmN2ZlYWVjMzhjZGFkYWExYTZlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNTViYTYxZDc2OGZkZmM1OGFmYWVjOWZlYjI0OGZmMDhmNjU1MjVjN2IzZGE5YzkwMjM5ZDE3MWY2MGM5ZmIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_a16da3466a3c4186bc702eedd25220db",
+      "statement": "Both destructive tools route their unconfirmed, blocker-free previews through Service/ApprovalPreview (delete() and merge()), which returns a CallToolResult carrying the raw preview as structuredContent plus an approval card in the result meta key intellectit-mautic/approvalPreview; the service is display-only and the real calls still check the tools' own confirmation arguments.",
+      "evidence": [
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L12-L14",
+          "version": "repo-lines-v1:sha256:a513f113a7d6aa289090b73e634cae568fe32ac184d18795de2a21895b604661:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzZkMzFmZjZlZTBmOGFkNDA4NzQ0OGRhYjk4MDI3NTcyZjYxZTZlOGMzMDdhZDJkY2JkZTUzMmFkNzkwZGE0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzZiMjRkMzU1N2VjYTgyNjkwOWU4NjU4OWVhNjllZTJmMzIwYTJiNTNmMjk0ZDY2OWY5MGYzNzQzYzJiOTBkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBjZmQ4NDg2NDUzOWIzMzkxNzU2MWI3ZGU3YmJmMThhZDIyNGM0NTlhZmFjYjE2NjZhMDNkNGUzOTcxYTFjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM5Y2E1MWQ1ZTNhODUxMzkwZDAzYTA0YTE3M2RhMDc3NjNjNWM2MmJjNDZiNGFjNmJhYWUyNmMwZmE1MzMxMSJ9"
+        },
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L71-L107",
+          "version": "repo-lines-v1:sha256:1355a07e5a66ece6ef33af3bd98db5acdb58e0722bc91e777aad4e5d0e9d6b56:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNzRhNDUwNmRlMjE2MTVmY2NhZWNjZjM4ZTRhMjEzYWZhMDJiYjdmNzFiY2RiNDk0ODgzZjIxZDY0ZDdiOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZGI2MTk2MjVjY2U1Y2NmNTVjZGY5NTc4YzNjNzQxMmQ5OGZlM2RjYmEzMzk3Mjg1Yzc5ZjEwM2Y3ZGVlY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZDQwNjU3MmJiZjE1Zjc5NmNmZjA4ZTVmM2Y2NGRiOTg5ODlhZTkwMDQxZThlODYxNDhmM2U1MGU5YTllNTAifQ"
+        },
+        {
+          "resource": "repo://Tools/DestructiveTools.php#L104-L113",
+          "version": "repo-lines-v1:sha256:c8bd7680389d1a5708df270ff94f74270b8be4a057866c53a1cdf61108989dfd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMGY2NDQyNDE5NzFmYzlkNjdlMzdjMmFhNzJlN2U3M2Y3MDcxZjk4NTQ4MGFjZjg3MDdhOGJkY2NmYTZkMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzMzE0M2FjZjQ1OGY5MjgzOGVkYTkxZGVhNWJkOTk5NGJmYTc4M2RjZTRiNjRlMTc1ZGE1YjVhMzkwMzFkOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ZGI2YzFjNmFmZjdlYmU1YzIwOTllMWYxM2ZiYmE4YzcwNjVhZTEyYzliYTY2ODcyYzJkMzcxNzRjMDc0ZDYifQ"
+        },
+        {
+          "resource": "repo://Tools/DestructiveTools.php#L162-L169",
+          "version": "repo-lines-v1:sha256:1912718da0ddbd298877afeaadaeea01b4f2c86dd934f30f7214d0cb910c5dc1:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjBjY2Q2MDIzZThhZDMyYWNlNGNiZmExMmQ1NTBmYmYxYjIzMGM0NDk2Y2U5YzQ4ZWRjNTdkYTcyYzY0NTJlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYyMzk4Y2NiNzA3ZDYyNTQ0NmUyNjM4NTYyNTI4OGQxODRkZTg2YWI5MTUxMmJlYWU3MzgzZmUxN2RjMjQwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjJiNWRiZDZhYWY2Zjk2NmRhNmNlNjgyYTdhNmE0NDRlMjA4NzI4ODlhZjA4NzY3NTQ3NTZjZjBkYzk2ZTk2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWViZmExOTc5ODk4YWE4NjBkOWE0MmI4ODI2NDM2OTBiNjAxNGY0MjAzNzMyOTQ3NTE0MDU3ZTUxZGQwYWRkMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cad065b2f0d4b00967e77102b4f030a",
+      "statement": "ApprovalPreview builds a per-operation plan id (mautic_delete_record:<type>:<id>, mautic_merge_contacts:<winnerId>:<loserId>) and pins it with a SHA-256 hash over the plan plus a proof value (the previewed record name for delete, the loser id for merge); the send preview's planHash equals its targets_hash, binding mautic_send_email confirmation to the preview it showed.",
+      "evidence": [
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L118-L121",
+          "version": "repo-lines-v1:sha256:ce718b7d9a33e162852f10d569925a1ad329d165925c7adcf48ffe62d68d811a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZhZWFiNTNkNDdkNWNmZTBkNTgxMWRlMWQxOTRmNzhhOGQzNGZlZDlmOThhOTI4Mzc3NTljYmZkNzY0MTZkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzljYmJjNjU0NjlkYjFjYTI4NDJlZmQ5N2RmN2VlMmNlNmNjMTU3MTQ4MmQwMWExOGI3OTBhMTBjN2M1MTBmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRlYzJkZWEzMTUzMjA0YzVjOGU3MzZmNTM2OTg1MTVkZWM0ZjI4ZTUwZDEyNTFkYTg5YzAyMWYxMmVjMDM4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE3MzZhMGI2YTBhZTU4ZjFjZWVkZDhmMWExYTg4Yzc1YjczZTJlMjM0YTU4OGU5NmM3NjZkZDhiYjM1MzlmMiJ9"
+        },
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L71-L107",
+          "version": "repo-lines-v1:sha256:1355a07e5a66ece6ef33af3bd98db5acdb58e0722bc91e777aad4e5d0e9d6b56:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNzRhNDUwNmRlMjE2MTVmY2NhZWNjZjM4ZTRhMjEzYWZhMDJiYjdmNzFiY2RiNDk0ODgzZjIxZDY0ZDdiOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZGI2MTk2MjVjY2U1Y2NmNTVjZGY5NTc4YzNjNzQxMmQ5OGZlM2RjYmEzMzk3Mjg1Yzc5ZjEwM2Y3ZGVlY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZDQwNjU3MmJiZjE1Zjc5NmNmZjA4ZTVmM2Y2NGRiOTg5ODlhZTkwMDQxZThlODYxNDhmM2U1MGU5YTllNTAifQ"
+        },
+        {
+          "resource": "repo://tests/functional/approval.sh#L52-L59",
+          "version": "repo-lines-v1:sha256:32a59a3dc0265d2ddc1f6116363056ca1c07c9cf2ea2d24b75176b8538c4857e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDVjMzdjOTk2MDNmMGQ2M2Q3NzE1ZmRlODhlZTlhZGQzY2VjM2Y0NGExMWQzNDU5NDc0Yjk2NzdmZjhmNWZjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk3MGQzN2MzMTk5ZjA4NTJjNjQ5MzAxOTAxZmUwNTdhMzc3MDE4YjQ2N2FjZGVlNTJkMzIxZmEwN2IyMGZkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjkyZDgxMDU0YjQ0NjkxYzFmNDNkNzMyMWVjMDhjZjNiNTZiMGEwZWE3MmI2YWNlMDc3NDhmYmYwMmNlZDUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjA1ZmU4NDQ3NjBhYmEwMzAzYTU5NzMzOGZhYzQ3MjllOWNlNTFjMWI3NDExODE2ZDk2YTcyODYyNjUyZDZhNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_538a79f3d98c4b4aa20ee4f31397349e",
+      "statement": "In attended mode each approval card carries a presentation block (v=1, origin connector_preview) with a yes/no question, effect, fact rows and approve/decline buttons, and a second text block reproduces the same lines as plain text; in unattended mode requiresApproval() is false, so the card omits the question and options and the text starts with the effect.",
+      "evidence": [
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L126-L166",
+          "version": "repo-lines-v1:sha256:c5ae7d1b82ad2dc3c0be86d3591fd62aaedee4e252e163fdda9b142ef4ed848e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NmQyYWE4ZTIzNTMzMjdkNGE5YzE3MGY4MWM3MzdmZjIzMjg5NTMxYWFhN2IwYzY1MWFkMjc1MjgwOWI0MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMjZiZmFlOTlmN2U5YTdlNWZhMmU4NzVlZmM1MGMzMjA3MzE1YmU5YWQyYzlhOTM1OTRkN2Q1N2VjYjJjNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L23-L26",
+          "version": "repo-lines-v1:sha256:4f467db2befc58fc728e68b9f3358cb384782e3cecb50c1ac6c61f18e6255a44:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDY3MTI3M2E3MTgwZjZmZjA0NGU2ZjE5ZTQ3ZjQ3OWNjNWM1ZTg0MTFjMDJiNTFlMWRmYWVkOWQ0MzUwYjM2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjYyOTE4MzJlNjViMzdiNDZiM2U3MWM2MDkwNWVmY2RlN2RjYTY3MjE2MWY0NDk0ODU5MTQxMzY4YmYzY2MwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZhNmJhOGRmNWU2MTFmZmVjZmEzZTk3ZjYwMzkyY2U2YjNkNWRmNTEzNWE4MGI0Y2YzZTAzOWI5Nzg4NGNlNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea7befa9c739410d865f4b460f7a9fbe",
+      "statement": "Each approval card declares the writes it would perform: merge lists mautic_merge_contacts followed by mautic_delete_record, delete lists one mautic_delete_record write, and send lists one mautic_send_email write plus a mautic_discard_send_deferrals write per delivery batch.",
+      "evidence": [
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L33-L69",
+          "version": "repo-lines-v1:sha256:27168caa3acf329e20bc5efe5273a9cf85f78e198753f867108ed7bbc753396c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiYzg2M2FmOTllNjUwZmY1NjhiYWI1M2EyMmE5NDI0M2MzMmYyODg1NTdhMzUzY2RjMzM3YjhlNzg5MDAzMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYWE3NmNiNzIxY2Q2NmQ2MWViNTA0NmRhYjZjYzRkYzIzYTMwMTFiYzZmZDkwNDY1NDg4NzgyZjgzOGUxYzIifQ"
+        },
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L71-L107",
+          "version": "repo-lines-v1:sha256:1355a07e5a66ece6ef33af3bd98db5acdb58e0722bc91e777aad4e5d0e9d6b56:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNzRhNDUwNmRlMjE2MTVmY2NhZWNjZjM4ZTRhMjEzYWZhMDJiYjdmNzFiY2RiNDk0ODgzZjIxZDY0ZDdiOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZGI2MTk2MjVjY2U1Y2NmNTVjZGY5NTc4YzNjNzQxMmQ5OGZlM2RjYmEzMzk3Mjg1Yzc5ZjEwM2Y3ZGVlY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZDQwNjU3MmJiZjE1Zjc5NmNmZjA4ZTVmM2Y2NGRiOTg5ODlhZTkwMDQxZThlODYxNDhmM2U1MGU5YTllNTAifQ"
+        },
+        {
+          "resource": "repo://tests/functional/approval.sh#L48-L59",
+          "version": "repo-lines-v1:sha256:b693284237e7340554d46fa452b0c44e6e0a72f0b9f95348c86b772365b0e359:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwOWIwZDYwMjQ0MWYxNTkwODIwNzYwMWE3YjlmYTYxNzBhODVhOTk0OWYyY2E1YThkMDYyYWU2ZTRmMzI5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NzBkMzdjMzE5OWYwODUyYzY0OTMwMTkwMWZlMDU3YTM3NzAxOGI0NjdhY2RlZTUyZDMyMWZhMDdiMjBmZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MjkyOTcyODYwODhlMjAwMGRmOGMxMzkzMDA3OGMyZjc1YjA2ZDc0YmNkZDc1MDNkMmE4Y2M0YmQyYTU1ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNWZlODQ0NzYwYWJhMDMwM2E1OTczMzhmYWM0NzI5ZTljZTUxYzFiNzQxMTgxNmQ5NmE3Mjg2MjY1MmQ2YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e7e5ac6c6cb4f5b9d24aff0a8387640",
+      "statement": "tests/functional/approval.sh asserts the approval-capable registry invariant: the tools whose meta has anthropic/requiresUserInteraction == true are exactly mautic_send_email, mautic_delete_record and mautic_merge_contacts, and the operations[0].op values of their preview cards cover that same set, so every approval-capable tool has preview coverage.",
+      "evidence": [
+        {
+          "resource": "repo://Service/McpServerFactory.php#L261-L264",
+          "version": "repo-lines-v1:sha256:2d52f9cc3d23d99f0b3acd153a52f07097010d6006d5b1ecafbf0f8ea7a029b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY5N2I3NTViM2E3NTJhNzNmNGFlZDJkOTJiMTk0MmJjZTIwMzA4YzVkYjBiN2NlNzIzMzAzMDZjYjMxOTllMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmViNzE1NzFmM2QxZDFmYWM5YTAzN2RiOWQ0OWI1NGE5NjNlODg1MmZhNDYxYjU0MmRkZmQwM2ExOGU4ZWQ0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdlMWM0NjRmOGVlMDEwOTg1ODVjNGM0OGM5NzAwZGVjNzZkY2UxNjYzOWNmZDA4ODI2ZTUxYWVlYjFjYjQ2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTNmYTJiOWM2ZmNlMzgyMGYwNTJkMWE2MTIyNGJjZmFhYjBkYzE1OGU4MDgyNGZmMWM0N2QyOTU5ZjA5ZjAzMSJ9"
+        },
+        {
+          "resource": "repo://tests/functional/approval.sh#L46-L51",
+          "version": "repo-lines-v1:sha256:a8b49bdbfb74e54d9aed02682707a7461c59cdebac983e7defa7a5d6cf9f1abd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIxNGVjNzc1M2M4MGYzYWFjNzE5ODhiZDUxMzc2ODM3YzEzOGI1YTJkMDgzMTI2ZWVjMWEzNmU2MjM4YzBiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzhhZmI5ZjA0NWQyOTZlMzM2ZDBkYzdjMTFkMzEwNzU0MWZlZjdlYTYxYmU2ZTFmMDMwYjNiYTRhNjNiZGQwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTkyYzBlNTJlMzk0NzNiZmVjYjRjNzZkM2Q5MGE2YWZjMGJhMzUzNWE4N2NiNjU0ZjA4NTA4OTIxMWEyMGQ0OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0907d4bd35a043379bcbfca9b6f719b6",
+      "statement": "tests/functional/approval.sh asserts that previews and refused confirmations are display-only: refused confirms return isError without an approval card, and fixture contacts, emails and delivery queues remain unchanged after previews and refusals.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/approval.sh#L75-L92",
+          "version": "repo-lines-v1:sha256:2d058dab43a82c11cd51a1e003b1b59bf76ef6f3c50e65d53bee346bcb4239ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NTVhNzgwODU1ZDU5YTg4YTYwNDBhODQzOWI2YTFkNzM1OGU2OGRkZjQ3ZjkzMmQwNDJiNTZjM2MxNmEyZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZTZjNGFkYzkxNDVmM2Q0ZmJmNGVmNzFlNTg3NzFlZGU1OTMyMGY1NzAyOWMxNDU1OGUyMmZlYTAzYTY1NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyYzQ2YTZmMmVmNDY2YWEwYTc2MGE5MWQ4MWQyMjQyMDdkNTM5NzE5MjEzYTFmNTNiYjViZWI1ZDFjOGFlMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNjA5ZjFhMmVjYWVhMWYxZWM0YWY0NDIxMjZlNDY2YzM2MTZmZTFhZmIyN2JmNTVjNTA1NzA3MTc5MGM3ZmIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-08T17:22:49.390Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:578782e6a40c9b0c4609a2f37e744c934ccee021a9da215b53a4444f2a2ae5b0",
+  "pageVersion": "sha256:63f8aae682a392d40bfb4c693a1bfeba80cf4ff84cfd9fe02793a2fc9d0e359b",
   "claims": [
     {
       "id": "claim_bf8d0061d6674f6eaa3e7c16c8739e8a",
@@ -14,25 +14,25 @@
     },
     {
       "id": "claim_c7f0bfbdd40e4d9dbc7ce50f43b9fa8c",
-      "statement": "tests/functional/run.sh installs a real Mautic 7, enables write, live-campaign-edit and allowed-origins parameters, checks protected-resource metadata, 401 handling and a single-page tools/list, then sources the topic scripts in a fixed order starting with cors.sh and ending with gating.sh and stateless.sh.",
+      "statement": "tests/functional/run.sh installs a real Mautic 7, enables write, live-campaign-edit and allowed-origins parameters, checks protected-resource metadata, 401 handling and a single-page tools/list, then sources the topic scripts in a fixed order starting with cors.sh and inserting approval.sh after destructive.sh, ending with gating.sh and stateless.sh last.",
       "evidence": [
         {
-          "resource": "repo://tests/functional/run.sh#L12-L74",
-          "version": "repo-lines-v1:sha256:54c9aec91e16eff6b7f4174ad2f60d1d87692cace9bf28e616b49d27be34c82d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmNmODEyNjcwMzQ4NmRmYWMwMTczY2Y3NjljNmZmZWQ2OWQxYzRiNzFiMmVkMzBlMzU1MjQwMjczZGJkYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZTViMWU2NDhkNDkwMTZiMmFjYmQ2OGM5NjJkYzg3NThjNDc0ZmZhZjMxNzc5NjRjYWU4MTZlMTcxMzYwYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzM4NWQwYjVmZWMxZDJmNDQ5YjRlYmJiM2FlMzlmMzMxYjExZjQ2MGRlMjJkYzI4NGIzNzkwZjY2MzEyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/functional/run.sh#L12-L76",
+          "version": "repo-lines-v1:sha256:520f8516a222dba90bc55d658d0cd7d0420ca30e66cee23a1a6480d5d81a838f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmNmODEyNjcwMzQ4NmRmYWMwMTczY2Y3NjljNmZmZWQ2OWQxYzRiNzFiMmVkMzBlMzU1MjQwMjczZGJkYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZTViMWU2NDhkNDkwMTZiMmFjYmQ2OGM5NjJkYzg3NThjNDc0ZmZhZjMxNzc5NjRjYWU4MTZlMTcxMzYwYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzM4NWQwYjVmZWMxZDJmNDQ5YjRlYmJiM2FlMzlmMzMxYjExZjQ2MGRlMjJkYzI4NGIzNzkwZjY2MzEyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_6d9d590c340b43d1aea8e16e56d90090",
-      "statement": "CI runs only on v* tags, manual dispatch, workflow_call and pull requests touching .github/**; it runs bin/check.sh and a functional matrix of PHP 8.4 and 8.5 for run.sh and setup.sh against MariaDB 11.4 and mautic/recommended-project ^7.2.",
+      "statement": "CI runs only on v* tags, manual dispatch, workflow_call and pull requests touching .github/**; it runs bin/check.sh in a ghcr.io/kopexa-grc/php-apache:8.4-dev container and a functional matrix of PHP 8.4 and 8.5 for run.sh and setup.sh against MariaDB 11.4 and mautic/recommended-project ^7.2, with the plugin installed from a git archive path repository.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml#L10-L21",
           "version": "repo-lines-v1:sha256:00a24e5c303e39af1c24ed99090868f3f0c0a64bd7051935310f07d6a75e04c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MTZhYzY1MmZlMDZmNTczNGI0OWI5MTE2OTYzNjFiYjYxZjBjODI3Nzg5YTQ3NmFhNzA1MmM0YjNlM2FmMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZmMzNjc3ZDVmOTY3MzI3NjZlMGNlM2E3YTdlZmU2Mjc1MWIwZDBhMDlkODc5NzhjOTdmMzQwNmU1OGE0ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5NzgzOTdlZmJiNTMzY2VlNzhjMGIxYjA1ZTkyNGVkYzQwMzZhYzYwMGQwZTkxYTBhMzNhM2E0NmMwYjA0MzMifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L30-L66",
-          "version": "repo-lines-v1:sha256:ef2d9cfa65ea35086bd9c93834f9e75e8910f922b6409054345fc12c85bb9853:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YmU5MGI1MGJjYWUyZDFiY2JiN2FlMTk1YTUyNGIwODliMzM0NWVjYTg5NTk0NzRiMzYyMTgyYTgyZjQyODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMWQ3MGQ3MmJhZDIzMWQ0M2M1NzVhY2VmNjk0NjU4MGU0MzljODc5Nzk0ZWQyZWExZjRhNDAzNDAyNDUxNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzY2MzNjBlYmYzYjg5OTAxMDM0MTRmODdlYWU0NWViMmMzNDg4OGRmZWE2N2Q3ZmEwNWVlNmExOTdkZjZlZDIifQ"
+          "resource": "repo://.github/workflows/ci.yml#L30-L101",
+          "version": "repo-lines-v1:sha256:0179accdefcff4ef79cb909acb51c4a984aab541a6e18209317df67cdc3bffc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNzI1MjNiNDI4Nzc1MTQ1MGNiYTYxZDI5NDBiNGJjZGQ1MGFlMzcxOTgyNmY0N2Q1NGQxY2ExMjk5ZDM5NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMWQ3MGQ3MmJhZDIzMWQ0M2M1NzVhY2VmNjk0NjU4MGU0MzljODc5Nzk0ZWQyZWExZjRhNDAzNDAyNDUxNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -45,10 +45,82 @@
           "version": "repo-lines-v1:sha256:4a2fc4728825d4c24060777917c41150af7d46ace0160d22d3cc031f5a9171f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZTQ4YmQ1YmM3N2M4Yzc3MDA0NDYzYmU3NzY4ODVlMTE0MDc3MTdkY2EzOTJkNjYyOThiMjY1NGM5NTViMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzYjMxYzY4ZmJmNWM2MWQyZDdiZDNhZDkxY2I0ZTk4MWUxZDFiZjM2MjFmNDUwZTQ2MGE4NDk5MTlhOGQxMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NTI4MDQ4ZGUzMTIyZGJiZjdkZGM5YTNkY2MwOTJjY2ExOGVlMTJjZTk2MmU5ZDU1Nzc0NmExMDBlYzgzYjAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f4db7c7f55764ff88d827c72aba46eb1",
+      "statement": "tests/functional/cors.sh drives browser CORS checks through fixtures/McpPreflight.php, which boots the Mautic kernel and calls McpController::mcpAction directly with an OPTIONS request; it asserts a 204 preflight echoing each configured allowed origin with Vary: Origin, no allow-origin header for an unlisted origin even with a wildcard entry, and that an allowed origin still needs a valid bearer token for tools/call.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/cors.sh#L1-L51",
+          "version": "repo-lines-v1:sha256:6ef2ccb78266d633162f08e67a3ad0c6bfb9766d6a80bed31e90ef333e03884b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWM2Y2Q3ZmY2ODYwZDYwODU2ZmUzMTg0ZjFiMzY5YzAzYWQ4MzZmNzE4YzlkOThiYmJmMTIwNjM2ODMzMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjN2I3ZjJkMDg3NGIxMDE4MGExNzdjMTZjNGFmOTc2NjZiNWVjNGY4YzVkYzQ3MDliOWFjNmRkZTZlYzk1NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/functional/fixtures/McpPreflight.php#L1-L21",
+          "version": "repo-lines-v1:sha256:21f679173b9cf4351474c5d5965c5c648e998a27bd660afaef2ccbf08b3706ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYWJhMzkyOGNkNjIyYWQ2N2MwZjgxZWNkNWFhODY5OWUwN2Y4ZjQ5MDhjMDQ1ZmUzNGY2YTJkYzAwNjdiMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyY2MxM2RlYjE2MGUxMDU1ZDVhZDdjYWRkM2EwODA1ZWQ3N2RjNTQ4Yjc4MWE1NDg0NDJiODAzYWU0NzkyN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae1644ac327c4ca5b0c9699a72937dd7",
+      "statement": "tests/functional/approval.sh verifies shared approval preview cards under _meta['intellectit-mautic/approvalPreview'] for send preview, send, delete-record and merge-contacts responses: planHash equals the tool's targets_hash, display and text fallback stay consistent and redacted, segment batches list every send with its deferral cleanup in delivery order, the card set matches the tools advertising anthropic/requiresUserInteraction, refused confirmations return isError without a card, and preview/refusal paths leave business records unchanged; it also checks unattended caller mode keeps the preview without prompting.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/approval.sh#L1-L93",
+          "version": "repo-lines-v1:sha256:f613eaf707a6f1071cbc7a42745864f15f15cd2f9785b7691fe09775deb610b6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjkwMGRlMTEwZTg4YTMzZTRmODhhOTBmMjk5YjBkYTM2ZTg5NmZmMmUxNzNlZDdhZjMwOGI5M2Q4MDcyNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNjA5ZjFhMmVjYWVhMWYxZWM0YWY0NDIxMjZlNDY2YzM2MTZmZTFhZmIyN2JmNTVjNTA1NzA3MTc5MGM3ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6352ad82c12b4fc8a267667ab7f51a33",
+      "statement": "tests/functional/stateless.sh exercises the stateless MCP protocol version 2026-07-28 where every request carries its own _meta (protocolVersion, clientCapabilities, clientInfo) plus Mcp-Method/Mcp-Name headers with no handshake: tools/list and a read tool succeed with HTTP 200 and no Mcp-Session-Id header, and a read-only token calling a write tool gets 403 insufficient_scope naming mcp:write.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/stateless.sh#L1-L53",
+          "version": "repo-lines-v1:sha256:94e78841dee6eae0bd8292699596ced8678a1aebef31adce3c6aff1dc4eaff8f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWM2Y2Q3ZmY2ODYwZDYwODU2ZmUzMTg0ZjFiMzY5YzAzYWQ4MzZmNzE4YzlkOThiYmJmMTIwNjM2ODMzMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmNDFjNTBlZjBhZmQ0OGQ4NTlhOWY2MzU0MzVhNjFlYjkyMzZhMzhkMmVlMTM3MTYzZjhkYjQzYWNhNWEwMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80744e24f52349988dc348e03ca57afd",
+      "statement": "The functional server runs with fixtures/NullTransport.php loaded via MCP_TEST_MAILER_FIXTURE: an in-process Symfony mail transport that drops all messages and throws only for the synthetic failure address send-test-transport-failure@example.com, so no test email is ever delivered.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/fixtures/NullTransport.php#L1-L26",
+          "version": "repo-lines-v1:sha256:d27d7d005d65ff64163e6f7e848071491cc5c19e7e7453fffd9132ff685642d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYWJhMzkyOGNkNjIyYWQ2N2MwZjgxZWNkNWFhODY5OWUwN2Y4ZjQ5MDhjMDQ1ZmUzNGY2YTJkYzAwNjdiMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/functional/lib.sh#L53-L75",
+          "version": "repo-lines-v1:sha256:7b75d72035cf08b8b55bd268183a05860f7a690d824f557f0db619fb00591eb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNmFkMzk0NTU5NjI0NmQwMGI4YTliYWM2OTdmZmMxNTY4NThiMzU1ZTI2MGIxYzc3ZGI5Mzg4NmEyOTg4MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YTQ1NWUwM2I5ZTg4ZTYxM2I4NTE1YjEwMzQ1YmQ1ZGU2NmQzYWRiMDhjMmJhMDNkMGU0ZTdlMDJjOTg1ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4MWUwODcyOWIyZjhiNjQyZDM4MzNlMDBmZTIwM2E2ZjRiOGE2MWNjNjU1YzUwNWQ2YThjZjNhZmE3MTBkOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MzdiOGFiYTBkOGUzNzQ5OWM4ZWE2NGE3NGZmZDRjZWIyMzk2MDlkNDQ1YzExNTdlOGUwMGY1M2I2ODg0MTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04debd6774f84724a48e7c755f7101d3",
+      "statement": "tests/functional/lib.sh provides the shared harness: install_mautic, configure_oauth (mautic:mcp:setup), start_server behind a mcp-router.php, set_params merging JSON into config/local.php, a full PKCE OAuth flow (oauth_client/authorize/consent/token/access_token), MCP JSON-RPC helpers and direct database helpers (db, db_exec).",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/lib.sh#L1-L188",
+          "version": "repo-lines-v1:sha256:aee8ba7c949daa285cf0b1a966c060b22137057fffa0764063fa4e608c0909dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MDI5MDBkZTExMGU4OGEzM2U0Zjg4YTkwZjI5OWIwZGEzNmU4OTZmZjJlMTczZWQ3YWYzMDhiOTNkODA3MjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_43defe4f68074b62a54750b3b4008da6",
+      "statement": ".github/workflows/release-please.yml runs only by manual dispatch: it opens a release PR via googleapis/release-please-action with release-please-config.json and the manifest .release-please-manifest.json (root package pinned at 0.9.0), and after a release is created it calls ci.yml via workflow_call with ref set to the new tag, because the GITHUB_TOKEN-pushed tag does not trigger CI on its own.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release-please.yml#L1-L46",
+          "version": "repo-lines-v1:sha256:b04287665502b8e1f6f69d938a04f7f8e0d1c0de8e5d46fff4c803ac56f55d0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZDJlNjg0MGU1NjVkMmYyYzI4MzA2Y2JiMjU4NjYwY2RjN2I2ZTg0MWM5MTNjMjZmNWU0MjMwOGUyOTZkNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OGUxYzFkYzU5NDY2MDZhYjE5Mjg5MDZiM2Y1MjJmZTY1NTkxMWI4NDEzYmIyMmRjZDk2ZGYwNzQ1YjJkMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.release-please-manifest.json#L1-L3",
+          "version": "repo-lines-v1:sha256:f98a17c2fbccbcc4834a8640033b44baeb87da26daf316ac371fcc4924f6d1f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T16:23:44.242Z"
+    "at": "2026-12-08T17:22:49.390Z"
   }
 }

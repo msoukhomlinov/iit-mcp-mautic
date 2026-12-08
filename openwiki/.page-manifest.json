@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/architecture/capability-gating.md": {
-      "pageVersion": "sha256:fc749f2b4829f1bea6f6f5dbe9985badabdba90e78f450f155aea6f7941146ce",
+      "pageVersion": "sha256:a908a85c79b2b19a4afe060914493345f921131689d6a2e9892a92fde6c855fb",
       "completedBy": "openwiki",
       "completedRunId": "f518c99e-5ec6-4efb-8fd4-838082345e19",
       "gitHead": "00e79d5903ff1b67bbcdb6d973a9cb1e4ecf38e8",
       "sourceFingerprint": "sha256:ec38db246da32a9d061456548bba8a87720d03a1acc29dafe5321aa6a03010b1"
     },
     "/openwiki/architecture/server-and-request-flow.md": {
-      "pageVersion": "sha256:4c6bf9c03a48d2ab93293c61b94e2fb9ce965a3493d0b7707f35417e796b67af",
+      "pageVersion": "sha256:293c0a41110a256a2d93789bd10f2574d80b43ada2ccdcc66aaa903ccf84d510",
       "completedBy": "openwiki",
-      "completedRunId": "f518c99e-5ec6-4efb-8fd4-838082345e19",
-      "gitHead": "00e79d5903ff1b67bbcdb6d973a9cb1e4ecf38e8",
-      "sourceFingerprint": "sha256:ec38db246da32a9d061456548bba8a87720d03a1acc29dafe5321aa6a03010b1"
+      "completedRunId": "9254fd16-b0fd-4771-a143-bc07b3deb51f",
+      "gitHead": "ffa2437186f902b83038326bdc23a6ad095511cb",
+      "sourceFingerprint": "sha256:42bc0248c3441917a72c51ed5baf953d8b5d252843953e06b86e753a8c1f24d2"
     },
     "/openwiki/operations/setup.md": {
       "gitHead": "7569ed1b6795e79d236e47887667da3fdba930cc",
@@ -23,11 +23,11 @@
       "completedRunId": "adbbc343-b923-4e32-b21d-c5e1c6ff9249"
     },
     "/openwiki/operations/testing-and-release.md": {
-      "pageVersion": "sha256:578782e6a40c9b0c4609a2f37e744c934ccee021a9da215b53a4444f2a2ae5b0",
+      "pageVersion": "sha256:63f8aae682a392d40bfb4c693a1bfeba80cf4ff84cfd9fe02793a2fc9d0e359b",
       "completedBy": "openwiki",
-      "completedRunId": "f518c99e-5ec6-4efb-8fd4-838082345e19",
-      "gitHead": "00e79d5903ff1b67bbcdb6d973a9cb1e4ecf38e8",
-      "sourceFingerprint": "sha256:ec38db246da32a9d061456548bba8a87720d03a1acc29dafe5321aa6a03010b1"
+      "completedRunId": "9254fd16-b0fd-4771-a143-bc07b3deb51f",
+      "gitHead": "ffa2437186f902b83038326bdc23a6ad095511cb",
+      "sourceFingerprint": "sha256:42bc0248c3441917a72c51ed5baf953d8b5d252843953e06b86e753a8c1f24d2"
     },
     "/openwiki/quickstart.md": {
       "gitHead": "7569ed1b6795e79d236e47887667da3fdba930cc",
@@ -44,32 +44,32 @@
       "completedRunId": "adbbc343-b923-4e32-b21d-c5e1c6ff9249"
     },
     "/openwiki/tools/contacts-segments-companies.md": {
-      "pageVersion": "sha256:ed44d7f80a80dad8b154d4cb122597a1c6cdf34c42ceb5fa1f2b45ebe9e184b3",
+      "pageVersion": "sha256:31b434197d9a4a605adbc241c935b1fea5f3a50d9b240fdd994ad161aa86e6f2",
       "completedBy": "openwiki",
       "completedRunId": "f518c99e-5ec6-4efb-8fd4-838082345e19",
       "gitHead": "00e79d5903ff1b67bbcdb6d973a9cb1e4ecf38e8",
       "sourceFingerprint": "sha256:ec38db246da32a9d061456548bba8a87720d03a1acc29dafe5321aa6a03010b1"
     },
     "/openwiki/tools/destructive-operations.md": {
-      "pageVersion": "sha256:3914a44173068413e1ade81bd885d201a086622b0ad4b4f08249dd52a7fde2c4",
+      "pageVersion": "sha256:1eee68fd5ba27a473cb5e6b55271bacb2221a231b1795402aadb8ef83dd2a0f2",
       "completedBy": "openwiki",
-      "completedRunId": "adbbc343-b923-4e32-b21d-c5e1c6ff9249",
-      "gitHead": "7569ed1b6795e79d236e47887667da3fdba930cc",
-      "sourceFingerprint": "sha256:aea38631ec303ed7f2e97e8150d775aa8b6f38172626b9e8caadb0eee4e35e78"
+      "completedRunId": "9254fd16-b0fd-4771-a143-bc07b3deb51f",
+      "gitHead": "ffa2437186f902b83038326bdc23a6ad095511cb",
+      "sourceFingerprint": "sha256:42bc0248c3441917a72c51ed5baf953d8b5d252843953e06b86e753a8c1f24d2"
     },
     "/openwiki/tools/email-sending.md": {
-      "pageVersion": "sha256:8af808bd16bb401b67ab7aa9e8d2857963c5569f3339b8d40219e1ab3b3501f9",
+      "pageVersion": "sha256:3e85c7f966a7d78d3b58b135625299d946bc233c63b080a60365500c944fbbea",
       "completedBy": "openwiki",
-      "completedRunId": "f518c99e-5ec6-4efb-8fd4-838082345e19",
-      "gitHead": "00e79d5903ff1b67bbcdb6d973a9cb1e4ecf38e8",
-      "sourceFingerprint": "sha256:ec38db246da32a9d061456548bba8a87720d03a1acc29dafe5321aa6a03010b1"
+      "completedRunId": "9254fd16-b0fd-4771-a143-bc07b3deb51f",
+      "gitHead": "ffa2437186f902b83038326bdc23a6ad095511cb",
+      "sourceFingerprint": "sha256:42bc0248c3441917a72c51ed5baf953d8b5d252843953e06b86e753a8c1f24d2"
     },
     "/openwiki/tools/scoring-stages-projects.md": {
+      "gitHead": "7569ed1b6795e79d236e47887667da3fdba930cc",
+      "sourceFingerprint": "sha256:aea38631ec303ed7f2e97e8150d775aa8b6f38172626b9e8caadb0eee4e35e78",
       "pageVersion": "sha256:4c814b2bfc90d7e9c0b97c2e4207f1fcc31d310ec965e4dab5dac5c6f68dd555",
       "completedBy": "openwiki",
-      "completedRunId": "adbbc343-b923-4e32-b21d-c5e1c6ff9249",
-      "gitHead": "7569ed1b6795e79d236e47887667da3fdba930cc",
-      "sourceFingerprint": "sha256:aea38631ec303ed7f2e97e8150d775aa8b6f38172626b9e8caadb0eee4e35e78"
+      "completedRunId": "adbbc343-b923-4e32-b21d-c5e1c6ff9249"
     }
   }
 }
