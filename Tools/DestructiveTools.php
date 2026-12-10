@@ -22,6 +22,7 @@ use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\ApprovalPreview;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
+use Psr\Log\LoggerInterface;
 
 /**
  * Irreversible changes (scope mcp:destructive, off unless
@@ -43,6 +44,7 @@ class DestructiveTools
         private readonly CampaignModel $campaigns,
         private readonly ContactMerger $merger,
         private readonly ApprovalPreview $approvalPreview,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -116,10 +118,9 @@ class DestructiveTools
             throw McpError::from(sprintf('Pass expectedName "%s" (as the preview shows) to confirm this delete.', $name), McpError::CONFIRM_REQUIRED);
         }
 
-        $this->auth->audit($type, $id, 'delete', ['name' => $name, 'impact' => $impacts]);
         $model->deleteEntity($entity);
 
-        return ['deleted' => true] + $preview;
+        return ['deleted' => true] + $preview + $this->auditAfter($type, $id, 'delete', ['name' => $name, 'impact' => $impacts]);
     }
 
     /**
@@ -170,10 +171,30 @@ class DestructiveTools
             throw McpError::from(sprintf('Pass expectedLoserId %d (as the preview shows) to confirm this merge.', $loserId), McpError::CONFIRM_REQUIRED);
         }
 
-        $this->auth->audit('contact', $winnerId, 'merge', ['loser' => $loserId, 'loser_email' => $loser->getEmail()]);
+        $loserEmail = $loser->getEmail();
         $this->merger->merge($winner, $loser);
 
-        return ['merged' => true] + $preview;
+        return ['merged' => true] + $preview + $this->auditAfter('contact', $winnerId, 'merge', ['loser' => $loserId, 'loser_email' => $loserEmail]);
+    }
+
+    /**
+     * Audit after the irreversible step succeeded: a failed audit write must not turn it into an error (the client would retry).
+     *
+     * @param array<string, mixed> $details
+     *
+     * @return array<string, string>
+     */
+    private function auditAfter(string $type, int $id, string $action, array $details): array
+    {
+        try {
+            $this->auth->audit($type, $id, $action, $details);
+        } catch (\Throwable $e) {
+            $this->logger->error(sprintf('MCP %s audit write failed after the %s succeeded.', $action, $action), ['exception' => $e]);
+
+            return ['audit' => 'failed'];
+        }
+
+        return [];
     }
 
     private function contact(int $id): Lead
