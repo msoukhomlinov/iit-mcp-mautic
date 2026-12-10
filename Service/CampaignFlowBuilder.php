@@ -63,6 +63,7 @@ class CampaignFlowBuilder
         private readonly TagModel $tags,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly CoreParametersHelper $parameters,
+        private readonly FormDescriber $describer,
     ) {
     }
 
@@ -89,12 +90,7 @@ class CampaignFlowBuilder
         [$eventType, $settings] = $this->settings($type);
         $form                   = $this->form($type, $eventType, $settings, []);
 
-        $fields = [];
-        if ($form->has('properties')) {
-            foreach ($form->get('properties') as $name => $child) {
-                $fields[] = $this->describeField((string) $name, $child);
-            }
-        }
+        $fields = $form->has('properties') ? $this->describer->fields($form->get('properties')) : [];
         $restrictions = $settings['connectionRestrictions'] ?? [];
 
         return [
@@ -752,12 +748,7 @@ class CampaignFlowBuilder
 
         $form->submit($submit, false);
         if (!$form->isValid()) {
-            $errors = [];
-            foreach ($form->getErrors(true) as $error) {
-                $origin   = $error->getOrigin();
-                $errors[] = ($origin ? $origin->getName().': ' : '').$error->getMessage();
-            }
-            throw McpError::from(sprintf('Step "%s" (%s) is invalid: %s. Use mautic_campaign_step_types for its properties.', $key, $step['type'], implode('; ', array_unique($errors))));
+            throw McpError::from(sprintf('Step "%s" (%s) is invalid: %s. Use mautic_campaign_step_types for its properties.', $key, $step['type'], $this->describer->errors($form)));
         }
 
         $result = array_merge($data, (array) $form->getData());
@@ -805,42 +796,6 @@ class CampaignFlowBuilder
             'settings'        => $settings,
             'csrf_protection' => false,
         ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function describeField(string $name, FormInterface $field): array
-    {
-        $config  = $field->getConfig();
-        $out     = [
-            'name'     => $name,
-            'label'    => is_string($label = $config->getOption('label')) ? $this->translator->trans($label) : null,
-            'kind'     => $config->getType()->getBlockPrefix(),
-            'required' => (bool) $config->getOption('required'),
-        ];
-        if ($config->hasOption('multiple') && $config->getOption('multiple')) {
-            $out['multiple'] = true;
-        }
-        if ('lead_tag' === $out['kind']) {
-            $out['hint'] = 'Tag names, e.g. ["customer", "newsletter"]; missing tags are created.';
-        }
-        if ($config->hasOption('choices') && is_array($choices = $config->getOption('choices'))) {
-            $flat = [];
-            array_walk_recursive($choices, function ($value, $label) use (&$flat): void {
-                $flat[] = ['value' => $value, 'label' => is_string($label) ? $this->translator->trans($label) : (string) $label];
-            });
-            $out['choices'] = array_slice($flat, 0, 50);
-            if (count($flat) > 50) {
-                $out['choices_truncated'] = count($flat);
-            }
-        }
-        if (count($field) > 0) {
-            $out['fields'] = [];
-            foreach ($field as $childName => $child) {
-                $out['fields'][] = $this->describeField((string) $childName, $child);
-            }
-        }
-
-        return $out;
     }
 
     /**
