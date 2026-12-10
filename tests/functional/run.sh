@@ -60,6 +60,8 @@ source "$here/insight.sh"
 source "$here/send.sh"
 # shellcheck source=tests/functional/review.sh
 source "$here/review.sh"
+# shellcheck source=tests/functional/layouts.sh
+source "$here/layouts.sh"
 # shellcheck source=tests/functional/destructive.sh
 source "$here/destructive.sh"
 # shellcheck source=tests/functional/approval.sh
