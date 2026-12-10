@@ -1,15 +1,13 @@
 name: ci
 
-# A post-release check, not a gate: it runs after a release is cut (the v* tag
-# already exists; release-please.yml calls this workflow once it has created
-# the release), by hand (Actions, ci, Run workflow), and on pull requests that
-# touch .github/** (action bumps from Renovate). Release PRs get no checks,
-# because release-please opens them with the default GITHUB_TOKEN, whose events
-# do not trigger workflows. Other PRs and pushes are not checked here; run
-# bin/check.sh and tests/functional/run.sh locally, or this workflow by hand.
+# Runs on every pull request and after each release is cut (the v* tag already
+# exists; release-please.yml calls this workflow once it has created the
+# release), and by hand (Actions, ci, Run workflow). Release-please PRs still
+# get no checks, because release-please opens them with the default
+# GITHUB_TOKEN, whose events do not trigger workflows. Plain pushes are not
+# checked here; run bin/check.sh and tests/functional/run.sh locally.
 on:
   pull_request:
-    paths: ['.github/**']
   push:
     tags: ['v*']
   workflow_dispatch:
