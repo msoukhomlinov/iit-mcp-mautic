@@ -608,11 +608,6 @@ class ContactTools
         return $segments;
     }
 
-    private function adminUrl(string $path): string
-    {
-        return rtrim((string) $this->parameters->get('site_url'), '/').$path;
-    }
-
     /**
      * Add contacts to a segment or remove them from it (up to 100 per call). Adding can make contacts enter running campaigns that use the segment and receive its published segment emails: use dryRun first and check live_effects (an attending person sees them first). Removing: campaigns that use the segment only may remove the contacts; Do-Not-Contact is not changed.
      *
