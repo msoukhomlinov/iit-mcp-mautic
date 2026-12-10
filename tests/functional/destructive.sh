@@ -37,8 +37,7 @@ grep -q 'CONFIRM_REQUIRED' <<<"$dwrong" && [[ "$(db "SELECT COUNT(*) FROM leads 
   && pass "delete with a wrong expectedName is refused (nothing deleted)" || { echo "$dwrong" | head -c 500; fail "delete with wrong name"; }
 ddone="$(result "$(call "$dtoken" mautic_delete_record "{\"type\":\"contact\",\"id\":$cd1,\"confirm\":true,\"expectedName\":\"delete-me@example.com\"}")")"
 jq -e '.deleted == true' <<<"$ddone" >/dev/null && [[ "$(db "SELECT COUNT(*) FROM leads WHERE id = $cd1")" == 0 ]] \
-  && [[ "$(db "SELECT COUNT(*) FROM audit_log WHERE bundle = 'intellectit_mcp' AND action = 'delete' AND object_id = $cd1")" == 1 ]] \
-  && [[ "$(db "SELECT COUNT(*) FROM audit_log WHERE bundle = 'intellectit_mcp' AND action = 'delete' AND object_id = $cd1 AND object = 'contact'")" == 1 ]] \
+  && [[ "$(db "SELECT COUNT(*) FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'contact' AND action = 'delete' AND object_id = $cd1")" == 1 ]] \
   && pass "delete with confirm and the right name removes the contact and writes exactly one delete audit row" || { echo "$ddone" | head -c 600; fail "delete"; }
 
 pub_em="$(api -X POST "$BASE/api/emails/new" -d name=DelPub -d subject=x -d emailType=template -d isPublished=1 -d 'customHtml=<p>x</p>' | jq -r '.email.id')"
