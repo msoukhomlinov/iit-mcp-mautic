@@ -49,6 +49,8 @@ flow='[{"key":"welcome","type":"email.send","properties":{"email":'"$eid"',"emai
 set_steps() { call "$access" mautic_set_campaign_steps "{\"id\":$campid,\"steps\":$(jq -c . <<<"$1")}"; }
 saved="$(set_steps "$flow")"
 jq -e '.steps | length == 4' <<<"$(result "$saved")" >/dev/null || { echo "$saved" | head -c 1200; fail "mautic_set_campaign_steps"; }
+bad="$(set_steps '[{"key":"x","type":"email.send","properties":{"email":999999999,"email_type":"marketing"}}]')"
+grep -q 'Step \\"x\\" (email.send) is invalid: ' <<<"$bad" && pass "mautic_set_campaign_steps: invalid step names the step and its form errors" || { echo "$bad" | head -c 800; fail "invalid step message"; }
 camp_api="$(api "$BASE/api/campaigns/$campid")"
 jq -e '(.campaign.events | length == 4)
   and ([.campaign.events[] | select(.name != null and .type == "email.send" and .decisionPath == "no" and .triggerMode == "interval" and .triggerInterval == 3)] | length == 1)
