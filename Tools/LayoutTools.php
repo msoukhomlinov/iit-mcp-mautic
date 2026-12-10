@@ -169,6 +169,9 @@ class LayoutTools
 
     private function theme(string $theme): string
     {
+        if (!class_exists(GrapesJsBuilder::class)) {
+            throw McpError::from('The GrapesJsBuilder plugin is not installed, so email layouts cannot be saved.');
+        }
         $all = array_keys($this->layouts->all());
         if ('' === $theme) {
             if ([] === $all) {

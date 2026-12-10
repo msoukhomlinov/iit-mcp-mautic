@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Firebase\JWT\Key;
 use GuzzleHttp\Psr7\HttpFactory;
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use MauticPlugin\GrapesJsBuilderBundle\Entity\GrapesJsBuilder;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server;
 use Mcp\Server\Session\Psr16SessionStore;
@@ -199,7 +200,8 @@ class McpServerFactory
 
         $unattended = 'unattended' === $this->parameters->get('intellectit_mcp_caller_mode', 'attended');
         $hidden     = $this->hiddenGroups();
-        $hasLayouts = $this->layouts->hasAny();
+        // Layout tools save through GrapesJsBuilder, so hide them when that plugin is absent.
+        $hasLayouts = class_exists(GrapesJsBuilder::class) && $this->layouts->hasAny();
         $hideCo     = in_array('companies', $hidden, true);
 
         $builder = Server::builder()
