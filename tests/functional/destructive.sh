@@ -46,7 +46,7 @@ db_exec "DROP TRIGGER IF EXISTS kx_block_delete" >/dev/null
 db_exec "CREATE TRIGGER kx_block_delete BEFORE DELETE ON leads FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='kx'" >/dev/null
 dfail="$(call "$dtoken" mautic_delete_record "{\"type\":\"contact\",\"id\":$cf,\"confirm\":true,\"expectedName\":\"delete-fails@example.com\"}")"
 db_exec "DROP TRIGGER IF EXISTS kx_block_delete" >/dev/null
-[[ "$(jq -r '.result.isError' <<<"$dfail")" == true && "$(db "SELECT COUNT(*) FROM leads WHERE id = $cf")" == 1 ]] \
+[[ "$(jq -r '.error.code' <<<"$dfail")" == -32603 && "$(db "SELECT COUNT(*) FROM leads WHERE id = $cf")" == 1 ]] \
   && [[ "$(db "SELECT COUNT(*) FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'contact' AND action = 'delete' AND object_id = $cf")" == 0 ]] \
   && pass "a delete that fails leaves the contact in place and writes no delete audit row" || { echo "$dfail" | head -c 500; fail "failed delete left an audit row or removed the record"; }
 
