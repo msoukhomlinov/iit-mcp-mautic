@@ -77,6 +77,9 @@ jobs:
           coverage: none
           tools: composer:v2
       - name: Mautic 7 with this plugin
+        env:
+          # Mautic 7.3.0 needs guzzle ~7.15.2, which Composer blocks over security advisories (PKSA-w3q2-571g-f8mk and 4 more); remove once Mautic ships a fixed guzzle.
+          COMPOSER_NO_SECURITY_BLOCKING: 1
         run: |
           name="$(jq -r .name bundle/composer.json)"; version="$(tr -d '[:space:]' < bundle/VERSION)"
           mkdir bundle-package
@@ -84,8 +87,6 @@ jobs:
           composer create-project --no-dev --no-interaction --no-progress --ignore-platform-req=ext-imap \
             "mautic/recommended-project:^7.2" mautic
           cd mautic
-          # Mautic 7.3.0 needs guzzle ~7.15.2, which Composer blocks over these advisories; remove once Mautic ships a fixed guzzle.
-          jq '.config.policy.advisories["ignore-id"] = ["PKSA-w3q2-571g-f8mk","PKSA-ts7w-qjfc-3p2g","PKSA-3rbx-zm6m-g9fw","PKSA-qbjw-g7cw-56zd","PKSA-3vmw-783p-b41f"]' composer.json > c.json && mv c.json composer.json
           composer config --no-plugins allow-plugins.php-http/discovery false
           composer config repositories.bundle "{\"type\": \"path\", \"url\": \"../bundle-package\", \"options\": {\"symlink\": false, \"versions\": {\"$name\": \"$version\"}}}"
           composer require --no-progress --update-no-dev --ignore-platform-req=ext-imap "$name:$version"
