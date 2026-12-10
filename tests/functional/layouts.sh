@@ -2,7 +2,7 @@
 # Email layout tools: need a theme with mcp/blocks.json, so write a minimal one
 # for this test and delete it again (review.sh asserts the tools are absent).
 theme_dir="$MAUTIC_DIR/docroot/themes/kxtest"
-mkdir -p "$theme_dir/mcp"
+rm -rf "$theme_dir"; mkdir -p "$theme_dir/mcp"
 cat >"$theme_dir/mcp/blocks.json" <<'JSON'
 {"version":1,"description":"test","slot_types":{},
  "mjml":{"open":"<mjml><mj-body>","close":"</mj-body></mjml>","gap":""},
@@ -18,15 +18,16 @@ mcp_init "$access"
 panel() { jq -nc --arg l "$1" --arg b "$2" --arg u "$3" '[{type:"p",items:[{type:"t",label:$l,body:$b,link:$u}]}]'; }
 args() { jq -nc --argjson p "$1" '{name:"kx-layout",subject:"s",panels:$p}'; }
 hostile="$(tool "$access" mautic_create_email_from_layout "$(args "$(panel '"><b>x</b>' '<script>alert(1)</script><a href="javascript:alert(2)">go</a> <b>ok</b>' 'https://example.com/')")")"
-id="$(jq -r '.id' <<<"$hostile")"
-mjml="$(db "SELECT custom_mjml FROM grapes_js_builder WHERE email_id = $id")"
+id="$(jq -r '.id // empty' <<<"$hostile" 2>/dev/null || true)"
+[[ -n "$id" ]] || { echo "$hostile"; fail "layouts: create failed"; }
+mjml="$(db "SELECT custom_mjml FROM bundle_grapesjsbuilder WHERE email_id = $id")"
 html="$(db "SELECT custom_html FROM emails WHERE id = $id")"
 for out in "$mjml" "$html"; do
   grep -q '<script\|javascript:\|"><b>' <<<"$out" && fail "layouts: hostile slot value survived: $out"
 done
 grep -q '<mj-text>&quot;&gt;&lt;b&gt;x&lt;/b&gt;|alert(1)go <b>ok</b>|https://example.com/</mj-text>' <<<"$mjml" \
   && [[ "$mjml" == '<mjml><mj-body><mj-section>'*'</mj-section></mj-body></mjml>' ]] \
-  && pass "layouts: <script>, javascript: and quotes are stripped or escaped; the draft stores the expected MJML and HTML" \
+  && pass "layouts: <script>, javascript: and quotes are stripped or escaped; the draft stores the expected MJML" \
   || { echo "$mjml"; fail "layouts: unexpected MJML"; }
 for url in 'javascript:alert(1)' 'https://e.com/"onmouseover="x'; do
   [[ "$(tool "$access" mautic_create_email_from_layout "$(args "$(panel a b "$url")")")" == ERROR:*"must be an https or mailto URL"* ]] \
