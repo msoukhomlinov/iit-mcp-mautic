@@ -8,7 +8,7 @@ Recorded decisions for the IntellectIT Mautic MCP server, kept in the form the I
 - **Domain / tool prefix:** Mautic. Every tool name is prefixed `mautic_` (upstream names had no prefix; renamed for federation).
 - **Why a plugin and not a standalone server:** per-user OAuth 2.1 and Mautic's own permission checks on every call (chosen over a single service identity).
 - **CI pipeline: YES** (`.github/workflows/ci.yml`: `bin/check.sh` plus the functional suite against a real Mautic 7.2 on PHP 8.4 and 8.5).
-- **Package published:** no. Private repository.
+- **Package published:** no (VCS install from this public repository).
 
 ## Profiles (fixed at server start by operator parameters in `config/local.php`)
 
