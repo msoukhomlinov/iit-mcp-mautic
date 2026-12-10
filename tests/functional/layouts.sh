@@ -3,6 +3,7 @@
 # for this test and delete it again (review.sh asserts the tools are absent).
 theme_dir="$MAUTIC_DIR/docroot/themes/kxtest"
 rm -rf "$theme_dir"; mkdir -p "$theme_dir/mcp"
+trap 'rm -rf "$theme_dir"' EXIT # failed run must not leave the theme for review.sh
 cat >"$theme_dir/mcp/blocks.json" <<'JSON'
 {"version":1,"description":"test","slot_types":{},
  "mjml":{"open":"<mjml><mj-body>","close":"</mj-body></mjml>","gap":""},
@@ -34,4 +35,4 @@ for url in 'javascript:alert(1)' 'https://e.com/"onmouseover="x'; do
     || fail "layouts: url slot accepted $url"
 done
 pass "layouts: javascript: and quote-breaking URLs are refused"
-rm -rf "$theme_dir"
+rm -rf "$theme_dir"; trap - EXIT
