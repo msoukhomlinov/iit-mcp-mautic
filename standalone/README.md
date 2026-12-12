@@ -4,6 +4,39 @@ This service runs independently of the PHP plugin. It exposes 12 read-only tools
 
 Use Node 24 or newer. Run `npm ci --ignore-scripts`, `npm test`, then set `MAUTIC_ORIGIN` to the HTTPS origin of a Mautic instance with the REST API enabled and run `npm start`. Use a private network. For Docker, build this directory, name the service `iit-mcp-mautic`, and expose no host ports. The server listens on port 3000. GET /health checks the process only.
 
-For Cortex, configure a remote connection at `http://iit-mcp-mautic:3000/mcp` and allow that hostname in the corresponding Cortex environment. Use a separate required secret header in each environment named `X-Mautic-Authorization`. Its value is the complete Mautic REST authorization value, e.g. `Bearer <access-token>` or `Basic <base64(username:password)>` if enabled. Use a dedicated read-only account. Replace expired tokens in the credential editor. No token refresh is performed.
+## Cortex connection
 
-Discovery works without credentials. Tool calls without a valid header format stop before any outbound call. Only the configured origin receives the credential as Authorization. Redirects are refused. The transport Authorization header is ignored. Do not expose the service publicly or supply credentials in chat.
+Configure a remote connection to `http://iit-mcp-mautic:3000/mcp` on the private network. Allow that hostname in the corresponding Cortex environment. Select **Header** authentication (`auth_style=header`). Use exactly one of the following configurations. Mark each field required and secret. Store values in the Cortex credential editor separately in each environment. Never paste them into chat, server URLs, tool arguments or issue comments.
+
+### Non-OAuth API access (HTTP Basic)
+
+Enable the Mautic API and HTTP Basic authentication in Configuration → API Settings. Use a dedicated Mautic user with only the view permissions needed for these reports. The inputs are the Mautic **username** and **password**. Encode the UTF-8 bytes of `username:password` together as standard Base64 without a trailing newline or line wrapping. Base64 is reversible, so the entire header is secret.
+
+| Cortex field name | Value including prefix |
+|---|---|
+| `X-Mautic-Authorization` | `Basic <base64(username:password)>` |
+
+This mode has one header. There are no public or secret key fields for Basic authentication. Mautic disables Basic by default. See [Mautic API authorization](https://developer.mautic.org/NEW/source/includes/_api_authorization.md) and [7.3 API settings](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/ApiBundle/Config/config.php).
+
+### OAuth 2.0 client credentials (Public Key and Secret Key)
+
+In Mautic, open API Credentials and select an OAuth 2.0 client that permits `client_credentials`. Cortex still uses Header mode because the standalone server performs the OAuth exchange. No interactive user sign-in occurs for this grant. These header names belong to this MCP bridge. Do not send them directly to the Mautic REST API.
+
+| Cortex field name | Raw value from Mautic | Mautic token form field |
+|---|---|---|
+| `X-Mautic-Public-Key` | Public Key, including the full identifier | `client_id` |
+| `X-Mautic-Secret-Key` | Secret Key | `client_secret` |
+
+Do not Base64-encode this pair or add a Bearer prefix. Remove the single `X-Mautic-Authorization` field when using the two fields. Only configure them after deploying a bridge version that supports them.
+
+**Permission check.** In stock [7.2.3](https://github.com/mautic/mautic/blob/7.2.3/app/bundles/ApiBundle/Controller/ClientController.php) and [7.3.0](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/ApiBundle/Controller/ClientController.php#L204-L212), Mautic adds this grant when an administrator creates an OAuth 2.0 client and sets the client's role from its creator. [Client-only tokens use that role](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/UserBundle/Security/Authentication/Token/Permissions/TokenPermissions.php#L66-L100). The bridge exposes only read operations, but the credentials can have administrator privileges outside the bridge. Prefer a restricted user token or a restricted Basic account when least privilege is required. A visible key pair alone does not guarantee this grant is allowed.
+
+For each tool call, the bridge submits the two form fields and `grant_type=client_credentials` via HTTPS POST to `/oauth/v2/token` at MAUTIC_ORIGIN. It uses the returned access_token as `Authorization: Bearer <access_token>` on the REST GET. No token is cached or refreshed. This adds a token request per tool call. See [Mautic’s end-to-end authentication test](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php#L119-L167).
+
+### Existing OAuth access token
+
+Use a single secret header `X-Mautic-Authorization` with value `Bearer <access_token>`. For user-delegated access, obtain a token through the Mautic OAuth authorization-code flow with a restricted user. Mautic’s REST authorization and token paths are `/oauth/v2/authorize` and `/oauth/v2/token`. Replace expired tokens in Cortex. This bridge does not implement interactive authorization or refresh. The PHP plugin’s own MCP OAuth connection is separate.
+
+## Verification
+
+Discovery works without credentials. Verify actual access with `mautic_list_emails` and `{"limit":1}`. Missing, partial or mixed credentials fail before outbound requests. If the exchange is rejected, check the OAuth client type, grant and key pair. For a REST 403 check the assigned role. The bridge never falls back to another method. Only the fixed HTTPS origin receives upstream credentials, redirects are refused and the transport Authorization header is ignored. Do not expose the bridge publicly or log request headers or token bodies.

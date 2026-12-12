@@ -38,6 +38,54 @@ test('discovery is read only and missing credentials never reach Mautic', async 
   assert.equal(requests, 0);
 });
 
+const keys = { 'X-Mautic-Public-Key': '123_public', 'X-Mautic-Secret-Key': 'secret+&=' };
+
+test('OAuth client credentials are form-encoded per call and never forwarded to REST', async t => {
+  const seen = [];
+  const rpc = await fixture(t, (url, options) => {
+    seen.push([url.href, options]);
+    return options.method === 'POST'
+      ? Response.json({ access_token: 'token' + seen.length, token_type: 'bearer' })
+      : Response.json({ total: 0, contacts: [] });
+  });
+  for (const secret of ['secret+&=', 'second']) {
+    const result = await rpc('tools/call', search, { ...keys, 'X-Mautic-Secret-Key': secret });
+    assert.deepEqual(result.structuredContent.contacts, []);
+    const [[endpoint, token], [api, get]] = seen.slice(-2);
+    assert.equal(endpoint, 'https://example.test/oauth/v2/token');
+    assert.equal(token.method, 'POST');
+    assert.equal(token.redirect, 'error');
+    assert.equal(token.headers.authorization, undefined);
+    assert.ok(token.body instanceof URLSearchParams);
+    assert.deepEqual(Object.fromEntries(token.body), {
+      grant_type: 'client_credentials', client_id: '123_public', client_secret: secret,
+    });
+    assert.equal(api.split('?')[0], 'https://example.test/api/contacts');
+    assert.equal(get.signal, token.signal);
+    assert.deepEqual(get.headers, { authorization: 'Bearer token' + (seen.length - 1), accept: 'application/json' });
+    assert.doesNotMatch(JSON.stringify(result), /secret|token|123_public/);
+  }
+  assert.equal(seen.length, 4);
+});
+
+test('partial or mixed credentials fail locally and token failures never reach REST', async t => {
+  let requests = 0;
+  const responses = [new Response('secret', { status: 400 }), Response.json({ access_token: 'bad token' }),
+    Response.json({ access_token: 'sensitive', token_type: 'Basic' }), Response.json({})];
+  const rpc = await fixture(t, () => { requests++; return responses.shift(); });
+  for (const headers of [{ ...auth, ...keys }, { 'X-Mautic-Public-Key': 'key' },
+    { 'X-Mautic-Secret-Key': 'secret' }, { ...keys, 'X-Mautic-Secret-Key': 'one, two' }]) {
+    assert.equal((await rpc('tools/call', search, headers)).isError, true);
+  }
+  assert.equal(requests, 0);
+  for (let i = 1; i <= 4; i++) {
+    const result = await rpc('tools/call', search, keys);
+    assert.equal(result.isError, true);
+    assert.doesNotMatch(JSON.stringify(result), /secret|sensitive|123_public/i);
+    assert.equal(requests, i);
+  }
+});
+
 test('one fixed-origin GET per page, capped offsets, projection and per-call credentials', async t => {
   const seen = [];
   const rpc = await fixture(t, (url, options) => {
