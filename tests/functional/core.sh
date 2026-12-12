@@ -12,6 +12,26 @@ jq -e '.contacts[0].email == "bounce@example.com"' <<<"$(result "$found")" >/dev
 contact="$(result "$(call "$access" mautic_get_contact "{\"id\":$cid}")")"
 jq -e '.do_not_contact[0].reason == "bounced"' <<<"$contact" >/dev/null \
   && pass "mautic_get_contact shows Do Not Contact (bounced)" || { echo "$contact" | head -c 600; fail "mautic_get_contact"; }
+# The configured cap is 50. Contacts tie on last_active, so ID must break ties.
+page_values="$(jq -nr --arg row "(NOW(), 1, 0, 'paging@example.test')" '[range(101) | $row] | join(",")')"
+db_exec "INSERT INTO leads (date_added, is_published, points, email) VALUES $page_values" >/dev/null
+db_exec "UPDATE leads SET last_active = NOW() WHERE email = 'paging@example.test' ORDER BY id LIMIT 2" >/dev/null
+for page_total in 101 100 0; do
+  page_ids="$(db "SELECT id FROM leads WHERE email = 'paging@example.test' ORDER BY last_active DESC, id DESC" | jq -s .)"
+  page_offset=0
+  while :; do
+    page_result="$(result "$(call "$read_token" mautic_search_contacts "{\"search\":\"paging@example.test\",\"limit\":100,\"offset\":$page_offset}")")"
+    jq -e --argjson ids "$page_ids" --argjson total "$page_total" --argjson start "$page_offset" '
+      .total == $total and [.contacts[].id] == $ids[$start:$start+50]
+      and has("nextOffset") and .nextOffset == (if $start+50 < $total then $start+50 else null end)' <<<"$page_result" >/dev/null \
+      || fail "contact pagination at $page_offset of $page_total"
+    page_offset="$(jq -r .nextOffset <<<"$page_result")"
+    [[ "$page_offset" == null ]] && break
+  done
+  db_exec "DELETE FROM leads WHERE email = 'paging@example.test' LIMIT $((page_total == 101 ? 1 : 100))" >/dev/null
+done
+pass "contact pagination resumes at the cap and ends on partial, full and empty pages"
+
 draft="$(call "$access" mautic_create_email_draft '{"name":"MCP smoke draft","subject":"Hallo","html":"<html><body><p>Hi</p>{unsubscribe_text}</body></html>","type":"template"}')"
 eid="$(result "$draft" | jq -r '.id // empty')"
 [[ "$eid" =~ ^[0-9]+$ ]] && [[ "$(result "$draft" | jq -r .published)" == false ]] \

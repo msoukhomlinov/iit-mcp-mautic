@@ -12,6 +12,7 @@ use Mautic\StageBundle\Entity\Stage;
 use Mautic\StageBundle\Model\StageModel;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
 use MauticPlugin\IntellectItMcpBundle\Service\SegmentEffects;
@@ -147,7 +148,7 @@ class StageTools
         #[Schema(maxLength: 191)] string $reason = 'Changed via MCP',
         bool $dryRun = false,
     ): array {
-        $lead = $this->leads->getEntity($contactId);
+        $lead = TargetIds::contact($this->leads, $contactId);
         if (!$lead instanceof Lead || !$lead->getId()) {
             throw McpError::from(sprintf('Contact %d not found.', $contactId));
         }

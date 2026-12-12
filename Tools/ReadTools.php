@@ -46,7 +46,7 @@ class ReadTools
      *
      * @param string $search        Search term or Mautic search expression
      * @param int    $limit         Maximum number of contacts
-     * @param int    $offset        Number of contacts to skip (pagination)
+     * @param int    $offset        Start at 0, then use nextOffset until null
      * @param bool   $includeFields Include all filled profile fields
      *
      * @return array<string, mixed>
@@ -54,9 +54,9 @@ class ReadTools
     public function searchContacts(RequestContext $context, string $search = '', #[Schema(minimum: 1, maximum: 100)] int $limit = 20, #[Schema(minimum: 0)] int $offset = 0, bool $includeFields = false): array
     {
         $this->auth->require($context, ['lead:leads:viewown', 'lead:leads:viewother']);
-        [$items, $total] = $this->list($this->leads, 'lead:leads', 'l', $search, $limit, $offset);
+        [$items, $page] = $this->list($this->leads, 'lead:leads', 'l', $search, $limit, $offset, 'l.last_active', 'DESC');
 
-        return ['total' => $total, 'contacts' => array_map(fn (Lead $l): array => $this->contactSummary($l) + ($includeFields ? ['fields' => $this->profileFields($l)] : []), $items)];
+        return $page + ['contacts' => array_map(fn (Lead $l): array => $this->contactSummary($l) + ($includeFields ? ['fields' => $this->profileFields($l)] : []), $items)];
     }
 
     /**
@@ -131,19 +131,19 @@ class ReadTools
      *
      * @param string $search Filter by name
      * @param int    $limit  Segments to return (1-100, default 50)
-     * @param int    $offset Segments to skip, for paging (default 0)
+     * @param int    $offset Start at 0, then use nextOffset until null
      *
      * @return array<string, mixed>
      */
     public function listSegments(RequestContext $context, string $search = '', #[Schema(minimum: 1, maximum: 100)] int $limit = 50, #[Schema(minimum: 0)] int $offset = 0): array
     {
         $this->auth->require($context, ['lead:lists:viewown', 'lead:lists:viewother']);
-        [$items, $total] = $this->list($this->segments, 'lead:lists', 'l', $search, $limit, $offset);
+        [$items, $page] = $this->list($this->segments, 'lead:lists', 'l', $search, $limit, $offset, 'l.name');
         $ids    = array_map(fn (LeadList $s): int => (int) $s->getId(), $items);
         $counts = [] !== $ids ? $this->segments->getRepository()->getLeadCount($ids) : [];
         $counts = is_array($counts) ? $counts : [$ids[0] => $counts];
 
-        return ['total' => $total, 'segments' => array_map(fn (LeadList $s): array => [
+        return $page + ['segments' => array_map(fn (LeadList $s): array => [
             'id'          => $s->getId(),
             'name'        => $s->getName(),
             'alias'       => $s->getAlias(),
@@ -158,16 +158,16 @@ class ReadTools
      *
      * @param string $search Filter by name or subject
      * @param int    $limit  Emails to return (1-100, default 20)
-     * @param int    $offset Emails to skip, for paging (default 0)
+     * @param int    $offset Start at 0, then use nextOffset until null
      *
      * @return array<string, mixed>
      */
     public function listEmails(RequestContext $context, string $search = '', #[Schema(minimum: 1, maximum: 100)] int $limit = 20, #[Schema(minimum: 0)] int $offset = 0): array
     {
         $this->auth->require($context, ['email:emails:viewown', 'email:emails:viewother']);
-        [$items, $total] = $this->list($this->emails, 'email:emails', 'e', $search, $limit, $offset, 'e.dateAdded', 'DESC');
+        [$items, $page] = $this->list($this->emails, 'email:emails', 'e', $search, $limit, $offset, 'e.dateAdded', 'DESC');
 
-        return ['total' => $total, 'emails' => array_map(fn (Email $e): array => $this->emailSummary($e), $items)];
+        return $page + ['emails' => array_map(fn (Email $e): array => $this->emailSummary($e), $items)];
     }
 
     /**
@@ -250,16 +250,16 @@ class ReadTools
      *
      * @param string $search Filter by name
      * @param int    $limit  Campaigns to return (1-100, default 20)
-     * @param int    $offset Campaigns to skip, for paging (default 0)
+     * @param int    $offset Start at 0, then use nextOffset until null
      *
      * @return array<string, mixed>
      */
     public function listCampaigns(RequestContext $context, string $search = '', #[Schema(minimum: 1, maximum: 100)] int $limit = 20, #[Schema(minimum: 0)] int $offset = 0): array
     {
         $this->auth->require($context, ['campaign:campaigns:viewown', 'campaign:campaigns:viewother']);
-        [$items, $total] = $this->list($this->campaigns, 'campaign:campaigns', 'c', $search, $limit, $offset, 'c.dateAdded', 'DESC');
+        [$items, $page] = $this->list($this->campaigns, 'campaign:campaigns', 'c', $search, $limit, $offset, 'c.dateAdded', 'DESC');
 
-        return ['total' => $total, 'campaigns' => array_map(fn (Campaign $c): array => $this->campaignSummary($c), $items)];
+        return $page + ['campaigns' => array_map(fn (Campaign $c): array => $this->campaignSummary($c), $items)];
     }
 
     /**
@@ -325,9 +325,9 @@ class ReadTools
     /**
      * Users without "view others" only see their own items (contacts: owned, or created and unowned).
      *
-     * @return array{0: list<object>, 1: int}
+     * @return array{0: list<object>, 1: array{total: int, nextOffset: ?int}}
      */
-    private function list(object $model, string $permissionBase, string $alias, string $search, int $limit, int $offset, string $orderBy = '', string $orderDir = 'ASC'): array
+    private function list(object $model, string $permissionBase, string $alias, string $search, int $limit, int $offset, string $orderBy, string $orderDir = 'ASC'): array
     {
         $force = [];
         if (!$this->auth->canViewOther($permissionBase)) {
@@ -342,7 +342,8 @@ class ReadTools
             'start'          => max(0, $offset),
             'limit'          => min(max(1, $limit), $max),
             'filter'         => ['string' => $search, 'force' => $force],
-            'orderBy'        => $orderBy,
+            // CommonRepository::buildOrderByClause splits on commas and applies orderByDir to each column.
+            'orderBy'        => $orderBy.','.$alias.'.id',
             'orderByDir'     => $orderDir,
             'withTotalCount' => true,
             'ignore_paginator' => false,
@@ -350,12 +351,14 @@ class ReadTools
 
         if (is_array($result) && array_key_exists('results', $result)) {
             $items = is_array($result['results']) ? array_values($result['results']) : iterator_to_array($result['results'], false);
-
-            return [$items, (int) ($result['count'] ?? count($items))];
+            $total = (int) ($result['count'] ?? count($items));
+        } else {
+            $items = is_iterable($result) ? iterator_to_array($result, false) : [];
+            $total = $result instanceof \Countable ? count($result) : count($items);
         }
-        $items = is_iterable($result) ? iterator_to_array($result, false) : [];
+        $next = $offset + count($items);
 
-        return [$items, $result instanceof \Countable ? count($result) : count($items)];
+        return [$items, ['total' => $total, 'nextOffset' => [] !== $items && $next < $total ? $next : null]];
     }
 
     /** @return array<string, mixed> */

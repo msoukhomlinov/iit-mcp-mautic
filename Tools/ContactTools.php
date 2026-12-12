@@ -22,6 +22,7 @@ use Mautic\LeadBundle\Model\ListModel;
 use Mautic\StageBundle\Entity\Stage;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use MauticPlugin\IntellectItMcpBundle\Service\McpServerFactory;
 use Mcp\Exception\ToolCallException;
 use Mcp\Server\RequestContext;
@@ -124,7 +125,7 @@ class ContactTools
     public function upsertContacts(
         RequestContext $context,
         #[Schema(definition: ['type' => 'array', 'description' => 'Contacts to create or update (1-100): {email, fields, tags}', 'minItems' => 1, 'maxItems' => self::MAX_CONTACTS, 'items' => CONTACT_SCHEMA])] array $contacts,
-        array $segmentIds = [],
+        #[Schema(items: TargetIds::ITEM)] array $segmentIds = [],
         bool $overwrite = true,
         bool $dryRun = false,
     ): array {
@@ -367,7 +368,7 @@ class ContactTools
      *
      * @return array<string, mixed>
      */
-    public function addContactsToSegment(RequestContext $context, int $segmentId, #[Schema(minItems: 1, maxItems: self::MAX_CONTACTS)] array $contactIds, bool $dryRun = false): array
+    public function addContactsToSegment(RequestContext $context, int $segmentId, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX_CONTACTS)] array $contactIds, bool $dryRun = false): array
     {
         return $this->changeMembership($context, $segmentId, $contactIds, true, $dryRun);
     }
@@ -381,7 +382,7 @@ class ContactTools
      *
      * @return array<string, mixed>
      */
-    public function removeContactsFromSegment(RequestContext $context, int $segmentId, #[Schema(minItems: 1, maxItems: self::MAX_CONTACTS)] array $contactIds, bool $dryRun = false): array
+    public function removeContactsFromSegment(RequestContext $context, int $segmentId, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX_CONTACTS)] array $contactIds, bool $dryRun = false): array
     {
         return $this->changeMembership($context, $segmentId, $contactIds, false, $dryRun);
     }
@@ -394,7 +395,7 @@ class ContactTools
     private function changeMembership(RequestContext $context, int $segmentId, array $contactIds, bool $add, bool $dryRun): array
     {
         [$segment] = $this->segmentEntities($context, [$segmentId]);
-        $ids       = array_values(array_unique(array_map('intval', $contactIds)));
+        $ids       = TargetIds::unique($contactIds);
         if (count($ids) > self::MAX_CONTACTS) {
             throw McpError::from(sprintf('At most %d contacts per call; split the list.', self::MAX_CONTACTS));
         }
@@ -403,7 +404,7 @@ class ContactTools
         $results = [];
         $changed = 0;
         foreach ($ids as $id) {
-            $lead = $this->leads->getEntity($id);
+            $lead = TargetIds::contact($this->leads, $id);
             if (!$lead instanceof Lead || !$lead->getId()) {
                 $results[] = ['id' => $id, 'status' => 'failed', 'error' => 'Contact not found.'];
                 continue;
@@ -596,7 +597,7 @@ class ContactTools
     private function segmentEntities(RequestContext $context, array $ids): array
     {
         $segments = [];
-        foreach (array_unique(array_map('intval', $ids)) as $id) {
+        foreach (TargetIds::unique($ids) as $id) {
             $segment = $this->segments->getEntity($id);
             if (!$segment instanceof LeadList || !$segment->getId()) {
                 throw McpError::from(sprintf('Segment %d not found.', $id));
@@ -618,7 +619,7 @@ class ContactTools
      *
      * @return array<string, mixed>
      */
-    public function changeSegmentContacts(RequestContext $context, int $segmentId, #[Schema(enum: ['add', 'remove'])] string $action, #[Schema(minItems: 1, maxItems: self::MAX_CONTACTS)] array $contactIds, bool $dryRun = false): array
+    public function changeSegmentContacts(RequestContext $context, int $segmentId, #[Schema(enum: ['add', 'remove'])] string $action, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX_CONTACTS)] array $contactIds, bool $dryRun = false): array
     {
         return 'add' === $action
             ? $this->addContactsToSegment($context, $segmentId, $contactIds, $dryRun)

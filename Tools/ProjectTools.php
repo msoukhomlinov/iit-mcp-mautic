@@ -13,6 +13,7 @@ use Mautic\ProjectBundle\Security\Permissions\ProjectPermissions;
 use Mautic\ProjectBundle\Service\ProjectEntityLoaderService;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mcp\Exception\ToolCallException;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
@@ -156,7 +157,7 @@ class ProjectTools
      *
      * @return array<string, mixed>
      */
-    public function addToProject(RequestContext $context, int $projectId, string $type, #[Schema(minItems: 1, maxItems: self::MAX_ITEMS)] array $ids): array
+    public function addToProject(RequestContext $context, int $projectId, string $type, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX_ITEMS)] array $ids): array
     {
         return $this->change($context, $projectId, $type, $ids, true);
     }
@@ -168,7 +169,7 @@ class ProjectTools
      *
      * @return array<string, mixed>
      */
-    public function removeFromProject(RequestContext $context, int $projectId, string $type, #[Schema(minItems: 1, maxItems: self::MAX_ITEMS)] array $ids): array
+    public function removeFromProject(RequestContext $context, int $projectId, string $type, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX_ITEMS)] array $ids): array
     {
         return $this->change($context, $projectId, $type, $ids, false);
     }
@@ -185,7 +186,7 @@ class ProjectTools
         $config  = $this->type($type);
         $done    = [];
         $skipped = [];
-        foreach (array_values(array_unique(array_map('intval', $ids))) as $id) {
+        foreach (TargetIds::unique($ids) as $id) {
             $entity = $config->model->getEntity($id);
             if (!is_object($entity) || !method_exists($entity, 'getProjects') || !$entity->getId()) {
                 $skipped[] = ['id' => $id, 'reason' => 'not found'];
@@ -273,7 +274,7 @@ class ProjectTools
      *
      * @return array<string, mixed>
      */
-    public function changeProjectItems(RequestContext $context, int $projectId, #[Schema(enum: ['add', 'remove'])] string $action, string $type, #[Schema(minItems: 1, maxItems: self::MAX_ITEMS)] array $ids): array
+    public function changeProjectItems(RequestContext $context, int $projectId, #[Schema(enum: ['add', 'remove'])] string $action, string $type, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX_ITEMS)] array $ids): array
     {
         return 'add' === $action
             ? $this->addToProject($context, $projectId, $type, $ids)

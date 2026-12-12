@@ -12,6 +12,7 @@ use Mautic\LeadBundle\Entity\LeadList;
 use Mautic\LeadBundle\Model\ListModel;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mcp\Server\RequestContext;
 use MauticPlugin\GrapesJsBuilderBundle\Entity\GrapesJsBuilder;
 use MauticPlugin\IntellectItMcpBundle\Service\EmailLayouts;
@@ -83,7 +84,7 @@ class LayoutTools
         #[Schema(minLength: 1, maxLength: 191)] string $subject,
         #[Schema(definition: LAYOUT_SCHEMA)] array $panels,
         #[Schema(enum: ['segment', 'template'])] string $type = 'template',
-        array $segmentIds = [],
+        #[Schema(items: TargetIds::ITEM)] array $segmentIds = [],
         string $preheader = '',
         string $language = '',
         string $theme = '',
@@ -207,7 +208,7 @@ class LayoutTools
     private function segmentEntities(RequestContext $context, array $ids): array
     {
         $out = [];
-        foreach (array_unique(array_map('intval', $ids)) as $id) {
+        foreach (TargetIds::unique($ids) as $id) {
             $segment = $this->segments->getEntity($id);
             if (!$segment instanceof LeadList || !$segment->getId()) {
                 throw McpError::from(sprintf('Segment %d not found.', $id));

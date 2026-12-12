@@ -57,6 +57,16 @@ wrongcount="$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactId
 grep -q 'expectedRecipientCount' <<<"$nocount" && grep -q 'you expected 2 recipients but 1' <<<"$wrongcount" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em")" == 0 ]] \
   && pass "confirm needs expectedRecipientCount, and a count that differs from the preview is refused (nothing sent)" || { echo "$nocount $wrongcount" | head -c 800; fail "expectedRecipientCount not enforced"; }
 
+# Keep recipients fixed while editing one part of the message at a time.
+revision_email="$(mk_email 'Revision test' template 1)"
+for field in subject custom_html plain_text; do
+  revision_hash="$(th "$revision_email" contactIds "$c_ok")"
+  db_exec "UPDATE emails SET $field = 'Revised content' WHERE id = $revision_email" >/dev/null
+  stale="$(call "$send_token" mautic_send_email "{\"emailId\":$revision_email,\"contactIds\":[$c_ok],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$revision_hash\"}")"
+  grep -q 'targetsHash does not match' <<<"$stale" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $revision_email")" == 0 ]] \
+    && pass "confirmation refuses a changed $field" || { echo "$stale"; fail "message binding: $field"; }
+done
+
 # The contact ID and eligible count match, but the preview approved a different address.
 db_exec "UPDATE leads SET email = 'send-changed@example.com' WHERE id = $c_ok" >/dev/null
 address_changed="$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactIds\":[$c_ok],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$h_ok\"}")"
@@ -85,7 +95,11 @@ jq -e '.can_send == false and .sent_last_hour >= 1 and (.blockers | join(" ") | 
   && pass "hourly limit: sends already made in the last hour count against intellectit_mcp_send_max_per_hour" || { echo "$hour" | head -c 600; fail "hourly limit"; }
 
 # Operator override: with intellectit_mcp_send_ignore_dnc a direct send does reach a Do Not Contact contact, warns, and is audited.
+policy_hash="$(th "$em" contactIds "$c_hour")"
 set_params '{"intellectit_mcp_send_ignore_dnc": true}'
+policy_changed="$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactIds\":[$c_hour],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$policy_hash\"}")"
+grep -q 'targetsHash does not match' <<<"$policy_changed" && [[ "$(db "SELECT COUNT(*) FROM email_stats WHERE email_id = $em AND lead_id = $c_hour")" == 0 ]] \
+  && pass "direct confirmation refuses a changed Do Not Contact policy at the same count" || fail "policy binding"
 dncprev="$(result "$(call "$send_token" mautic_preview_email_send "{\"emailId\":$em,\"contactIds\":[$c_dnc]}")")"
 dncsent="$(result "$(call "$send_token" mautic_send_email "{\"emailId\":$em,\"contactIds\":[$c_dnc],\"confirm\":true,\"expectedRecipientCount\":1,\"targetsHash\":\"$(th $em contactIds $c_dnc)\"}")")"
 set_params '{"intellectit_mcp_send_ignore_dnc": false}'

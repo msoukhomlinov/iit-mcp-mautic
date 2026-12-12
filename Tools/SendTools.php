@@ -23,6 +23,7 @@ use Mcp\Capability\Attribute\Schema;
 use Mcp\Schema\Result\CallToolResult;
 use MauticPlugin\IntellectItMcpBundle\Service\ApprovalPreview;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -51,7 +52,7 @@ class SendTools
     }
 
     /**
-     * Preview a send without sending anything: who would receive the email, who is excluded and why (Do Not Contact, no valid address) and what could stop the send. Target either contacts (contactIds) or segments (segmentIds), not both. Call this before mautic_send_email and check the result (an attending person sees it first).
+     * Preview a send without sending anything: who would receive the email, who is excluded and why, and what could stop the send. Do Not Contact is enforced for segments and by default for direct contacts. Check ignore_dnc and warnings for a direct-send override. Target either contacts (contactIds) or segments (segmentIds), not both. Call this before mautic_send_email and check the result (an attending person sees it first).
      *
      * @param int       $emailId    Email ID
      * @param list<int> $contactIds Contacts to email directly
@@ -59,7 +60,7 @@ class SendTools
      *
      * @return array<string, mixed>|CallToolResult
      */
-    public function previewEmailSend(RequestContext $context, int $emailId, array $contactIds = [], array $segmentIds = []): array|CallToolResult
+    public function previewEmailSend(RequestContext $context, int $emailId, #[Schema(items: TargetIds::ITEM)] array $contactIds = [], #[Schema(items: TargetIds::ITEM)] array $segmentIds = []): array|CallToolResult
     {
         $plan = $this->plan($context, $emailId, $contactIds, $segmentIds, 'view');
         $preview = $plan['preview'];
@@ -92,18 +93,18 @@ class SendTools
     }
 
     /**
-     * Send an email to real recipients. Without confirm=true nothing is sent and the preview is returned. Check the preview (an attending person must see it and agree) and call again with confirm=true, the preview's recipient_count and targets_hash, and the same contactIds/segmentIds. The email must be published (a person publishes it in Mautic). Do-Not-Contact contacts and contacts who already got this email are skipped. Sends are capped per call; segment sends need an extra operator setting.
+     * Send an email to real recipients. Without confirm=true nothing is sent and the preview is returned. Check the preview (an attending person must see it and agree) and call again with confirm=true, the preview's recipient_count and targets_hash, and the same contactIds/segmentIds. The email must be published (a person publishes it in Mautic). Prior recipients are skipped. Do Not Contact is enforced except when the operator overrides it for direct sends (ignore_dnc=true in the preview). Sends are capped per call; segment sends need an extra operator setting.
      *
      * @param int       $emailId    Email ID
      * @param list<int> $contactIds Contacts to email directly
      * @param list<int> $segmentIds Segments of a segment email (must be segments the email is assigned to)
      * @param bool      $confirm    true = really send what the preview shows
      * @param int|null  $expectedRecipientCount With confirm=true: the recipient_count the preview showed. The send is refused if the recipients now differ.
-     * @param string    $targetsHash With confirm=true: the preview's targets_hash, binding the selection and the resolved recipient IDs and addresses.
+     * @param string    $targetsHash With confirm=true: the preview's targets_hash, binding the message, sender, Do Not Contact policy, selection and resolved recipient IDs and addresses.
      *
      * @return array<string, mixed>|CallToolResult
      */
-    public function sendEmail(RequestContext $context, int $emailId, array $contactIds = [], array $segmentIds = [], bool $confirm = false, #[Schema(minimum: 0)] ?int $expectedRecipientCount = null, string $targetsHash = ''): array|CallToolResult
+    public function sendEmail(RequestContext $context, int $emailId, #[Schema(items: TargetIds::ITEM)] array $contactIds = [], #[Schema(items: TargetIds::ITEM)] array $segmentIds = [], bool $confirm = false, #[Schema(minimum: 0)] ?int $expectedRecipientCount = null, string $targetsHash = ''): array|CallToolResult
     {
         if (!$confirm) {
             return $this->sendPlanned($context, $emailId, $contactIds, $segmentIds, false, $expectedRecipientCount, $targetsHash);
@@ -147,7 +148,7 @@ class SendTools
 
         if ('' === $targetsHash || !hash_equals($preview['targets_hash'], $targetsHash)) {
             $this->auth->audit('email', $emailId, 'send_blocked', ['mode' => $preview['mode'], 'reason' => 'targets_hash', 'targets_hash' => $targetsHash]);
-            throw McpError::from('Not sent: targetsHash does not match the current selection and resolved recipients. Preview again and confirm with the new targets_hash.');
+            throw McpError::from('Not sent: targetsHash does not match the current email, Do Not Contact policy, selection or recipients. Preview again and confirm with the new targets_hash.');
         }
         if (null === $expectedRecipientCount) {
             throw McpError::from(sprintf('Pass expectedRecipientCount (the preview shows %d) to confirm this send.', $preview['recipient_count']));
@@ -161,7 +162,7 @@ class SendTools
         $email = $plan['email'];
         $exclusions = array_intersect_key($preview, ['excluded' => true]);
         try {
-            [$result, $budgetCount] = $this->deliver($email, $plan['recipients'], $plan['segmentGroups']);
+            [$result, $budgetCount] = $this->deliver($email, $plan['recipients'], $plan['segmentGroups'], $preview['ignore_dnc'] ?? false);
         } catch (\Throwable $e) {
             // Mautic may have sent some before failing: count the planned recipients against the hourly limit.
             try {
@@ -186,7 +187,7 @@ class SendTools
                 'skipped'      => $result['skipped_count'],
                 'budget_count' => $budgetCount,
                 'cap'          => $preview['max_recipients_per_call'],
-                'dnc_override' => filter_var($this->parameters->get('intellectit_mcp_send_ignore_dnc', false), FILTER_VALIDATE_BOOLEAN),
+                'dnc_override' => $preview['ignore_dnc'] ?? false,
             ] + $exclusions);
         } catch (\Throwable $auditError) {
             // The hourly cap reads this audit row.
@@ -203,7 +204,7 @@ class SendTools
      *
      * @return array{array<string, mixed>, int}
      */
-    private function deliver(Email $email, array $recipients, array $segmentGroups): array
+    private function deliver(Email $email, array $recipients, array $segmentGroups, bool $ignoreDnc): array
     {
         $sent = 0;
         $queued = 0;
@@ -214,7 +215,7 @@ class SendTools
             $options = [
                 'source'        => ['mcp', 0],
                 'allowResends'  => false,
-                'ignoreDNC'     => filter_var($this->parameters->get('intellectit_mcp_send_ignore_dnc', false), FILTER_VALIDATE_BOOLEAN),
+                'ignoreDNC'     => $ignoreDnc,
                 'return_errors' => true,
             ];
             if ($segmentId) {
@@ -381,8 +382,8 @@ class SendTools
      */
     private function plan(RequestContext $context, int $emailId, array $contactIds, array $segmentIds, string $leadAction): array
     {
-        $contactIds = array_values(array_unique(array_map('intval', $contactIds)));
-        $segmentIds = array_values(array_unique(array_map('intval', $segmentIds)));
+        $contactIds = TargetIds::unique($contactIds);
+        $segmentIds = TargetIds::unique($segmentIds);
         if (($contactIds === []) === ($segmentIds === [])) {
             throw McpError::from('Give either contactIds or segmentIds (exactly one of them).');
         }
@@ -411,7 +412,7 @@ class SendTools
             $excluded  = ['do_not_contact' => [], 'no_valid_email' => [], 'already_sent' => []];
             $alreadySent = $this->alreadySent((int) $email->getId(), array_slice($contactIds, 0, $cap + 1));
             foreach (array_slice($contactIds, 0, $cap + 1) as $id) {
-                $lead = $this->leads->getEntity($id);
+                $lead = TargetIds::contact($this->leads, $id);
                 if (!$lead instanceof Lead || !$lead->getId()) {
                     throw McpError::from(sprintf('Contact %d not found.', $id));
                 }
@@ -506,7 +507,13 @@ class SendTools
         $identities = array_values(array_map(static fn (array $r): array => ['id' => $r['id'], 'email' => $r['email']], $recipients));
         $preview['recipient_count'] = count($identities);
         $preview['recipients'] = array_map(static fn (array $identity): array => ['id' => $identity['id']], array_slice($identities, 0, 10));
-        $preview['targets_hash'] = hash('sha256', json_encode([$emailId, $preview['targets'], $identities], JSON_THROW_ON_ERROR));
+        $preview['targets_hash'] = hash('sha256', json_encode([
+            $emailId, $email->getRevision(), $email->getSubject(), $email->getPreheaderText(),
+            $email->getCustomHtml(), $email->getPlainText(), $email->getContent(), $email->getTemplate(),
+            $email->getFromName(), $email->getFromAddress(), $email->getReplyToAddress(), $email->getBccAddress(),
+            $email->getHeaders(), $email->getUseOwnerAsMailer(), $email->getCategory()?->getId(), $email->getSendToDnc(),
+            $preview['ignore_dnc'] ?? false, $preview['targets'], $identities,
+        ], JSON_THROW_ON_ERROR));
 
         $perHour = max(0, (int) $this->parameters->get('intellectit_mcp_send_max_per_hour', 500));
         if ($perHour > 0) {

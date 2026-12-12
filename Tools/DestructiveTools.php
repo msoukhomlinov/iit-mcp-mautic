@@ -21,6 +21,7 @@ use Mcp\Schema\Result\CallToolResult;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\ApprovalPreview;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
 use Psr\Log\LoggerInterface;
 
@@ -28,7 +29,7 @@ use Psr\Log\LoggerInterface;
  * Irreversible changes (scope mcp:destructive, off unless
  * intellectit_mcp_allow_destructive): delete a record, merge two contacts.
  * Both preview first; the real call needs confirm=true plus the expected
- * name (delete) or loser id (merge). Mautic has no undo.
+ * name (delete) or loser ID and merge hash (merge). Mautic has no undo.
  */
 class DestructiveTools
 {
@@ -75,7 +76,7 @@ class DestructiveTools
             'email'    => [$this->emails, 'email:emails', Email::class, fn (int $i): array => $this->counts($i, ['email_stats' => ['email_id', 'sends recorded'], 'campaign_events' => ["channel = 'email' AND deleted IS NULL AND channel_id", 'campaign steps using it']])],
             'campaign' => [$this->campaigns, 'campaign:campaigns', Campaign::class, fn (int $i): array => $this->counts($i, ['campaign_leads' => ['campaign_id', 'contacts in it'], 'campaign_events' => ['campaign_id', 'steps']])],
         };
-        $entity = $model->getEntity($id);
+        $entity = 'contact' === $type ? TargetIds::contact($this->leads, $id) : $model->getEntity($id);
         if (!$entity instanceof $label || !$entity->getId()) {
             throw McpError::from(sprintf('%s %d not found.', ucfirst($type), $id));
         }
@@ -129,11 +130,12 @@ class DestructiveTools
      * @param int      $winnerId        Contact that stays
      * @param int      $loserId         Contact that is merged in and deleted
      * @param bool     $confirm         true = really merge what the preview shows
-     * @param int|null $expectedLoserId With confirm=true: the loserId the preview showed
+     * @param int|null $expectedLoserId With confirm=true: the loser.id the preview showed
+     * @param string   $mergeHash       With confirm=true: the preview's merge_hash binding both winner and loser IDs
      *
      * @return array<string, mixed>|CallToolResult
      */
-    public function mergeContacts(RequestContext $context, int $winnerId, int $loserId, bool $confirm = false, ?int $expectedLoserId = null): array|CallToolResult
+    public function mergeContacts(RequestContext $context, int $winnerId, int $loserId, bool $confirm = false, ?int $expectedLoserId = null, string $mergeHash = ''): array|CallToolResult
     {
         if ($winnerId === $loserId) {
             throw McpError::from('winnerId and loserId must be different contacts.');
@@ -154,6 +156,7 @@ class DestructiveTools
         }
         $summary = static fn (Lead $l): array => ['id' => (int) $l->getId(), 'email' => $l->getEmail(), 'name' => $l->getName(), 'points' => (int) $l->getPoints()];
         $preview = [
+            'merge_hash'    => ApprovalPreview::mergeHash($winnerId, $loserId),
             'winner'        => $summary($winner),
             'loser'         => $summary($loser),
             'points_after'  => (int) $winner->getPoints() + (int) $loser->getPoints(),
@@ -162,13 +165,13 @@ class DestructiveTools
         ];
         if (!$confirm) {
             $next = $this->approvalPreview->requiresApproval()
-                ? 'Show the preview to the user. After they agree, call again with confirm=true and expectedLoserId.'
-                : 'Check the preview against your task, then call again with confirm=true and expectedLoserId.';
+                ? 'Show the preview to the user. After they agree, call again with confirm=true, expectedLoserId and mergeHash.'
+                : 'Check the preview against your task, then call again with confirm=true, expectedLoserId and mergeHash.';
 
             return $this->approvalPreview->merge(['merged' => false, 'message' => 'Nothing merged. '.$next] + $preview);
         }
-        if ($expectedLoserId !== $loserId) {
-            throw McpError::from(sprintf('Pass expectedLoserId %d (as the preview shows) to confirm this merge.', $loserId), McpError::CONFIRM_REQUIRED);
+        if ($expectedLoserId !== $loserId || !hash_equals($preview['merge_hash'], $mergeHash)) {
+            throw McpError::from('Preview this pair again and pass loser.id as expectedLoserId and merge_hash as mergeHash to confirm.', McpError::CONFIRM_REQUIRED);
         }
 
         $loserEmail = $loser->getEmail();
@@ -199,7 +202,7 @@ class DestructiveTools
 
     private function contact(int $id): Lead
     {
-        $lead = $this->leads->getEntity($id);
+        $lead = TargetIds::contact($this->leads, $id);
         if (!$lead instanceof Lead || !$lead->getId()) {
             throw McpError::from(sprintf('Contact %d not found.', $id));
         }

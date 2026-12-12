@@ -20,7 +20,7 @@ for origin in "$browser_origin" 'http://localhost:3000'; do
     || { echo "$preflight"; fail "configured CORS preflight"; }
 done
 preflight="$(preflight_headers 'http://localhost:3001')"
-grep -Eq '^HTTP/[0-9.]+ 204' <<<"$preflight" && ! grep -qi '^access-control-allow-origin:' <<<"$preflight" \
+grep -Eq '^HTTP/[0-9.]+ 403' <<<"$preflight" && ! grep -qi '^access-control-allow-origin:' <<<"$preflight" \
   && grep -Fxiq 'Vary: Origin' <<<"$preflight" \
   && pass "unlisted origin gets no CORS authorization even with a wildcard entry" \
   || { echo "$preflight"; fail "unlisted origin received CORS authorization"; }
@@ -49,3 +49,11 @@ grep -Fiq "Access-Control-Allow-Origin: $browser_origin" "$WORK/browser-headers"
     <<<"$browser_response" >/dev/null \
   && pass "allowed browser origin and valid bearer token can call a tool" \
   || { cat "$WORK/browser-headers"; echo "$browser_response"; fail "authenticated browser tool call"; }
+
+for browser_origin in 'http://localhost:3001' "$BASE"; do
+  browser_call -H "Authorization: Bearer $access" >/dev/null
+  expected_status=403
+  if [[ "$browser_origin" == "$BASE" ]]; then expected_status=200; fi
+  grep -q "^HTTP/1.1 $expected_status " "$WORK/browser-headers" || fail "POST Origin $browser_origin"
+done
+pass "unlisted cross-origin POST rejected and same-origin POST accepted"
