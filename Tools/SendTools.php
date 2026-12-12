@@ -412,7 +412,7 @@ class SendTools
             $excluded  = ['do_not_contact' => [], 'no_valid_email' => [], 'already_sent' => []];
             $alreadySent = $this->alreadySent((int) $email->getId(), array_slice($contactIds, 0, $cap + 1));
             foreach (array_slice($contactIds, 0, $cap + 1) as $id) {
-                $lead = $this->leads->getEntity($id);
+                $lead = TargetIds::contact($this->leads, $id);
                 if (!$lead instanceof Lead || !$lead->getId()) {
                     throw McpError::from(sprintf('Contact %d not found.', $id));
                 }

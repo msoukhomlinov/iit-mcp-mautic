@@ -264,7 +264,7 @@ class CompanyTools
             if (!in_array($id, $members, true)) {
                 continue;
             }
-            $lead = $this->leads->getEntity($id);
+            $lead = TargetIds::contact($this->leads, $id);
             if ($lead instanceof Lead) {
                 $this->auth->requireEntityAccess($context, $lead, 'lead:leads', 'edit');
                 $leads[] = $lead;
@@ -299,7 +299,7 @@ class CompanyTools
             if (in_array($id, $members, true)) {
                 continue;
             }
-            $lead = $this->leads->getEntity($id);
+            $lead = TargetIds::contact($this->leads, $id);
             if (!$lead instanceof Lead || !$lead->getId()) {
                 throw McpError::from(sprintf('Contact %d not found.', $id));
             }

@@ -15,8 +15,9 @@ jq -e '.do_not_contact[0].reason == "bounced"' <<<"$contact" >/dev/null \
 # The configured cap is 50. Contacts tie on last_active, so ID must break ties.
 page_values="$(jq -nr --arg row "(NOW(), 1, 0, 'paging@example.test')" '[range(101) | $row] | join(",")')"
 db_exec "INSERT INTO leads (date_added, is_published, points, email) VALUES $page_values" >/dev/null
+db_exec "UPDATE leads SET last_active = NOW() WHERE email = 'paging@example.test' ORDER BY id LIMIT 2" >/dev/null
 for page_total in 101 100 0; do
-  page_ids="$(db "SELECT id FROM leads WHERE email = 'paging@example.test' ORDER BY id DESC" | jq -s .)"
+  page_ids="$(db "SELECT id FROM leads WHERE email = 'paging@example.test' ORDER BY last_active DESC, id DESC" | jq -s .)"
   page_offset=0
   while :; do
     page_result="$(result "$(call "$read_token" mautic_search_contacts "{\"search\":\"paging@example.test\",\"limit\":100,\"offset\":$page_offset}")")"

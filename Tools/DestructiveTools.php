@@ -21,6 +21,7 @@ use Mcp\Schema\Result\CallToolResult;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\ApprovalPreview;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
 use Psr\Log\LoggerInterface;
 
@@ -75,7 +76,7 @@ class DestructiveTools
             'email'    => [$this->emails, 'email:emails', Email::class, fn (int $i): array => $this->counts($i, ['email_stats' => ['email_id', 'sends recorded'], 'campaign_events' => ["channel = 'email' AND deleted IS NULL AND channel_id", 'campaign steps using it']])],
             'campaign' => [$this->campaigns, 'campaign:campaigns', Campaign::class, fn (int $i): array => $this->counts($i, ['campaign_leads' => ['campaign_id', 'contacts in it'], 'campaign_events' => ['campaign_id', 'steps']])],
         };
-        $entity = $model->getEntity($id);
+        $entity = 'contact' === $type ? TargetIds::contact($this->leads, $id) : $model->getEntity($id);
         if (!$entity instanceof $label || !$entity->getId()) {
             throw McpError::from(sprintf('%s %d not found.', ucfirst($type), $id));
         }
@@ -201,7 +202,7 @@ class DestructiveTools
 
     private function contact(int $id): Lead
     {
-        $lead = $this->leads->getEntity($id);
+        $lead = TargetIds::contact($this->leads, $id);
         if (!$lead instanceof Lead || !$lead->getId()) {
             throw McpError::from(sprintf('Contact %d not found.', $id));
         }

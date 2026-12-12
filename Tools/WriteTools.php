@@ -256,7 +256,7 @@ class WriteTools
 
         $fields = null;
         if (null !== $previewContactId) {
-            $lead = $this->leads->getEntity($previewContactId);
+            $lead = TargetIds::contact($this->leads, $previewContactId);
             if (!$lead instanceof Lead || !$lead->getId()) {
                 throw McpError::from(sprintf('Contact %d not found.', $previewContactId));
             }

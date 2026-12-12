@@ -60,3 +60,5 @@ mcp_post "$read_token" '{"jsonrpc":"2.0","id":"missing","method":"audit/unknown"
 mcp_post "$read_token" '{"jsonrpc":"2.0","id":44}' \
   | jq -e '.error.code == -32600' >/dev/null || fail "invalid request classification"
 pass "unknown methods preserve request IDs and differ from malformed requests"
+mcp_post "$read_token" '{"id":45,"method":"audit/unknown"}' \
+  | jq -e '.error.code == -32600' >/dev/null || fail "missing JSON-RPC version"

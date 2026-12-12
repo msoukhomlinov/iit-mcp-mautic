@@ -404,7 +404,7 @@ class ContactTools
         $results = [];
         $changed = 0;
         foreach ($ids as $id) {
-            $lead = $this->leads->getEntity($id);
+            $lead = TargetIds::contact($this->leads, $id);
             if (!$lead instanceof Lead || !$lead->getId()) {
                 $results[] = ['id' => $id, 'status' => 'failed', 'error' => 'Contact not found.'];
                 continue;

@@ -4,9 +4,20 @@ declare(strict_types=1);
 
 namespace MauticPlugin\IntellectItMcpBundle\Service;
 
+use Mautic\LeadBundle\Entity\Lead;
+use Mautic\LeadBundle\Model\LeadModel;
+
 final class TargetIds
 {
     public const ITEM = ['type' => 'integer', 'minimum' => 1];
+
+    public static function contact(LeadModel $model, int $id): ?Lead
+    {
+        // Mautic resolves a merged-away ID to the survivor. A write must never follow it.
+        $lead = $model->getEntity($id);
+
+        return $lead && (int) $lead->getId() === $id ? $lead : null;
+    }
 
     /** @return list<int> */
     public static function unique(mixed $ids): array

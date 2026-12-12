@@ -342,7 +342,8 @@ class ReadTools
             'start'          => max(0, $offset),
             'limit'          => min(max(1, $limit), $max),
             'filter'         => ['string' => $search, 'force' => $force],
-            'orderBy'        => $orderBy.','.$alias.'.id', // Keep page boundaries stable when sort values tie.
+            // CommonRepository::buildOrderByClause splits on commas and applies orderByDir to each column.
+            'orderBy'        => $orderBy.','.$alias.'.id',
             'orderByDir'     => $orderDir,
             'withTotalCount' => true,
             'ignore_paginator' => false,
