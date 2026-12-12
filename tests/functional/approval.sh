@@ -45,6 +45,7 @@ jq -es --arg k "$approval_key" '
   .[0].result._meta[$k] == .[1].result._meta[$k] and
   all(.[0:2][]; .result._meta[$k].planHash == (.result.content[0].text | fromjson | .targets_hash)
       and (.result | tostring | contains("@example.com") | not)) and
+  .[2].result._meta[$k].planHash == .[2].result.structuredContent.merge_hash and
   (.[2].result._meta[$k].presentation.operations | map(.op)) == ["mautic_merge_contacts", "mautic_delete_record"]
 ' <(printf '%s\n' "$ap_read" "$ap_send" "$ap_merge") >/dev/null || fail "send preview pin or merge write order"
 pass "approval registry, shared send pin, display redaction and text parity"

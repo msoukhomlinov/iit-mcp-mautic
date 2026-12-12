@@ -18,6 +18,7 @@ use Mautic\LeadBundle\Model\LeadModel;
 use Mautic\LeadBundle\Model\ListModel;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\CampaignFlowBuilder;
 use MauticPlugin\IntellectItMcpBundle\Service\McpScopes;
@@ -101,7 +102,7 @@ class WriteTools
         #[Schema(minLength: 1, maxLength: 191)] string $subject,
         string $html = '',
         #[Schema(enum: ['segment', 'template'])] ?string $type = null,
-        array $segmentIds = [],
+        #[Schema(items: TargetIds::ITEM)] array $segmentIds = [],
         string $preheader = '',
         string $language = '',
         string $topic = '',
@@ -181,7 +182,7 @@ class WriteTools
         ?string $name = null,
         ?string $subject = null,
         ?string $html = null,
-        ?array $segmentIds = null,
+        #[Schema(items: TargetIds::ITEM)] ?array $segmentIds = null,
         ?string $preheader = null,
         ?string $topic = null,
     ): array {
@@ -285,7 +286,7 @@ class WriteTools
     public function createCampaignDraft(
         RequestContext $context,
         #[Schema(minLength: 1, maxLength: 191)] string $name,
-        array $segmentIds,
+        #[Schema(items: TargetIds::ITEM)] array $segmentIds,
         string $description = '',
     ): array {
         $this->auth->require($context, 'campaign:campaigns:create');
@@ -319,7 +320,7 @@ class WriteTools
      *
      * @return array<string, mixed>
      */
-    public function updateCampaignDraft(RequestContext $context, int $id, ?string $name = null, ?string $description = null, ?array $segmentIds = null): array
+    public function updateCampaignDraft(RequestContext $context, int $id, ?string $name = null, ?string $description = null, #[Schema(items: TargetIds::ITEM)] ?array $segmentIds = null): array
     {
         $campaign = $this->campaigns->getEntity($id);
         if (!$campaign instanceof Campaign || !$campaign->getId()) {
@@ -569,7 +570,7 @@ class WriteTools
     private function segmentEntities(RequestContext $context, array $ids): array
     {
         $segments = [];
-        foreach (array_unique(array_map('intval', $ids)) as $id) {
+        foreach (TargetIds::unique($ids) as $id) {
             $segment = $this->segments->getEntity($id);
             if (!$segment instanceof LeadList || !$segment->getId()) {
                 throw McpError::from(sprintf('Segment %d not found.', $id));

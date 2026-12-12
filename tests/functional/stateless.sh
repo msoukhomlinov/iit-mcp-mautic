@@ -51,3 +51,12 @@ grep -qE '^HTTP/1.1 403[[:space:]]' "$WORK/stateless-headers" \
   && grep -Eqi '^www-authenticate: Bearer.*scope="([^"]* )?mcp:write( |")' "$WORK/stateless-headers" \
   && pass "stateless 2026-07-28: read-only token gets 403 insufficient_scope on a write tool" \
   || { cat "$WORK/stateless-headers"; echo "$stateless_denied"; fail "stateless scope denial"; }
+
+stateless_post "$read_token" audit/unknown '{}' | jq -e '.id == 1 and .error.code == -32601' >/dev/null \
+  || fail "stateless unknown method"
+mcp_init "$read_token"
+mcp_post "$read_token" '{"jsonrpc":"2.0","id":"missing","method":"audit/unknown"}' \
+  | jq -e '.id == "missing" and .error.code == -32601' >/dev/null || fail "session unknown method"
+mcp_post "$read_token" '{"jsonrpc":"2.0","id":44}' \
+  | jq -e '.error.code == -32600' >/dev/null || fail "invalid request classification"
+pass "unknown methods preserve request IDs and differ from malformed requests"

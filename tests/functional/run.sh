@@ -42,6 +42,8 @@ jq -e '(.result.tools | length) >= 55 and (.result | has("nextCursor") | not)' <
 source "$here/cors.sh"
 # shellcheck source=tests/functional/core.sh
 source "$here/core.sh"
+# shellcheck source=tests/functional/targets.sh
+source "$here/targets.sh"
 # shellcheck source=tests/functional/scenarios.sh
 source "$here/scenarios.sh"
 # shellcheck source=tests/functional/contacts.sh

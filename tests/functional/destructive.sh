@@ -21,7 +21,14 @@ jq -e --argjson w "$cw" --argjson l "$cl" '.merged == false and .winner.id == $w
 mnoexp="$(call "$dtoken" mautic_merge_contacts "{\"winnerId\":$cw,\"loserId\":$cl,\"confirm\":true}")"
 grep -q 'CONFIRM_REQUIRED' <<<"$mnoexp" && [[ "$(db "SELECT COUNT(*) FROM leads WHERE id = $cl")" == 1 ]] \
   && pass "merge needs expectedLoserId (CONFIRM_REQUIRED, nothing merged)" || { echo "$mnoexp" | head -c 500; fail "merge without expectedLoserId"; }
-mdone="$(result "$(call "$dtoken" mautic_merge_contacts "{\"winnerId\":$cw,\"loserId\":$cl,\"confirm\":true,\"expectedLoserId\":$cl}")")"
+merge_hash="$(jq -er '.merge_hash' <<<"$mprev")"
+other_winner="$(mk_c merge-other@example.com Other 0)"
+wrong_pair="$(call "$dtoken" mautic_merge_contacts "{\"winnerId\":$other_winner,\"loserId\":$cl,\"confirm\":true,\"expectedLoserId\":$cl,\"mergeHash\":\"$merge_hash\"}")"
+no_pin="$(call "$dtoken" mautic_merge_contacts "{\"winnerId\":$cw,\"loserId\":$cl,\"confirm\":true,\"expectedLoserId\":$cl}")"
+grep -q 'CONFIRM_REQUIRED' <<<"$wrong_pair" && grep -q 'CONFIRM_REQUIRED' <<<"$no_pin" \
+  && [[ "$(db "SELECT COUNT(*) FROM leads WHERE id IN ($cw,$cl,$other_winner)")" == 3 ]] \
+  && pass "merge rejects changed winner and missing merge hash" || fail "merge pair binding"
+mdone="$(result "$(call "$dtoken" mautic_merge_contacts "{\"winnerId\":$cw,\"loserId\":$cl,\"confirm\":true,\"expectedLoserId\":$cl,\"mergeHash\":\"$merge_hash\"}")")"
 jq -e '.merged == true' <<<"$mdone" >/dev/null && [[ "$(db "SELECT COUNT(*) FROM leads WHERE id = $cl")" == 0 && "$(db "SELECT points FROM leads WHERE id = $cw")" == 15 ]] \
   && [[ "$(db "SELECT COUNT(*) FROM audit_log WHERE bundle = 'intellectit_mcp' AND object = 'contact' AND action = 'merge' AND object_id = $cw")" == 1 ]] \
   && pass "merge with confirm: loser deleted, winner has 15 points, audited" || { echo "$mdone" | head -c 600; fail "merge"; }

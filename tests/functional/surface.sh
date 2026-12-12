@@ -36,6 +36,10 @@ for prof in 'read-only|false|false' 'write|true|false'; do
   set_params "{\"intellectit_mcp_allow_write\": $pw, \"intellectit_mcp_allow_send\": $ps, \"intellectit_mcp_allow_destructive\": false}"
   mcp_init "$access"
   pl="$(mcp_post "$access" '{"jsonrpc":"2.0","id":31,"method":"tools/list"}')"
+  jq -e --slurpfile init "$WORK/init" '
+    [.result.tools[].name] as $names |
+    all($init[0].result.instructions | scan("mautic_[a-z_]+"); . as $tool | $names | index($tool) != null)
+  ' <<<"$pl" >/dev/null || fail "instructions mention unavailable tools ($pname)"
   echo "  info  profile $pname: $(jq '.result.tools | length' <<<"$pl") tools, $(printf '%s' "$pl" | wc -c | tr -d ' ') bytes tools/list"
 done
 

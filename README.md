@@ -56,7 +56,7 @@ Set these in `config/local.php`.
 | `intellectit_mcp_send_max_recipients` / `_send_max_per_hour` | 100 / 500 | per-call and rolling hourly send caps |
 | `intellectit_mcp_hidden_groups` | `[]` | hide tool groups your team does not use: any of `points`, `stages`, `projects`, `companies` (smaller context for the assistant; the instructions stop mentioning them) |
 
-For a cross-origin browser client, add its origin to the array in `config/local.php`, for example `$parameters['intellectit_mcp_allowed_origins'] = ['https://app.example.com', 'http://localhost:3000'];`. Use the exact browser origin (scheme, host and any non-default port, with no path or trailing slash), then run `php bin/console cache:clear`. The allowlist defaults to empty. Tool requests from every client require an OAuth bearer token.
+For a cross-origin browser client, add its origin to the array in `config/local.php`, for example `$parameters['intellectit_mcp_allowed_origins'] = ['https://app.example.com', 'http://localhost:3000'];`. Use the exact browser origin (scheme, host and any non-default port, with no path or trailing slash), then run `php bin/console cache:clear`. The allowlist defaults to empty. The plugin rejects unlisted cross-origin requests with HTTP 403. Same-origin clients and requests without Origin remain supported. Tool requests from every client require an OAuth bearer token.
 
 **Browser preflight on stock Mautic 7.2.3.** Mautic answers `OPTIONS` before the bundle and its global CORS middleware does not advertise the MCP session and protocol headers. If you opt in to cross-origin browser access, configure the reverse proxy to answer preflight for the exact `/mcp` path using the same allowlist. For example, with Nginx, put the `map` directives in `http` and the `location` in your existing Mautic `server` block. Keep the usual Mautic upstream and forwarded-header settings in this location.
 
@@ -159,12 +159,18 @@ $parameters['intellectit_mcp_send_ignore_dnc'] = false;     // keep false, see b
 ```
 
 - The token also needs the opt-in scope `mcp:send`.
-- `mautic_send_email` without `confirm=true` returns the preview, including a sample of up to 10 recipient IDs, warnings and blockers. Confirm with the same selection, `expectedRecipientCount` from `recipient_count` and `targetsHash` from `targets_hash`. The hash covers the email, selected contact or segment IDs, and every resolved recipient ID and address within the cap. If any of these changes, preview again before confirming.
+- `mautic_send_email` without `confirm=true` returns the preview, including a sample of up to 10 recipient IDs, warnings and blockers. Confirm with the same selection, `expectedRecipientCount` from `recipient_count` and `targetsHash` from `targets_hash`. The hash covers the email revision, message content, sender settings, effective Do Not Contact override, selected contact or segment IDs, and every resolved recipient ID and address within the cap. If any of these changes, preview again before confirming.
 - Email can also go out indirectly, outside this tier: steps added to running campaigns (needs `intellectit_mcp_live_campaign_edits`, off by default, and scope `mcp:campaigns:live`), contacts entering running campaigns through segments, and published point triggers.
 - Unpublished emails are never sent: a person publishes them in Mautic.
 - Target either contacts (`contactIds`) or the email's own segments (`segmentIds`, segment emails only). For segments, the tool selects eligible contacts in the requested segment order and by ascending contact ID within each segment. A contact in several selected segments counts once. If a confirmed recipient becomes ineligible before delivery, the tool skips them without adding a replacement.
 - Confirmed sends report `sent_count`, `queued_count`, `failed_count`, and `skipped_count`. The skipped count covers confirmed recipients who became ineligible or had no recorded send, active queue entry, or failure. Direct sends also return the preview's `excluded` contacts. The tool removes any queue entries it creates because deferred delivery would reload their addresses. Removed entries do not use the hourly budget.
 - Contacts on Do Not Contact and contacts without a valid address are skipped. Direct contact previews identify excluded contacts. `intellectit_mcp_send_ignore_dnc` overrides Do Not Contact for direct contact sends only. Do not enable it unless you are certain of your legal basis: emailing unsubscribed people can breach the Spam Act, GDPR and similar rules.
+
+After upgrading, discard pending send and merge previews. To confirm a merge, repeat the winner and loser IDs and pass `confirm=true`, `expectedLoserId` from `loser.id` and `mergeHash` from `merge_hash`. Older merge calls without the hash are refused.
+
+Pass target ID arrays as positive JSON integers. For company membership changes, use `dryRun=true` to inspect `would_add` or `would_remove` before applying. For writes without a server preview, present the exact proposed inputs and effects before calling. Stop if the target or effect is uncertain.
+
+For contact search and segment, campaign and email lists, start at offset zero. Use the returned `nextOffset` until it is null. The operator can cap page size below the requested limit.
 
 Hosts can render the [approval preview contract](docs/architecture.md#approval-preview-contract) for email sends, record deletions and contact merges.
 

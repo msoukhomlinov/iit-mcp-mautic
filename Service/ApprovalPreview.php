@@ -83,15 +83,25 @@ final class ApprovalPreview
         );
     }
 
+    private static function mergePlan(int $winnerId, int $loserId): string
+    {
+        return self::MERGE.':'.$winnerId.':'.$loserId;
+    }
+
+    public static function mergeHash(int $winnerId, int $loserId): string
+    {
+        return self::hashPin(self::mergePlan($winnerId, $loserId), $loserId);
+    }
+
     /** @param array<string, mixed> $preview */
     public function merge(array $preview): CallToolResult
     {
         $winner = $preview['winner'];
         $loser = $preview['loser'];
-        $plan = self::MERGE.':'.$winner['id'].':'.$loser['id'];
+        $plan = self::mergePlan($winner['id'], $loser['id']);
 
         return $this->result(
-            $preview, $plan, self::hashPin($plan, $loser['id']),
+            $preview, $plan, $preview['merge_hash'],
             'Merge contacts', 'Keep both contacts', 'Combine the contacts and permanently delete the merged contact.',
             [
                 'Keep contact ID' => $winner['id'],

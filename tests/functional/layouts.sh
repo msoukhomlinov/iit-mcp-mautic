@@ -13,6 +13,13 @@ cat >"$theme_dir/mcp/blocks.json" <<'JSON'
   "areas":{"items":{"t":{"description":"d","slots":{"label":"text","body":"html","link":"url"},
    "mjml":"<mj-text>{{label}}|{{body}}|{{link}}</mj-text>","html":"<p>{{label}}|{{body}}|{{link}}</p>"}}}}}}
 JSON
+for mode in unattended attended; do
+  set_params "$(jq -nc --arg mode "$mode" '{intellectit_mcp_caller_mode:$mode,intellectit_mcp_allow_send:true,intellectit_mcp_allow_destructive:true}')"
+  mcp_init "$access"
+  jq -e '.result.instructions | length <= 3500 and contains("mautic_create_email_from_layout") and contains("operator override")' "$WORK/init" >/dev/null \
+    || fail "layout instructions ($mode)"
+done
+set_params '{"intellectit_mcp_allow_send":false,"intellectit_mcp_allow_destructive":false}'
 mcp_init "$access"
 [[ "$(tool "$access" mautic_list_email_layouts '{}' | jq -r '.layouts[0].theme')" == kxtest ]] \
   && pass "layouts: a theme with mcp/blocks.json lists the layout tools" || fail "layouts list"

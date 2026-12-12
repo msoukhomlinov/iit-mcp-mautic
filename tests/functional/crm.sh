@@ -51,6 +51,18 @@ jq -e '.counts.created == 1 and .counts.failed == 1' <<<"$comp" >/dev/null \
   && pass "mautic_upsert_companies: create with custom field, link contact, match by name; mautic_get_company" || { echo "$comp $got" | head -c 1500; fail "companies"; }
 [[ "$(result "$(call "$read_token" mautic_search_companies '{"search":"Kopexa Smoke"}')" | jq -r '.total')" == 1 ]] && pass "mautic_search_companies" || fail "mautic_search_companies"
 
+for link_action in add remove; do
+  link_args="{\"companyId\":$coid,\"contactIds\":[$fixture_a,$fixture_a],\"action\":\"$link_action\"}"
+  preview="$(result "$(call "$contacts_token" mautic_change_company_contacts "$(jq '.dryRun = true' <<<"$link_args")")")"
+  jq -e --argjson id "$fixture_a" --arg action "$link_action" '.dry_run and .["would_" + $action] == [$id]' <<<"$preview" >/dev/null \
+    || fail "company $link_action preview"
+  # Apply reports only changed IDs. A preview that mutated the link would leave nothing to change.
+  applied="$(result "$(call "$contacts_token" mautic_change_company_contacts "$link_args")")"
+  jq -e --argjson id "$fixture_a" '(.added // .removed) == [$id]' <<<"$applied" >/dev/null \
+    || fail "company $link_action changed the wrong contacts"
+done
+pass "company link and unlink previews leave the change for apply"
+
 fields="$(result "$(call "$contacts_token" mautic_list_segment_filter_fields '{}')")"
 jq -e '([.fields[] | select(.object == "behaviors")] | length > 5) and ([.fields[] | select(.field == "tags")] | length == 1) and ([.fields[] | select(.field == "deal_stage") | .choices] == [["Lead", "Qualified", "Won"]])' <<<"$fields" >/dev/null \
   && pass "mautic_list_segment_filter_fields: fields, behaviour filters, tags, custom field choices" || { echo "$fields" | head -c 800; fail "filter fields"; }

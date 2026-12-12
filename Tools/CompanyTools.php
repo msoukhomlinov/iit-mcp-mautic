@@ -14,6 +14,7 @@ use Mautic\LeadBundle\Model\FieldModel;
 use Mautic\LeadBundle\Model\LeadModel;
 use Mcp\Capability\Attribute\Schema;
 use MauticPlugin\IntellectItMcpBundle\Service\McpError;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mcp\Exception\ToolCallException;
 use Mcp\Server\RequestContext;
 use MauticPlugin\IntellectItMcpBundle\Service\McpUserContext;
@@ -28,7 +29,7 @@ const COMPANY_SCHEMA = [
             'description'          => 'Company fields by alias (mautic_list_contact_fields with object "company"), e.g. {"companyname": "ACME GmbH", "companywebsite": "https://acme.example", "companycity": "Kiel", "companycountry": "Germany", "companyindustry": "Software"}. companyname is required for new companies.',
             'additionalProperties' => ['type' => ['string', 'number', 'boolean', 'null']],
         ],
-        'contactIds' => ['type' => 'array', 'items' => ['type' => 'integer'], 'maxItems' => 100, 'description' => 'Link these contacts to the company (it becomes their primary company)'],
+        'contactIds' => ['type' => 'array', 'items' => TargetIds::ITEM, 'maxItems' => 100, 'description' => 'Link these contacts to the company (it becomes their primary company)'],
     ],
 ];
 
@@ -138,6 +139,11 @@ class CompanyTools
         $results = [];
         $rows = array_values($companies);
         foreach ($rows as $i => $row) {
+            if (array_key_exists('contactIds', $row)) {
+                $rows[$i]['contactIds'] = TargetIds::unique($row['contactIds']);
+            }
+        }
+        foreach ($rows as $i => $row) {
             $conn = $this->em->getConnection();
             $conn->beginTransaction();
             try {
@@ -164,7 +170,7 @@ class CompanyTools
                     }
                 }
                 $changed = $isNew ? array_keys($data) : array_keys(array_filter($data, fn ($v, string $alias): bool => (string) $company->getFieldValue($alias) !== (string) $v, ARRAY_FILTER_USE_BOTH));
-                $link    = $this->contacts($context, (array) ($row['contactIds'] ?? []), $isNew ? [] : array_map(fn (array $r): int => (int) $r['lead_id'], $this->companies->getCompanyLeadRepository()->getCompanyLeads((int) $company->getId())));
+                $link    = $this->contacts($context, $row['contactIds'] ?? [], $isNew ? [] : array_map(fn (array $r): int => (int) $r['lead_id'], $this->companies->getCompanyLeadRepository()->getCompanyLeads((int) $company->getId())));
                 $status  = $isNew ? 'created' : ([] === $changed && [] === $link ? 'unchanged' : 'updated');
 
                 if (!$dryRun && 'unchanged' !== $status) {
@@ -216,18 +222,22 @@ class CompanyTools
      * Link contacts to a company (up to 100). It becomes their primary company and their "company" field.
      *
      * @param list<int> $contactIds Contact IDs
+     * @param bool      $dryRun     Preview affected contacts without saving
      *
      * @return array<string, mixed>
      */
-    public function addContactsToCompany(RequestContext $context, int $companyId, #[Schema(minItems: 1, maxItems: self::MAX)] array $contactIds): array
+    public function addContactsToCompany(RequestContext $context, int $companyId, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX)] array $contactIds, bool $dryRun = false): array
     {
         $company = $this->find($companyId);
         $this->auth->requireEntityAccess($context, $company, 'lead:leads', 'edit');
-        $leads = $this->contacts($context, $contactIds, array_map(fn (array $r): int => (int) $r['lead_id'], $this->companies->getCompanyLeadRepository()->getCompanyLeads($companyId)));
+        $leads = $this->contacts($context, TargetIds::unique($contactIds), array_map(fn (array $r): int => (int) $r['lead_id'], $this->companies->getCompanyLeadRepository()->getCompanyLeads($companyId)));
+        $ids = array_map(fn (Lead $l): int => (int) $l->getId(), $leads);
+        if ($dryRun) {
+            return ['dry_run' => true, 'company' => $this->summary($company), 'would_add' => $ids];
+        }
         foreach ($leads as $lead) {
             $this->companies->addLeadToCompany($company, $lead);
         }
-        $ids = array_map(fn (Lead $l): int => (int) $l->getId(), $leads);
         if ([] !== $ids) {
             $this->auth->audit('company', $companyId, 'add_contacts', ['contacts' => $ids]);
         }
@@ -239,17 +249,18 @@ class CompanyTools
      * Unlink contacts from a company (up to 100).
      *
      * @param list<int> $contactIds Contact IDs
+     * @param bool      $dryRun     Preview affected contacts without saving
      *
      * @return array<string, mixed>
      */
-    public function removeContactsFromCompany(RequestContext $context, int $companyId, #[Schema(minItems: 1, maxItems: self::MAX)] array $contactIds): array
+    public function removeContactsFromCompany(RequestContext $context, int $companyId, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX)] array $contactIds, bool $dryRun = false): array
     {
         $company = $this->find($companyId);
         $this->auth->requireEntityAccess($context, $company, 'lead:leads', 'edit');
         $members = array_map(fn (array $r): int => (int) $r['lead_id'], $this->companies->getCompanyLeadRepository()->getCompanyLeads($companyId));
         // Check access on all contacts first, so a refusal unlinks nothing.
         $leads = [];
-        foreach (array_unique(array_map('intval', $contactIds)) as $id) {
+        foreach (TargetIds::unique($contactIds) as $id) {
             if (!in_array($id, $members, true)) {
                 continue;
             }
@@ -259,10 +270,12 @@ class CompanyTools
                 $leads[] = $lead;
             }
         }
-        $removed = [];
+        $removed = array_map(fn (Lead $l): int => (int) $l->getId(), $leads);
+        if ($dryRun) {
+            return ['dry_run' => true, 'company' => $this->summary($company), 'would_remove' => $removed];
+        }
         foreach ($leads as $lead) {
             $this->companies->removeLeadFromCompany($company, $lead);
-            $removed[] = (int) $lead->getId();
         }
         if ([] !== $removed) {
             $this->auth->audit('company', $companyId, 'remove_contacts', ['contacts' => $removed]);
@@ -282,7 +295,7 @@ class CompanyTools
     private function contacts(RequestContext $context, array $ids, array $members): array
     {
         $leads = [];
-        foreach (array_unique(array_map('intval', $ids)) as $id) {
+        foreach ($ids as $id) {
             if (in_array($id, $members, true)) {
                 continue;
             }
@@ -344,18 +357,19 @@ class CompanyTools
     }
 
     /**
-     * Link contacts to a company or unlink them from it (up to 100 per call).
+     * Link contacts to a company or unlink them from it (up to 100 per call). Linking sets the primary company and company field.
      *
      * @param int       $companyId  Company ID
      * @param string    $action     "add" or "remove"
      * @param list<int> $contactIds Contact IDs
+     * @param bool      $dryRun     Preview affected contacts without saving
      *
      * @return array<string, mixed>
      */
-    public function changeCompanyContacts(RequestContext $context, int $companyId, #[Schema(enum: ['add', 'remove'])] string $action, #[Schema(minItems: 1, maxItems: self::MAX)] array $contactIds): array
+    public function changeCompanyContacts(RequestContext $context, int $companyId, #[Schema(enum: ['add', 'remove'])] string $action, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: self::MAX)] array $contactIds, bool $dryRun = false): array
     {
         return 'add' === $action
-            ? $this->addContactsToCompany($context, $companyId, $contactIds)
-            : $this->removeContactsFromCompany($context, $companyId, $contactIds);
+            ? $this->addContactsToCompany($context, $companyId, $contactIds, $dryRun)
+            : $this->removeContactsFromCompany($context, $companyId, $contactIds, $dryRun);
     }
 }
