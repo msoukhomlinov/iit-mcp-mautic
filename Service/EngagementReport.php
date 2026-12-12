@@ -39,8 +39,8 @@ final class EngagementReport
     private static function metrics(array $sends): array
     {
         $sent = $failed = $opened = $clicks = 0;
-        $contacts = $openers = $clickers = $emails = [];
-        $first = $last = $lastOpen = $lastClick = $openDelay = $clickDelay = null;
+        $contacts = $openers = $clickers = $emails = $uncertain = [];
+        $firstOpen = $firstClick = $first = $last = $lastOpen = $lastClick = $openDelay = $clickDelay = null;
         foreach ($sends as $s) {
             if ($s['is_failed']) {
                 ++$failed;
@@ -51,9 +51,13 @@ final class EngagementReport
             $contacts[$id] = $emails[$s['email_id']] = true;
             $first = min($first ?? $s['date_sent'], $s['date_sent']);
             $last = max($last, $s['date_sent']);
+            if (!empty($s['ambiguous'])) {
+                $uncertain[$id] = true;
+            }
             if ($s['opened']) {
                 ++$opened;
                 $openers[$id] = true;
+                $firstOpen = min($firstOpen ?? $s['opened'], $s['opened']);
                 $lastOpen = max($lastOpen, $s['opened']);
                 $delay = strtotime($s['opened'].' UTC') - strtotime($s['date_sent'].' UTC');
                 $openDelay = min($openDelay ?? $delay, $delay);
@@ -61,20 +65,23 @@ final class EngagementReport
             foreach ($s['hits'] as $hit) {
                 ++$clicks;
                 $clickers[$id] = true;
+                $firstClick = min($firstClick ?? $hit['date_hit'], $hit['date_hit']);
                 $lastClick = max($lastClick, $hit['date_hit']);
                 $delay = strtotime($hit['date_hit'].' UTC') - strtotime($s['date_sent'].' UTC');
                 $clickDelay = min($clickDelay ?? $delay, $delay);
             }
         }
         $engaged = $clickers + $openers;
+        $uncertain = array_diff_key($uncertain, $engaged);
         $both = count(array_intersect_key($clickers, $openers));
 
         return [
             'sent' => $sent, 'failed' => $failed, 'recipients' => count($contacts), 'distinct_emails' => count($emails),
-            'engaged' => count($engaged), 'inactive' => count($contacts) - count($engaged),
+            'engaged' => count($engaged), 'uncertain' => count($uncertain), 'inactive' => count($contacts) - count($engaged) - count($uncertain),
             'opened_sends' => $opened, 'openers' => count($openers), 'clicks' => $clicks, 'clickers' => count($clickers),
             'open_pct' => self::rate(count($openers), count($contacts)), 'ctr_pct' => self::rate(count($clickers), count($contacts)),
             'click_to_open_pct' => self::rate($both, count($openers)),
+            'first_open' => $firstOpen, 'first_click' => $firstClick,
             'first_sent' => $first, 'last_sent' => $last, 'latest_first_open' => $lastOpen, 'last_click' => $lastClick,
             'min_seconds_to_open' => $openDelay, 'min_seconds_to_click' => $clickDelay,
             'queued' => null, 'confirmed_delivery' => null,
@@ -110,8 +117,8 @@ final class EngagementReport
         if ($start >= $end || $a >= $b || $start >= $b || strtotime($b.' UTC') - strtotime(min($start, $a).' UTC') > 732 * 86400 || strtotime($end.' UTC') - strtotime($start.' UTC') > 732 * 86400) {
             throw McpError::from('Use increasing windows within two years with observations after send start.');
         }
-        if (!in_array($group, ['step', 'send_list', 'email', 'audience', 'contact', 'company', 'url', 'domain', 'day', 'week', 'month', 'frequency', 'conversion'], true)
-            || !in_array($cohort, ['all', 'sent', 'opened', 'clicked', 'engaged', 'inactive'], true)) {
+        if (!in_array($group, ['step', 'send_list', 'send', 'mailout', 'email', 'audience', 'contact', 'company', 'url', 'domain', 'day', 'week', 'month', 'frequency', 'conversion'], true)
+            || !in_array($cohort, ['all', 'sent', 'opened', 'clicked', 'engaged', 'inactive', 'current_bounce', 'current_unsubscribe', 'uncertain'], true)) {
             throw McpError::from('Unknown grouping or cohort. Historical bounces and unsubscribes are unavailable.');
         }
         if (('audience' === $group && '' === $dimension) || ('' !== $filterBy && '' === $value)
@@ -122,13 +129,23 @@ final class EngagementReport
         if (in_array($filterBy, ['segment', 'company', 'tag'], true) && !preg_match('/^[1-9][0-9]{0,9}$/D', $value)) {
             throw McpError::from('Membership filters require a positive ID.');
         }
+        $bucket = ['day' => 'Y-m-d', 'week' => 'o-\WW', 'month' => 'Y-m'][$group] ?? null;
         $previous = null;
+        if ($bucket && $minimum > 1) {
+            throw McpError::from('Calendar trends include every bucket. Use minimum 1.');
+        }
         if ($comparePrevious) {
-            if ($observeFrom || $observeUntil || !in_array($group, ['email', 'company', 'contact', 'audience', 'frequency'], true)) {
-                throw McpError::from('Previous comparison uses default observations and email, company, contact, audience or frequency groups.');
+            if ($observeFrom || $observeUntil || 'send' === $group) {
+                throw McpError::from('Use default observations and a grouping other than individual send to compare periods.');
             }
             $begin = new \DateTimeImmutable($from, $zone);
-            $prior = $begin->modify('-'.$begin->diff(new \DateTimeImmutable($until, $zone))->days.' days')->format('Y-m-d');
+            $finish = new \DateTimeImmutable($until, $zone);
+            $span = $begin->diff($finish);
+            $length = $span->days.' days';
+            if ('01' === $begin->format('d') && '01' === $finish->format('d') && 'day' !== $group && 'week' !== $group) {
+                $length = ($span->y * 12 + $span->m).' months';
+            }
+            $prior = $begin->modify('-'.$length)->format('Y-m-d');
             $previous = $this->run($emails, $prior, $from, '', '', $group, $cohort, $dimension, $value,
                 $campaignId, $link, 1, 0, 100, $timezone, $days, false, $filterBy, true);
         }
@@ -166,12 +183,15 @@ final class EngagementReport
             }
             if ($h['ambiguous']) {
                 $excluded[$h['id']] = true;
+                $sends[$h['stat_id']]['ambiguous'] = true;
                 continue;
             }
             $parts = parse_url((string) $h['url']);
             $url = isset($parts['host'], $parts['scheme']) && in_array($parts['scheme'], ['https', 'http'], true)
                 ? $parts['scheme'].'://'.strtolower($parts['host']).(isset($parts['port']) ? ':'.$parts['port'] : '').($parts['path'] ?? '')
                 : '';
+            // Operational paths can carry a recipient token after the action.
+            $url = preg_replace('~/(unsubscribe|preferences|resubscribe|webview)/.*$~i', '/$1', $url);
             if ('' === $link || $link === $url) {
                 $sends[$h['stat_id']]['hits'][] = ['date_hit' => $h['date_hit'], 'url' => $url];
             }
@@ -205,6 +225,13 @@ final class EngagementReport
                 $attributes[$field][$row['lead_id']][] = '' === (string) $row['attr'] ? null : (string) $row['attr'];
             }
         }
+        $suppressed = [];
+        if (in_array($cohort, ['current_bounce', 'current_unsubscribe'], true)) {
+            foreach ($this->rows("SELECT lead_id FROM {$p}lead_donotcontact WHERE channel='email'
+                AND reason=:reason AND lead_id IN (:ids)", ['ids' => $ids, 'reason' => 'current_bounce' === $cohort ? 2 : 1]) as $dnc) {
+                $suppressed[$dnc['lead_id']] = true;
+            }
+        }
         $contacts = [];
         foreach ($sends as $key => $s) {
             $id = $s['lead_id'];
@@ -216,14 +243,16 @@ final class EngagementReport
                 $contacts[$id][$key] = $s;
             }
         }
-        foreach ($contacts as $records) {
+        foreach ($contacts as $id => $records) {
             $m = self::metrics($records);
             $include = match ($cohort) {
                 'sent' => $m['sent'],
                 'opened' => $m['openers'],
                 'clicked' => $m['clickers'],
                 'engaged' => $m['openers'] || $m['clickers'],
-                'inactive' => $m['sent'] && !$m['openers'] && !$m['clickers'],
+                'inactive' => $m['inactive'],
+                'uncertain' => $m['uncertain'],
+                'current_bounce', 'current_unsubscribe' => isset($suppressed[$id]),
                 default => throw McpError::from('Unknown cohort. Historical bounces and unsubscribes are unavailable.'),
             };
             if (!$include) {
@@ -235,12 +264,15 @@ final class EngagementReport
 
         unset($contacts);
         $groups = [];
-        $bucket = ['day' => 'Y-m-d', 'week' => 'o-\WW', 'month' => 'Y-m'][$group] ?? null;
         if ($bucket) {
             $cursor = new \DateTimeImmutable($from, $zone);
             while ($cursor->format('Y-m-d') < $until) {
                 $groups[$cursor->format($bucket)] = [];
                 $cursor = $cursor->modify('+1 day');
+            }
+        } elseif ('mailout' === $group) {
+            foreach ($emails as $id => $metadata) {
+                $groups[$metadata['family'] ?? $id] = [];
             }
         } elseif ('email' === $group) {
             $groups = array_fill_keys(array_keys($emails), []);
@@ -249,6 +281,8 @@ final class EngagementReport
         foreach ($sends as $key => $s) {
             $id = $s['lead_id'];
             $keys = match ($group) {
+                'send' => [$key],
+                'mailout' => [$emails[$s['email_id']]['family'] ?? $s['email_id']],
                 'step' => [$s['source_id']],
                 'send_list' => [$s['list_id']],
                 'email' => [$s['email_id']],
@@ -324,23 +358,53 @@ final class EngagementReport
                 }
                 $row['engaged_topics'] = array_keys($topics);
             }
-            if ('email' === $group) {
+            if ('url' === $group) {
+                $path = (string) parse_url((string) $key, PHP_URL_PATH);
+                $row['possible_operational_link'] = (bool) preg_match('~/(unsubscribe|preferences|resubscribe|webview)(/|$)~i', $path);
+                $row['automation'] = null;
+            }
+            if ('send' === $group) {
+                $row += ['email_id' => $records[$key]['email_id'], 'contact_id' => $records[$key]['lead_id'],
+                    'attempted_at' => $records[$key]['date_sent']];
+            }
+            if (in_array($group, ['email', 'mailout'], true)) {
                 $row += $emails[$key];
             }
             $rows[] = $row;
         }
         if ($internal) {
-            return ['from' => $from, 'until' => $until, 'summary' => $summary, 'rows' => array_column($rows, null, 'key')];
+            return ['from' => $from, 'until' => $until, 'ambiguous_clicks_before_filters' => count($excluded), 'summary' => $summary, 'rows' => array_column($rows, null, 'key')];
         }
         if ($previous) {
-            foreach ($rows as &$row) {
-                $before = $previous['rows'][$row['key']] ?? null;
+            if ($bucket) {
+                $previous['rows'] = array_values($previous['rows']);
+            } elseif (in_array($group, ['contact', 'company'], true) && 'all' === $cohort && 1 === $minimum) {
+                foreach (array_diff_key($previous['rows'], $groups) as $missing) {
+                    $rows[] = ['key' => $missing['key'], 'engaged_topics' => []] + self::metrics([]);
+                }
+            }
+            foreach ($rows as $index => &$row) {
+                $lookup = $bucket ? $index : $row['key'];
+                $before = $previous['rows'][$lookup] ?? null;
+                $row['previous_key'] = $before['key'] ?? null;
                 $row['previous_sent'] = $before['sent'] ?? 0;
                 $row['previous_clicks'] = $before['clicks'] ?? 0;
                 $row['previous_openers'] = $before['openers'] ?? 0;
                 $row['previous_ctr_pct'] = $before['ctr_pct'] ?? null;
                 $row['click_change'] = $row['clicks'] - $row['previous_clicks'];
-                unset($previous['rows'][$row['key']]);
+                if (in_array($group, ['contact', 'company'], true) && 'all' === $cohort) {
+                    $row['trend'] = match (true) {
+                        !$row['sent'] => 'no_current_send',
+                        !$row['previous_sent'] => 'no_prior_send',
+                        $row['uncertain'] || $before['uncertain'] => 'ambiguous_clicks',
+                        !$row['engaged'] && $before['engaged'] => 'stopped_engaging',
+                        $row['click_change'] > 0 => 'rising_clicks',
+                        $row['click_change'] < 0 => 'declining_clicks',
+                        $row['clicks'] > 0 => 'repeat_clicks',
+                        default => 'no_clicks',
+                    };
+                }
+                unset($previous['rows'][$lookup]);
             }
             unset($row);
             $previous['absent_groups'] = count($previous['rows']);
@@ -348,9 +412,11 @@ final class EngagementReport
         }
         usort($rows, static function ($x, $y) use ($group) {
             $rank = match ($group) {
-                'email' => $y['last_sent'] <=> $x['last_sent'],
+                'send' => $y['attempted_at'] <=> $x['attempted_at'],
+                'mailout', 'email' => $y['last_sent'] <=> $x['last_sent'],
                 'contact', 'url', 'domain' => $y['clicks'] <=> $x['clicks'],
-                'company' => $y['clickers'] <=> $x['clickers'],
+                'company' => ($y['clickers'] <=> $x['clickers']) ?: ($y['engaged'] <=> $x['engaged']) ?: ($y['last_click'] <=> $x['last_click']),
+                'frequency' => $x['key'] <=> $y['key'],
                 default => 0,
             };
 
@@ -361,7 +427,9 @@ final class EngagementReport
             'dimension' => $dimension, 'filter_by' => $filterBy, 'filter' => $value, 'link' => $link, 'campaign_id' => $campaignId ?: null,
             'group' => $group, 'cohort' => $cohort, 'timezone' => $timezone, 'timestamps' => 'UTC',
             'send_utc' => [$start, $end], 'observation_utc' => [$a, $b], 'end_exclusive' => true,
-            'incomplete' => max($b, $end) > gmdate('Y-m-d H:i:s'),
+            'incomplete' => $b < $end || max($b, $end) > gmdate('Y-m-d H:i:s'),
+            'tracking' => ['automation' => null, 'confirmed_delivery' => null, 'historical_suppression' => null,
+                'first_open' => 'first recorded read per send', 'click' => 'redirect with one eligible retained send'],
             'previous' => $previous, 'summary' => $summary, 'ambiguous_clicks_before_filters' => count($excluded),
             'denominators' => 'Unique nonfailed recipients per group (URL/domain CTR uses all selected recipients). Click-to-open uses openers who clicked / openers.',
             'limitations' => 'Retained sends only. Queue, delivery, historic bounce/unsubscribe and automation unavailable. First opens may be private proxies. Redirects may be scanners or operational links. Current profiles and memberships can overlap. No response means no attributed evidence.',

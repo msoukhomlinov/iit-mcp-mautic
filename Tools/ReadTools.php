@@ -222,9 +222,9 @@ class ReadTools
      * @param int $offset Start at zero then use nextOffset
      * @param int $limit Rows per page (1–100)
      * @param int $conversionDays Days from last click to submission (1–90)
-     * @param bool $comparePrevious Include preceding equal-length period for email, company, contact, frequency or audience with default observations
-     * @param string $group email, audience, contact, company, url, domain, day, week, month, frequency, step (needs campaignId), send_list or conversion
-     * @param string $cohort all, sent, opened, clicked, engaged or inactive (contact across selected sends)
+     * @param bool $comparePrevious Compare to the preceding period using default observation dates. Use cohort all for contacts who stopped engaging.
+     * @param string $group email (variants separately), mailout (selected parent plus variants), send (individual stat), audience, contact, company, url, domain, day, week, month, frequency, step (needs campaignId), send_list or conversion
+     * @param string $cohort all, sent, opened, clicked, engaged, inactive, uncertain (ambiguous clicks only), current_bounce or current_unsubscribe (current email DNC only, no event attribution)
      * @param string $dimension Current published contact alias, company.alias, company ID (company), tag or segment
      * @param string $filterBy Optional separate filter alias, company, tag or segment. Defaults to dimension.
      * @param string $value Exact dimension filter (membership ID for company, tag or segment)
@@ -275,7 +275,18 @@ class ReadTools
             $email = $this->email($context, $id);
             foreach ([$email, ...$email->getVariantChildren()->toArray()] as $item) {
                 $this->auth->requireEntityAccess($context, $item, 'email:emails', 'view');
-                $emails[$item->getId()] = ['subject' => $item->getSubject(), 'variant' => null !== $item->getVariantParent()] + $this->topics->describe($item);
+                $emails[$item->getId()] = [
+                    'subject' => $item->getSubject(),
+                    'variant' => null !== $item->getVariantParent(),
+                    'family' => $item->getVariantParent()?->getId(),
+                ] + $this->topics->describe($item);
+            }
+        }
+
+        // Only expose parent IDs already authorised in this selection.
+        foreach ($emails as $id => $metadata) {
+            if (!isset($emails[$metadata['family']])) {
+                $emails[$id]['family'] = $id;
             }
         }
 

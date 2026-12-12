@@ -8,7 +8,7 @@ db_exec "INSERT INTO page_hits (lead_id,source,source_id,redirect_id,date_hit,co
   WHERE s.email_id=$e_welcome AND s.lead_id=$lead_a AND r.redirect_id='mcp-report-fixture'" >/dev/null
 period="$(php -r 'echo json_encode(["from"=>gmdate("Y-m-d",time()-86400),"until"=>gmdate("Y-m-d",time()+86400)]);')"
 args="$(jq -c --argjson id "$e_welcome" --argjson campaign "$camp_a" '. + {emailIds:[$id], campaignId:$campaign}' <<<"$period")"
-for grouping in email contact company audience url domain day week month step send_list frequency conversion; do
+for grouping in email mailout send contact company audience url domain day week month step send_list frequency conversion; do
   query="$(jq -c --arg g "$grouping" '. + {group:$g} + (if $g=="audience" then {dimension:"company.companyindustry",filterBy:"country",value:"Germany"} else {} end)' <<<"$args")"
   response="$(result "$(call "$read_token" mautic_report_engagement "$query")")"
   jq -e --arg g "$grouping" --argjson lead "$lead_a" '
@@ -20,7 +20,7 @@ for grouping in email contact company audience url domain day week month step se
          else .total >= 1 end)' <<<"$response" >/dev/null \
     || { echo "$response" | head -c 800; fail "engagement $grouping"; }
 done
-pass "13 engagement groupings reconcile campaign sends, first opens and repeated tracked clicks"
+pass "15 engagement groupings reconcile campaign sends, first opens and repeated tracked clicks"
 rest_email="$(api "$BASE/api/emails/$e_welcome" | jq '.email')"
 lifetime="$(result "$(call "$read_token" mautic_get_email_stats "{\"id\":$e_welcome}")")"
 jq -e --argjson rest "$rest_email" --argjson stats "$lifetime" '

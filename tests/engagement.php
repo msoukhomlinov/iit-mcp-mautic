@@ -62,6 +62,18 @@ $run = static fn (array $changes = []) => $report->run(...($changes + [
 ]));
 $r = $run();
 $m = $r['summary'];
+$family = $run(['group' => 'mailout', 'emails' => [10 => ['family' => 10], 11 => ['family' => 10]]]);
+assert(1 === $family['total'] && 3 === $family['rows'][0]['recipients'] && 5 === $family['rows'][0]['sent']);
+$attempts = $run(['group' => 'send']);
+assert(6 === $attempts['total'] && 2 === $attempts['rows'][0]['key'] && 1 === $attempts['rows'][0]['contact_id']);
+assert(1 === $run(['group' => 'contact', 'cohort' => 'current_unsubscribe'])['rows'][0]['key']);
+assert(2 === $run(['group' => 'contact', 'cohort' => 'current_bounce'])['rows'][0]['key']);
+assert(0 === $run(['from' => '2026-01-03', 'cohort' => 'inactive'])['summary']['recipients']);
+assert(1 === $run(['from' => '2026-01-03', 'cohort' => 'uncertain'])['summary']['recipients']);
+$quarter = $run(['group' => 'month', 'until' => '2026-04-01', 'comparePrevious' => true]);
+assert('2025-10-01' === $quarter['previous']['from'] && '2025-12' === $quarter['rows'][2]['previous_key']);
+$prior = $run(['group' => 'contact', 'from' => '2026-01-03', 'until' => '2026-01-05', 'comparePrevious' => true]);
+assert(3 === $prior['total'] && 'ambiguous_clicks' === $prior['rows'][0]['trend'] && 'no_current_send' === $prior['rows'][1]['trend']);
 assert(5 === $m['sent'] && 1 === $m['failed'] && 3 === $m['recipients']);
 assert(3 === $m['clicks'] && 2 === $m['clickers'] && 1 === $m['openers']);
 assert(66.67 === $m['ctr_pct'] && 100.0 === $m['click_to_open_pct'] && null === $m['bounce_pct']);
@@ -87,6 +99,7 @@ assert(1 === $run(['group' => 'conversion'])['summary']['converters']);
 assert(2 === $run(['group' => 'frequency'])['total']);
 assert(2 === $run(['group' => 'frequency'])['summary']['currently_suppressed']);
 $db->executeStatement('DELETE FROM lead_donotcontact WHERE lead_id=1');
+assert(0 === $run(['cohort' => 'current_unsubscribe'])['summary']['sent']);
 assert(0 === $run(['group' => 'frequency'])['summary']['current_unsubscribe']);
 assert(12 === $run(['group' => 'step', 'campaignId' => 4])['rows'][0]['key']);
 assert(2 === $run(['group' => 'contact', 'from' => '2026-01-03', 'until' => '2026-01-05', 'comparePrevious' => true])['rows'][0]['previous_clicks']);
@@ -107,10 +120,37 @@ foreach ([['dimension' => 'id;delete'], ['dimension' => 'id'], ['group' => 'step
     } catch (ToolCallException) {
     }
 }
-$db->executeStatement("WITH RECURSIVE ids(n) AS (SELECT 10 UNION ALL SELECT n+1 FROM ids WHERE n<5009) INSERT INTO leads SELECT n,NULL FROM ids");
+// Quarterly customer/prospect comparison, then article -> account -> person drill-down.
+$db->executeStatement('ALTER TABLE leads ADD COLUMN customer_type TEXT');
+$db->executeStatement("INSERT INTO lead_fields VALUES ('lead','customer_type',1)");
+$db->executeStatement("UPDATE leads SET customer_type=CASE WHEN id=2 THEN 'prospect' ELSE 'customer' END");
+$db->executeStatement("INSERT INTO email_stats VALUES (7,11,3,'2025-11-01 10:00:00','2025-11-01 11:00:00',0,NULL,NULL,NULL)");
+$quarter = ['until' => '2026-04-01', 'comparePrevious' => true];
+$audiences = array_column($run($quarter + ['group' => 'audience', 'dimension' => 'customer_type'])['rows'], null, 'key');
+assert(2 === $audiences['customer']['recipients'] && 1 === $audiences['customer']['previous_openers']);
+assert(100.0 === $audiences['prospect']['ctr_pct'] && 50.0 === $audiences['customer']['ctr_pct']);
+$prospects = ['filterBy' => 'customer_type', 'value' => 'prospect', 'until' => '2026-04-01'];
+$article = $run($prospects + ['group' => 'url'])['rows'][0];
+assert('https://example.com/b' === $article['key'] && 1 === $article['clickers']);
+$account = $run($prospects + ['group' => 'company', 'link' => $article['key'], 'cohort' => 'clicked'])['rows'][0];
+assert(8 === $account['key']);
+$people = $run(['group' => 'contact', 'filterBy' => 'company', 'value' => (string) $account['key'], 'link' => $article['key'], 'cohort' => 'clicked']);
+assert([2] === array_column($people['rows'], 'key'));
+$trends = array_column($run($quarter + ['group' => 'contact'])['rows'], 'trend', 'key');
+assert('stopped_engaging' === $trends[3]);
+$db->executeStatement("UPDATE page_redirects SET url='https://example.com/email/unsubscribe/token' WHERE id=2");
+$operational = $run(['group' => 'url'])['rows'][1];
+assert($operational['possible_operational_link'] && 'https://example.com/email/unsubscribe' === $operational['key']);
+$db->executeStatement("INSERT INTO page_hits VALUES (7,'email',10,1,1,NULL,'2026-01-01 16:01:00','https://example.com/a')");
+assert(0 === $run(['group' => 'conversion'])['summary']['converters']);
+foreach (['email','mailout','send','company','contact','audience','step','send_list','url','domain','day','week','month','frequency','conversion'] as $group) {
+    $empty = $run(['emails' => [99 => []], 'group' => $group, 'campaignId' => 4, 'dimension' => 'industry']);
+    assert(0 === $empty['summary']['recipients'] && null === $empty['summary']['ctr_pct']);
+}
+$db->executeStatement("WITH RECURSIVE ids(n) AS (SELECT 10 UNION ALL SELECT n+1 FROM ids WHERE n<5009) INSERT INTO leads (id) SELECT n FROM ids");
 $db->executeStatement("INSERT INTO email_stats SELECT id,10,id,'2026-01-01 12:00:00',NULL,0,NULL,NULL,NULL FROM leads WHERE id>=10");
 assert(5003 === $run(['group' => 'contact'])['total']);
-$db->executeStatement("WITH RECURSIVE ids(n) AS (SELECT 5010 UNION ALL SELECT n+1 FROM ids WHERE n<20010) INSERT INTO leads SELECT n,NULL FROM ids");
+$db->executeStatement("WITH RECURSIVE ids(n) AS (SELECT 5010 UNION ALL SELECT n+1 FROM ids WHERE n<20010) INSERT INTO leads (id) SELECT n FROM ids");
 $db->executeStatement("INSERT INTO email_stats SELECT id,10,id,'2026-01-01 12:00:00',NULL,0,NULL,NULL,NULL FROM leads WHERE id>=5010");
 try {
     $run();
