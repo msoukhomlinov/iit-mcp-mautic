@@ -35,8 +35,8 @@ grep -q 'OK    oauth signing key' <<<"$out" && grep -q 'OK    oauth encryption k
 set_params '{"api_enabled": false, "api_enable_basic_auth": false}'
 start_server
 preflight="$(php "$(dirname "$0")/fixtures/McpPreflight.php" "$MAUTIC_DIR" "$BASE/mcp" 'https://browser.example.test')"
-grep -Eq '^HTTP/[0-9.]+ 204' <<<"$preflight" && ! grep -qi '^access-control-allow-origin:' <<<"$preflight" \
-  && pass "default CORS policy sends no allow-origin header" || { echo "$preflight"; fail "default CORS policy"; }
+grep -Eq '^HTTP/[0-9.]+ 403' <<<"$preflight" && ! grep -qi '^access-control-allow-origin:' <<<"$preflight" \
+  && pass "default CORS policy rejects cross-origin preflight without an allow-origin header" || { echo "$preflight"; fail "default CORS policy"; }
 login >/dev/null
 tok="$(access_token 'mcp:read')"
 mcp_init "$tok"
