@@ -145,6 +145,8 @@ admin_jar="$JAR"; JAR="$WORK/editor-jar"
 login ai-editor 'Ai-Ed1tor-Passw0rd!'
 editor_token="$(access_token 'mcp:read mcp:write')"
 JAR="$admin_jar"
+blocked_report="$(call "$editor_token" mautic_report_engagement '{"emailIds":[1],"from":"2026-01-01","until":"2026-02-01"}')"
+grep -q 'PERMISSION_DENIED' <<<"$(result "$blocked_report")" && pass "engagement requires contact access before counting" || fail "report role check"
 nope="$(call "$editor_token" mautic_search_contacts '{"search":"bounce"}')"
 own="$(call "$editor_token" mautic_create_email_draft '{"name":"Editor draft","subject":"x","html":"<p>x</p>"}')"
 grep -q 'role does not allow' <<<"$(result "$nope")" && [[ "$(result "$own" | jq -r '.published')" == false ]] \

@@ -223,6 +223,7 @@ class McpServerFactory
             [[$this->read, 'listEmails'], 'mautic_list_emails', 'List emails', $ro],
             [[$this->read, 'getEmail'], 'mautic_get_email', 'Get email', $ro],
             [[$this->read, 'listEmailTopics'], 'mautic_list_email_topics', 'Email topics', $ro],
+            [[$this->read, 'reportEngagement'], 'mautic_report_engagement', 'Email engagement reports', $ro],
             [[$this->read, 'getEmailStats'], 'mautic_get_email_stats', 'Email statistics', $ro],
             [[$this->read, 'listCampaigns'], 'mautic_list_campaigns', 'List campaigns', $ro],
             [[$this->read, 'getCampaign'], 'mautic_get_campaign', 'Get campaign', $ro],

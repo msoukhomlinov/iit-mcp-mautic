@@ -18,6 +18,10 @@ db_exec "INSERT INTO lead_donotcontact (lead_id, date_added, reason, channel, ch
 stats="$(result "$(call "$access" mautic_get_email_stats "{\"id\":$em}")")"
 jq -e '.sent >= 2 and .unsubscribed == 1 and .bounced == 1 and .clickers == 0 and .click_rate == 0 and (.last_sent | type == "string")' <<<"$stats" >/dev/null \
   && pass "mautic_get_email_stats: sent, bounced, unsubscribed, clickers, click_rate and last_sent" || { echo "$stats" | head -c 700; fail "email stats"; }
+window="$(php -r 'echo json_encode(["from"=>gmdate("Y-m-d", time()-86400),"until"=>gmdate("Y-m-d",time()+86400),"emailIds"=>[(int)$argv[1]]]);' "$em")"
+report="$(result "$(call "$read_token" mautic_report_engagement "$window")")"
+jq -e '.summary.sent >= 2 and .summary.sent == .rows[0].sent and .summary.bounced == null and .summary.unsubscribed == null' <<<"$report" >/dev/null \
+  && pass "read-only report reconciles sends without assigning DNC history" || { echo "$report" | head -c 800; fail "engagement report"; }
 who="$(result "$(call "$access" mautic_search_contacts "{\"search\":\"email_sent:$em\"}")")"
 jq -e --argjson c "$c_ok" '.total >= 1 and ([.contacts[].id] | index($c)) != null' <<<"$who" >/dev/null \
   && pass "search email_sent:<id> lists the contacts who were sent the email" || { echo "$who" | head -c 600; fail "email_sent search"; }
