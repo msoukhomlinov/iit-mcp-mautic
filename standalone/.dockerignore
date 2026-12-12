@@ -1,3 +1,4 @@
 *
 !package*.json
 !server.js
+!start.js
