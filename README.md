@@ -204,3 +204,7 @@ Hosts can render the [approval preview contract](docs/architecture.md#approval-p
   updates (`ci:`) do not.
 
 Apache-2.0 · IntellectIT, forked from [kopexa-grc/mautic-mcp-bundle](https://github.com/kopexa-grc/mautic-mcp-bundle) by [Kopexa](https://kopexa.com)
+
+## Standalone REST server
+
+For a separate read-only HTTP service that uses the Mautic REST API without installing this PHP plugin, see [standalone](https://github.com/msoukhomlinov/iit-mcp-mautic/tree/main/standalone).
