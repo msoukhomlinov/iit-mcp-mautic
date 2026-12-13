@@ -174,6 +174,8 @@ For contact search and segment, campaign and email lists, start at offset zero. 
 
 Hosts can render the [approval preview contract](docs/architecture.md#approval-preview-contract) for email sends, record deletions and contact merges.
 
+See [Engagement reporting in Cortex](docs/engagement.md) for metric definitions, permissions and example queries.
+
 ## Development
 
 - `bin/check.sh` checks the package (PHP lint, `composer validate`, version

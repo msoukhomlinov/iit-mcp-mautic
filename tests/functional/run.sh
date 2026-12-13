@@ -9,6 +9,7 @@
 source "$(dirname "$0")/lib.sh"
 here="$(dirname "$0")"
 
+php -d zend.assertions=1 "$here/../engagement.php" "$MAUTIC_DIR"
 install_mautic
 configure_oauth
 # Writes are off by default (gating.sh covers that); the other tests need them.
@@ -35,6 +36,7 @@ mcp_init "$access"
 jq -e '.result.serverInfo.name == "Mautic"' "$WORK/init" >/dev/null && [[ -n "$MCP_SESSION" ]] \
   && pass "initialize (session stored in the database)" || { cat "$WORK/init"; fail "initialize"; }
 tools="$(mcp_post "$access" '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')"
+jq -e 'any(.result.tools[]; .name == "mautic_report_engagement" and .annotations.readOnlyHint == true)' <<<"$tools" >/dev/null || fail "read-only report discovery"
 jq -e '(.result.tools | length) >= 55 and (.result | has("nextCursor") | not)' <<<"$tools" >/dev/null \
   && pass "tools/list: $(jq '.result.tools | length' <<<"$tools") tools on one page" || { echo "$tools" | head -c 600; fail "tools/list"; }
 
@@ -77,4 +79,6 @@ source "$here/gating.sh"
 # Keep the stateless contact fixture out of the session-based assertions.
 # shellcheck source=tests/functional/stateless.sh
 source "$here/stateless.sh"
+# shellcheck source=tests/functional/engagement.sh
+source "$here/engagement.sh"
 echo "all MCP checks passed"

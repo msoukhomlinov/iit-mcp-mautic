@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace MauticPlugin\IntellectItMcpBundle\Tools;
 
 use Doctrine\DBAL\Connection;
+use MauticPlugin\IntellectItMcpBundle\Service\EngagementReport;
+use MauticPlugin\IntellectItMcpBundle\Service\McpServerFactory;
+use MauticPlugin\IntellectItMcpBundle\Service\TargetIds;
 use Mautic\CampaignBundle\Entity\Campaign;
 use Mautic\CampaignBundle\Model\CampaignModel;
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
@@ -205,6 +208,90 @@ class ReadTools
         $this->auth->require($context, ['email:emails:viewown', 'email:emails:viewother']);
 
         return ['topics' => $this->topics->all()];
+    }
+
+    /**
+     * Compare selected emails and their variants. Use local YYYY-MM-DD dates, exclusive until. Observation defaults to send dates. Returns retained, attributed evidence only. No confirmed delivery or historical suppression rates.
+     *
+     * @param int[] $emailIds Email IDs from mautic_list_emails (up to 50 including variants)
+     * @param string $from First send date, inclusive YYYY-MM-DD
+     * @param string $until End of send period, exclusive YYYY-MM-DD
+     * @param string $observeFrom First observation date, defaults to from
+     * @param string $observeUntil Exclusive observation end, defaults to until
+     * @param int $campaignId Restrict to sends from this campaign, zero for all
+     * @param int $offset Start at zero then use nextOffset
+     * @param int $limit Rows per page (1–100)
+     * @param int $conversionDays Days from last click to submission (1–90)
+     * @param bool $comparePrevious Compare to the preceding period using default observation dates. Use cohort all for contacts who stopped engaging.
+     * @param string $group email (variants separately), mailout (selected parent plus variants), send (individual stat), audience, contact, company, url, domain, day, week, month, frequency, step (needs campaignId), send_list or conversion
+     * @param string $cohort all, sent, opened, clicked, engaged, inactive, uncertain (ambiguous clicks only), current_bounce or current_unsubscribe (current email DNC only, no event attribution)
+     * @param string $dimension Current published contact alias, company.alias, company ID (company), tag or segment
+     * @param string $filterBy Optional separate filter alias, company, tag or segment. Defaults to dimension.
+     * @param string $value Exact dimension filter (membership ID for company, tag or segment)
+     * @param string $link Exact URL without query or fragment, limits clicks only
+     * @param int $minimum Minimum clicks for contact rows, recipients for other rows
+     * @param string $timezone IANA time zone for windows and calendar groups
+     *
+     * @return array<string, mixed>
+     */
+    public function reportEngagement(RequestContext $context, #[Schema(items: TargetIds::ITEM, minItems: 1, maxItems: 50)] array $emailIds,
+        string $from, string $until, string $group = 'email', string $cohort = 'all',
+        string $observeFrom = '', string $observeUntil = '', string $dimension = '', string $value = '',
+        int $campaignId = 0, string $link = '', int $minimum = 1, int $offset = 0, int $limit = 20,
+        string $timezone = 'UTC', int $conversionDays = 7, bool $comparePrevious = false, string $filterBy = ''): array
+    {
+        $this->auth->require($context, 'lead:leads:viewown');
+        $this->auth->require($context, 'lead:leads:viewother');
+        if (('company' === $group || 'company' === $dimension || 'company' === $filterBy
+            || str_starts_with($dimension, 'company.') || str_starts_with($filterBy, 'company.'))
+            && in_array('companies', McpServerFactory::parseHiddenGroups($this->parameters->get('intellectit_mcp_hidden_groups', [])), true)) {
+            throw McpError::from('Company reporting is disabled.', McpError::BLOCKED_BY_POLICY);
+        }
+        if ('segment' === $dimension || 'segment' === $filterBy || 'send_list' === $group) {
+            $this->auth->require($context, 'lead:lists:viewown');
+            $this->auth->require($context, 'lead:lists:viewother');
+        }
+        if ('conversion' === $group) {
+            foreach (['page:pages', 'form:forms'] as $base) {
+                $this->auth->require($context, $base.':viewown');
+                $this->auth->require($context, $base.':viewother');
+            }
+        }
+        if ($campaignId) {
+            $campaign = $this->campaigns->getEntity($campaignId);
+            if (!$campaign instanceof Campaign || !$campaign->getId()) {
+                throw McpError::from('Campaign not found.');
+            }
+            $this->auth->requireEntityAccess($context, $campaign, 'campaign:campaigns', 'view');
+        }
+        if (!$emailIds || count($emailIds) > 50 || !array_is_list($emailIds)) {
+            throw McpError::from('Supply 1–50 email IDs.');
+        }
+        $emails = [];
+        foreach ($emailIds as $id) {
+            if (!is_int($id) || $id < 1) {
+                throw McpError::from('Expected positive integer email IDs.');
+            }
+            $email = $this->email($context, $id);
+            foreach ([$email, ...$email->getVariantChildren()->toArray()] as $item) {
+                $this->auth->requireEntityAccess($context, $item, 'email:emails', 'view');
+                $emails[$item->getId()] = [
+                    'subject' => $item->getSubject(),
+                    'variant' => null !== $item->getVariantParent(),
+                    'family' => $item->getVariantParent()?->getId(),
+                ] + $this->topics->describe($item);
+            }
+        }
+
+        // Only expose parent IDs already authorised in this selection.
+        foreach ($emails as $id => $metadata) {
+            if (!isset($emails[$metadata['family']])) {
+                $emails[$id]['family'] = $id;
+            }
+        }
+
+        return (new EngagementReport($this->db))->run($emails, $from, $until, $observeFrom, $observeUntil,
+            $group, $cohort, $dimension, $value, $campaignId, $link, $minimum, $offset, $limit, $timezone, $conversionDays, $comparePrevious, $filterBy);
     }
 
     /**

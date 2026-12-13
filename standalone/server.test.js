@@ -120,3 +120,13 @@ test('wrong targets, unexpected payloads and upstream failures are safe errors',
   }
   assert.throws(() => createApp('http://example.test'));
 });
+
+test('email summaries preserve available lifetime counters and omit missing evidence', async t => {
+  const rpc = await fixture(t, () => Response.json({ total: 2, emails: [
+    { id: 10, sentCount: 5, readCount: 1, clicks: 3 }, { id: 11, sentCount: 0 },
+  ] }));
+  const result = await rpc('tools/call', { name: 'mautic_list_emails', arguments: {} }, auth);
+  assert.deepEqual(result.structuredContent.emails, [
+    { id: 10, sentCount: 5, readCount: 1 }, { id: 11, sentCount: 0 },
+  ]);
+});
