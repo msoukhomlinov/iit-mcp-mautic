@@ -27,7 +27,7 @@ test('discovery is read only and missing credentials never reach Mautic', async 
   const hello = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
   assert.equal(hello.serverInfo.name, 'iit-mcp-mautic');
   const { tools } = await rpc('tools/list', {});
-  assert.equal(tools.length, 12);
+  assert.equal(tools.length, 13);
   assert.ok(tools.every(tool => tool.annotations.readOnlyHint && tool.description && tool.name.startsWith('mautic_')));
   assert.equal(await rpc('tools/list', {}, { origin: 'https://untrusted.test' }), 403);
   assert.equal((await rpc('tools/call', search, { Authorization: 'Bearer unrelated' })).isError, true);
@@ -129,4 +129,57 @@ test('email summaries preserve available lifetime counters and omit missing evid
   assert.deepEqual(result.structuredContent.emails, [
     { id: 10, sentCount: 5, readCount: 1 }, { id: 11, sentCount: 0 },
   ]);
+});
+
+const compare = emailIds => ({ name: 'mautic_compare_email_counters', arguments: { emailIds } });
+
+test('one grant per comparison, input order, no invented rates or extra fields', async t => {
+  const requests = [];
+  const rpc = await fixture(t, (url, options) => {
+    requests.push([options.method, url.pathname]);
+    if (url.pathname === '/oauth/v2/token') return Response.json({ access_token: 'synthetic' });
+    assert.equal(options.headers.authorization, 'Bearer synthetic');
+    const id = Number(url.pathname.split('/').pop());
+    const counts = { 1: [0, 0], 2: [3, '1'], 3: [4], 4: [1, 0], 5: [false, 1], 6: [10, ''] };
+    const [sentCount, readCount] = counts[id];
+    return Response.json({ email: { id, sentCount, readCount, html: 'private' } });
+  });
+  const ids = [2, 1, 3, 4, 5, 6];
+  const result = await rpc('tools/call', compare(ids), keys);
+  assert.deepEqual(requests, [['POST', '/oauth/v2/token'], ...ids.map(id => ['GET', '/api/emails/' + id])]);
+  assert.deepEqual(result.structuredContent.rows.map(r => r.id), ids);
+  assert.deepEqual(result.structuredContent.rows.map(r => r.readsPer100Sent), [33.33, null, null, 0, null, null]);
+  assert.deepEqual(result.structuredContent, JSON.parse(result.content[0].text));
+  assert.doesNotMatch(JSON.stringify(result), /private|synthetic/);
+});
+
+test('comparison refuses invalid IDs and suppresses partial rows on denial', async t => {
+  let hits = 0;
+  const rpc = await fixture(t, () => ++hits === 1 ? Response.json({ email: { id: 1, subject: 'private' } })
+    : new Response('private', { status: 403 }));
+  for (const ids of [[1], [1, 1], [1, 0], ['1', 2], [1, 2, 3, 4, 5, 6, 7]]) {
+    const result = await rpc('tools/call', compare(ids), auth);
+    assert.ok(result.isError || result.code === -32602);
+  }
+  assert.equal(hits, 0);
+  const denied = await rpc('tools/call', compare([1, 2, 3]), auth);
+  assert.equal(hits, 2);
+  assert.match(denied.content[0].text, /PERMISSION_DENIED/);
+  assert.doesNotMatch(JSON.stringify(denied), /private/);
+});
+
+test('collection totals, duplicate IDs and literal search hints', async t => {
+  const rpc = await fixture(t, url => {
+    assert.equal(url.searchParams.get('search'), '"Security - AU"');
+    const [total, ids] = pages.shift();
+    return Response.json({ total, lists: ids.map(id => ({ id })) });
+  });
+  const pages = [[false, []], ['', []], [0, [1]], [1, [1, 2]], [2, [1, 1]], ['2', [1, 2]]];
+  const { tools } = await rpc('tools/list', {});
+  const segments = tools.find(tool => tool.name === 'mautic_list_segments');
+  assert.match(segments.inputSchema.properties.search.description, /double quotes/);
+  assert.match(segments.description, /total matches, nextOffset/);
+  const args = { name: segments.name, arguments: { search: '"Security - AU"' } };
+  while (pages.length > 1) assert.equal((await rpc('tools/call', args, auth)).isError, true);
+  assert.equal((await rpc('tools/call', args, auth)).structuredContent.total, 2);
 });

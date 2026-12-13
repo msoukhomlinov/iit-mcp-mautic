@@ -8,7 +8,7 @@ Use `mautic_report_engagement` to compare retained Mautic sends. Treat the resul
 |---|---|---|
 | Connection | HTTPS Mautic `/mcp`, OAuth with `mcp:read` | [Standalone setup](../standalone/README.md), a separate REST credential |
 | Email discovery | `mautic_list_emails` | Same name, selected fields including `sentCount` and `readCount` when returned |
-| Lifetime totals | `mautic_get_email_stats` includes variants, current suppression and broad email hits | Only available REST counters. Missing fields stay absent |
+| Lifetime totals | `mautic_get_email_stats` includes variants, current suppression and broad email hits | `mautic_compare_email_counters` compares 2–6 selected IDs with one grant. Missing counters and undefined ratios are null |
 | Windows, unique people, attributed clicks and cohorts | `mautic_report_engagement` | Unavailable |
 
 Follow the [plugin setup](../README.md#quick-start). Allow the Cortex OAuth callback host with `mautic:mcp:setup --redirect-host=<host>`. Configure the HTTPS MCP URL in an OAuth-capable Cortex environment and authorise a dedicated read-only account. Leave write, send and destructive operations disabled. Check `tools/list` for the read-only report before asking questions. A Cortex environment limited to the standalone header cannot invoke PHP reports through that header. Never put credentials into prompts.
@@ -75,6 +75,6 @@ The functional suite adds OAuth discovery, role denial, a MariaDB send check, a 
 |---|---|
 | #65, #66 | Send and first-open evidence, conservative click attribution, campaign steps, variants and combined rates. Verify production retention and representative mailouts before interpreting gaps. |
 | #67, #68, #69 | Current dimensions, source list, contact and link cohorts. No historic DNC cohorts, arbitrary multi-field pivots or inferred human classification. |
-| #75 | PHP discovery and REST projection tests. The same-instance REST and PHP check uses one mailout with a single send and open. Live Cortex OAuth remains to be demonstrated. |
+| #75 | PHP discovery and REST projection tests. The same-instance REST and PHP check uses one mailout with a single send and open. Use the [Cortex guidance and comparison checklist](../standalone/README.md#cortex-usage-guidance) for the REST bridge. Verify PHP OAuth separately on the target installation. |
 | #72, #71, #70 | Company and contact ranking, previous-period evidence, calendar buckets and minimum delays. No historical membership reconstruction. |
 | #73, #74 | Observed sequences and frequency with current suppression. Anonymous conversions, historical churn and definitive lifetime never-mailed status remain unavailable. |
