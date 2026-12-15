@@ -5,7 +5,7 @@ description: Behaviour and safeguards of the point group/action/trigger tools, c
 tags: [points, triggers, stages, projects, safeguards, dry-run]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-17T00:16:34.909Z
+    at: 2026-12-15T17:29:21.312Z
 sources:
   - id: openwiki-source-0f41fe64ef5e38b0983ba682
     resource: repo://Tools/PointTools.php

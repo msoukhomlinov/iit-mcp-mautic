@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bd53d43b77aae55bc35e89f32bc84d18f0912dce600f6e2f9d8732c790f23bbc",
+  "claims": [
+    {
+      "id": "claim_2451376bcc194b118c1bbed036a4f4c0",
+      "statement": "ReadTools::reportEngagement unconditionally requires both lead:leads:viewown and lead:leads:viewother; segment-flavoured options (dimension/filterBy=segment, group=send_list) additionally require lead:lists:viewown and viewother; group=conversion additionally requires page:pages and form:forms viewown+viewother; a non-zero campaignId must pass campaign:campaigns entity view access; and any company dimension/filterBy/grouping is refused with BLOCKED_BY_POLICY when the operator hides the companies group via intellectit_mcp_hidden_groups. Each selected email and its variant children require email:emails view access, and a variant whose parent was not selected has its mailout family rewritten to its own ID.",
+      "evidence": [
+        {
+          "resource": "repo://Service/McpError.php#L17-L35",
+          "version": "repo-lines-v1:sha256:e5bcf94fc58edc226319478d8cd1727b4c1caf72534e2c2e904183c2ce597bf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZTJiYTI1Yjk1NTE0NzQ4NWI3YWMzMjFhMThmNGEzYTc5MGJhYTIxYWUzNzU3YTExZGUwZTBkM2M0YTBhOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ODNmMzI0ZWU5NWQ3OTMwY2FhY2RiMmQ2ODkwNjEyOWY4NjA4MDMxNzQ1ZGYzOGU2NWU4Zjg1YzQ2NGI4YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNTQ2YTUwNTUwMjFjZDQxMzkxZGI0YzBjNDJlZDY5YjgzM2QyYzk1ZWI2OWJmY2M2ZWJlYTc2YzIyMTIyZDYifQ"
+        },
+        {
+          "resource": "repo://Service/McpServerFactory.php#L156-L172",
+          "version": "repo-lines-v1:sha256:d45f684c3c1cf767abc22c13215758dea31f700cdbe0022a2b0c395780d94edf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZGU3NzJlYWNjNTk5MzAxNWQzZmZiYjMwNDg5NTQxZWRiNmViMDE2MWFkMDMwMDJhYzFlYTkxZDhkZWIyNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZTk3MWU2MzQxNDYzNjM3NGQ0ZTQ1NzQ5MGI0ZGU3ZTgwNWMzZDEzODg1OTMyNWViMjFjNjZjOWUxMzZjZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMjlmYzE1OTQ4MWZhNTFmMTMwMDgwYjg1ZjVmZTgxZmRjMmUwNDY4Y2M5MjI3NzQ1ODc0NGVjYmY2Yjk2NGEifQ"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L237-L295",
+          "version": "repo-lines-v1:sha256:e7fee0f51f2230c0881da7001b6b690c7751af7c84714bb496c55a45e37aa6f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZDA5NDJlMGMzNTM3MTM4NDM2M2Y3ZjUxNzRkYjY2ZGFlYjc0MzhjM2E0ZTg0YjU1ZGQxZDlhYzE3YzgyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZWZhODQ5YThlZTIxNGNhODYxODc2YWVjNzc4MDY2OWM1YjU2YmE1Nzc1YWYwYzIzNzkyM2NiMmFjN2VkNjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4437828198fa43e499eb82ca648bb5e7",
+      "statement": "EngagementReport::MAX_ROWS is 20000: rows() fetches LIMIT MAX_ROWS+1 and throws \"Report exceeds 20000 records. Narrow the date range or email selection.\" when the extra row returns, so an oversized report fails instead of silently truncating; group-membership assignment separately stops at 50000 memberships.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L13-L33",
+          "version": "repo-lines-v1:sha256:6e126fccdee8ceb2f9769ec5f541579e56df9fdded73213bf6d0f8691bbb614b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExOGU5NDU2NzliOTAxMDQ3NjIzN2ZkOWM1ZmUzNDNhNDJiZDA1YTZiN2YxNDIyNzNkMjBmNWIwZjNjZWUyMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMmE3ZTRjMzc3NTMzOTVjODFmNjI1ZWFiYWVlMmYyYWUxMDY4ZTBlNTU3MThmMzZiODQ0NTRmYzU2M2I3NDMifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L283-L288",
+          "version": "repo-lines-v1:sha256:c610f9521b955d8384d9abb2d51b249a8009de201e54a12b40f07337c5f4cfde:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY4NTE3ODA3NmRjOWI1MjAyMDUxNTNlOTAzZGE0MzY3ZTk5NGU0ZjQ5NTNmNWVhNzY5ZTE3ZDE5MGNiZjQ2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZlOWUwMTI2YWY1MmU1YjA1YzU2MDMwYjVmNjIwZTM1M2MxZjI3NmY1NGMxYTJiOTEwMmM5NWMwZWNlYTA1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTAyMTZlNmY2MmRiOWU3NTc2YjU0YzZiYmZmYjAxYjYzYzM4ZTNmNzYyOTUzY2UyM2IxZGNiODBkNmVmNjM1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzkwMDcxOWQ0NzhlMDU3Yjk0ZmY1YjYxNjIzMTM3NzM0NzY1ZTMxOTVlYmRkYmM1NDQ4NzE5OTNiNDljNjQ0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_478dc37e59e6489cbb3802a21c764b9d",
+      "statement": "EngagementReport::run validates windows as real increasing local YYYY-MM-DD dates within 732 days each, with the observation window defaulting to the send window; a send counts as opened only when date_read falls within [max(observeFrom, date_sent), observeUntil), and the result carries end_exclusive UTC bounds plus an incomplete flag when the observation window ends before the send window's end or extends into the future.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L100-L131",
+          "version": "repo-lines-v1:sha256:985121a7acb6496c8c36b0742110e6f7ccada94796acdf80b74cbbf0149a110e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZjBkOGE4NGM4NTM5M2JjMGExMWRjYjBiNDdjMGVhODViNDQzYmMyMGI4NGU0ZDgxMjI0ZTMxNmM4YzE2YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZTI5Njg2YThkNWFkYjU4ZDA2YmYwOWI1N2EyZmE3YzY0YjczM2ZkYzI5ZGRkZWJlNjc4NjAzNDA5OThkZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZDJlOGIzZDRmNjM5MTdkZTE1ZjFhNjgyODI4NjVlMDQ4MjhkN2U3YjY0NmJmNDc5Nzg0ZGFlNzY2ZTBmOGUifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L169-L178",
+          "version": "repo-lines-v1:sha256:6b14cb9f5169330b029703d80271e4b6d995cab621068630ca33a364935c78f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNjRiOTE4OGI4ZTFmMDQyYzUzNDIyMDYxYzk0Y2NmY2ExZWVhNWQ4NjBmOGNhY2FiMjJiMjBkZjZiNWQ1NWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NWM1YzFlNDQ3ZTM4MmMyZTQzMDdjZmZjYWMyZGIzZWIxNTBmMWQ3NDk3MGQ4MDljOWQ1NDhhMTUwZDZiMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MDBjYzkyYWZkMDIwZjRkNzI5MWY3NzU4OWJhNDBmNjdkNmNlYjlmMTdlMTJiMTZmNDQxYWZmMGJkMzUwNzkifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L427-L440",
+          "version": "repo-lines-v1:sha256:90d17ee9b071682e64b11b73089863dc79d936a88264269f8e689a4493cf6ec6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MTNjM2I5OTQ4MDM1MGFiMzE5NzVhM2FhNzg0YTQ4Yjc2NTYwNmM0NzNkMDBhNGU5NjkzZmY4MmQzOTk3MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyMWNkM2M1N2ZmOTQ1ODgzZGM0MDlmNmI4ZDQ0YmJiMTRhMDViMzgwOGZlMjgxZGJmZWMyYWExYThlYzI0MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjN2FjNWNjMzNkZWYwNTNkYmI5NWUzYWUwOTNmNjhhNDUzNWJjNzkyYjIwNWNhYjc1OGFhMDZjODIwODA0YTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1f65a41952a45099d38392270f929fb",
+      "statement": "Click attribution counts page_hits with email source, matching source_id and lead_id, a redirect and a date at/after the send inside the observation window; a hit is ambiguous when an EXISTS subquery finds any other nonfailed send of the same email to the same contact at or before the hit — deliberately beyond the requested window — and ambiguous hits are excluded from metrics with the count reported once as ambiguous_clicks_before_filters before audience/link filters are applied.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L181-L212",
+          "version": "repo-lines-v1:sha256:66eb488b67bfb03cea31a726fb7b838ae487348b6442001c135ef180f29fe0ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxODE0ZjZhYjE0Mjk0OTg0NTM0ODVhMjA2ZjFhOTBhZWFiMTAxNzg0MjA4OTZjNDEzNGI5OTliZjk0MzUxY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYzJiYzc1YjdhMWI4N2QwZjFlMjJjMGMyNDVmYmM5MzZiNmVkYzAyYzI2NjQ4OWMxMzliYWMxNjJhMjIwNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3N2QzNjVmOGQxODE3OTVjYTg1ZDc5YzYwOTJhNjk1YTNiM2Y1Y2E2MWE1ODgwMmYxNjAxNWUxN2U5YjMzMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMDA2NDBiNGViNjNhOWQwMTE2NTNjMTViZWU0ZmIzNzVkMTAzMGNjMWMwODE5MGI3YzQ0YjZkMTc4ZjUxNjUifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L352-L356",
+          "version": "repo-lines-v1:sha256:70db7e82dd40ebe85ad3793d3fb10721f3cd5dbc0af7761f5169b5bdfdbda809:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA5OTcwZjlkYWQxYjhlODUwNWFhODMyMTNiMmE5ZTM1NmZjMDAwMjdiMzg4ZGRmNmE5MjZlN2IzY2JmM2VlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmM4ODA2NWVmZTY1Yjg3Njc0MjkwZjE2MTYxNjNkZjM2N2MwYjJlYjFjZjhkNDAwZDRlZDU5MDFjMDVkZWNiZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmNhNDY5MmZkMDcwZGU5NjIwYjIzYzNiYWViYzMyNzE3ZThmZmY0MmM2YWU1OWFjMjMwODg0YjdhZmRhNGJlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzU3ZTZlMjZiYjA5NzBmMTA5NDUyYmE3ZWRjN2Y1NWNkYWY0NTU3NWNmOWI1NDBlNjIxM2IyZWY0NTkyMWM0YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e43336788374228835b8c48a75b6c10",
+      "statement": "Attributed click URLs are normalised to scheme://host:port/path with lower-cased host and no query or fragment (non-HTTP becomes empty/unknown), operational paths (unsubscribe, preferences, resubscribe, webview) are truncated after the action so recipient tokens never appear in the key, and url-group rows carry possible_operational_link plus an always-null automation field.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L193-L206",
+          "version": "repo-lines-v1:sha256:c351590fbd432c6950f7a112a491a6710a1d0f33bd3af07974ec01d4f0be6001:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmMxYzIwNjc1ZmNiYjY4OGM3OTQ4M2IwMjljNjE5Yzg4NzA1OTc5NzhkNmVkZmQ4MDI3NThkYTE2OTgyYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlNTU2NWYzYWI0OGI5ODU5MzgyZDkyODgyOTMyOTIwMTUwZWE4MWNhYmI2MDBmYzZmM2RkOWU3OWRhZTZlMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4MWY3NjA4YTFjZTM4ZTI3NjY0MTIwMGY5ZmM3ODM5MDNlMGE4YjY2NTg4MDI5MGQ1ZTI2ZmY1OGExNjIzMDcifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L345-L352",
+          "version": "repo-lines-v1:sha256:59e4949af54087d8cc627879b68ff9a4405e49b99f9d4e82d8606f1571bcbdc2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJkYzYyODgwZmUyYzQ2NGU2ZjVhY2JjZDhiMjIwNGNkMDg0Y2EzZGFiMzU5ZmM1ODhlYWVmMjY3MWFmOTZhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA5OTcwZjlkYWQxYjhlODUwNWFhODMyMTNiMmE5ZTM1NmZjMDAwMjdiMzg4ZGRmNmE5MjZlN2IzY2JmM2VlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWExODM1OTIwMmE3Mzk2N2M0MjEzYTgzN2FkY2E1YWM4YjAxZDNkNjlmMDhkMzFiMjFjODdiYjVlNGY0Y2U1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFlNjA1MmNkNzcyMGE1ODU3Zjk0NDQ5YjBhNDNlOGQyNWJhOWU0MmZlOWU2ZWRlOTJjYzcyZmFiY2FjZDdiYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6ebbe5b47be456f8cdc801ecd5b5ede",
+      "statement": "Cohort filtering selects or drops whole contacts across the window: sent/opened/clicked/engaged/inactive plus uncertain (contacts with ambiguous-click signal not already engaged, computed as array_diff_key of ambiguous against openers+clickers) and current_bounce/current_unsubscribe backed by current lead_donotcontact rows (reason 2/1, channel email) regardless of cause; historical bounce/unsubscribe cohorts do not exist and are refused.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L128-L133",
+          "version": "repo-lines-v1:sha256:760c51d9326ae9fe5256781dd1818ec082ff155190a1ffb3df7fff3df50ffe10:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZhYjYzZDRkNzdlZmU2YmUxNDZlOTgyYTA2MGFjYzg2ZGUxOTQ4ZTk0MGY0ODI4YWUxNjZlNzc5MGFjYTlmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTAzZjBlMDZkYjQ5YTZjNTUwN2JiNTY0YjJiM2ZkNDBmYjdiMDA3MWZkOWQ4MGY5M2Y1ZDlmYjlhZmVmYjZmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNiMGMxN2NjNzNjNWY4ZmE1ZTY0ZTFjYjU3MzA4NjRmNjBkYWM1ZjE4MzdmZGNiMGMyY2Q4OTAzNWJhOTI1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQyZjdkNWI3OTg2MmVlMGU2NWU4ZjNkNjE1ZmNiYTQ2YzIzYzk1NWQ5ODU1ZjI0N2I3ZDM3Yzk5OTBkZWVjNyJ9"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L227-L266",
+          "version": "repo-lines-v1:sha256:4c9453f6d54e6371fc07dd5fb14452d601ce70ec23e3c81e1554bcfc2f03fad4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3YTExNDVhMGRjZjQ4NWQ1Y2U3MTA5YzMzNDdmMGU3YWI4Y2YwZjk0ODgwZjcyYzA0NDY4Y2E0MjBmMTk2YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NDA5OGFlOTVmODA3NTg5N2NkOTU1ZWE2MWZkODkwMzg5Y2Q4MjJiNTE1MWE0NDdhZGY1ODUxNmI5NDBiNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTA1ZDcwZjg3ZTdjNWIxNDk0MWZhMTgyNDFkM2E0MjMwNjM2YTE5NGI0YjNjNGYzNTkxZjBkMWIzNzNhZTcifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L72-L76",
+          "version": "repo-lines-v1:sha256:0dcbfe30ca195123f6ab7ba75933fb70ac2b90b863427e906cc10cb16d69cf02:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODBkNDc0MDk2OGNkZjljZTg4ZTdhYzI5MjQwODVkZTg4OWYzODAxNjQ4NjYwMzc4MjNjYzBjMWQzNmExZTNmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGEwYTIwZjcxNWVlM2IxMWE3ODZkOWNhYjA4MTczZTUzODMyNjhmYzAxYThmMTA0ZDc5NDRjMGEzMjMzNWYwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTY0ZTM0NTU1Y2I0OTI2Y2EzNDc3Y2E3NzFiNzdjNGNlZDI3MWIzNGM1NzY3ZTc0OWFmZDM4NTFjMThiMGFkMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_91280cb4a74a4f30a5adc72b3ba1f8ec",
+      "statement": "EngagementReport supports thirteen groupings plus conversion — email, mailout, send, send_list, step (requires campaignId and campaign_events join), contact, company, audience, day/week/month calendar buckets of sends in the caller's IANA timezone, url, domain, frequency, conversion — with dimension aliases validated against published lead_fields, membership filters requiring positive numeric IDs, and calendar buckets rejecting minimum > 1; frequency bands sends per contact and adds a current-suppression health block plus, for segment/all/no-campaign, current-member and no-send counts.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L120-L166",
+          "version": "repo-lines-v1:sha256:5b655bf85d7b9dcef9b1bf2edb4f268c3faa195d129950fce79bd4b6197e20cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmM2U3Y2ZiYTEzZjg2NDdmNGRjM2VmYTBjYzIzMWZjMzdhYzVlOTczZGIwOWUzOWJjZjk3Nzg3ODZhZThkZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjFhMzY4YjcyNWU1Njc3MWZjZmE1NTA4MzliYzhkMWFiNjg2MTY4ZDc2ZDhhNjk2ZTA5ZDMyZDY0ZDY1MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNmQ1ZDgwOGEyMmYyZmQ4YmM1ZmY4NTFlODQzNGRmNDJjMTBjOTQ1ZTg3ZDZiMTY0ZmJiNGM1OGIyYmQ3OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwZDllMjQzMmMwN2UzYzMwMWQ3OTFlMGUzMGNkYTJiZDhkZTc2ZGEzNTZiMmNmYjA1YWVlYTBmMWU3ZjE4OTkifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L268-L343",
+          "version": "repo-lines-v1:sha256:63de6728ed7249177ee3139ef0fd0a07f1137682c6cdfc3c2d0de1666b793122:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MDczYmQ0ZTc1MzUwNmMxOGQzZjJlM2IyZmQ3MTA3MWQ1ZDBmOWVhNzUzNTlkOTA0MjViNDBlMmM1YTgxMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNzhiM2NjMmMxNzNhZjg3NTViYWQ0OWQwNWNjOTYyNjY2YTFmYmUxOGUzZDIyOWFkY2JmMThlNWJiN2VlZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4MDk2ZDljMmQwOTgyOTZhYjI0MGQ2Y2U0MGE0YWI5YTRiZTk0NmMyN2U5MWU2OTgxOWI0ZGJkMTdlZThjZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MjRlNzYzMGNjZWRkOGJhNzc5ZDI4MDFiNzI4ZDM0MGZlNzgyNDY3NjdhOGZmMDJiYTJmMzQwODM3NzRlYmQifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L322-L343",
+          "version": "repo-lines-v1:sha256:a24e73a9185f8aa07d3741d51d18596af977248a45d5dd00da8246ccc795a3d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYzhlZTFjNjY4YzI0NGY3YWZhMDIxMWUwNGRmMWJmMWNlODZiODJkNTM2Njg4YjYyOTI0MTcyZDBlMjhiNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNzhiM2NjMmMxNzNhZjg3NTViYWQ0OWQwNWNjOTYyNjY2YTFmYmUxOGUzZDIyOWFkY2JmMThlNWJiN2VlZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2Yjg3MTUzM2U1ZjRhYjZmYTg2MWFiOGIxMTY2ZWQwMTEzMGM0NDkwNmQzZWM4OGI4MGQwNjVmNTU2NWUzMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MjRlNzYzMGNjZWRkOGJhNzc5ZDI4MDFiNzI4ZDM0MGZlNzgyNDY3NjdhOGZmMDJiYTJmMzQwODM3NzRlYmQifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L446-L466",
+          "version": "repo-lines-v1:sha256:aa556ca97003b9d4be0c2f5654690dd8a7f4bc5896f760845ba99eba1be764aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDk0MWIwYzc5NWU4MDJlODU3YjgzNWMyZTRiODE1Y2JkY2FmMzJkNzVlYzg2NjYxYzE2OWM3ODBjMTE4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZjM4M2JiMzlkZmMzZDg2NWRhYmI1ZDdjZWRkOWFmMzdiMTM2YmMwZDY2NjRiM2RjZDMwYzFlMjUzMWI0YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZWJhOGU1YTNkZjVkNjQwMGVjZGRlNjI4N2RhYzdiYTAwOGU4ZjY4ZTU1NjliZDYwMmI4YTc0ODcxODQ4NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1Y2Y1OGYxMGQ4YjgxYzFhYjhhOGRkZTE3NTBiZmJmNmMxYjNlMTExOWI0YzYxMjExYjAxNGExMzAzMzFlODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16a8e4dfd87b4c529f10d921fc7cc046",
+      "statement": "group=conversion attributes, per contact, the first Mautic page visit strictly after the contact's last attributed click and within conversionDays (default 7, range 1–90) of it, then any form submission strictly after that visit within the same deadline; one converter per contact, the returned rule string labels it association only, and submitters_without_sequence counts form submitters outside the sequence.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L102-L104",
+          "version": "repo-lines-v1:sha256:1ad44e8ca410002a10f9120d244bd60f432583558d99d68c87af82b0919685f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc0MDBhZGExN2E2OTI3NGUxMmRkMmQ0ZmJjNjNkNTZkYmVhODdiNGFiZTYzMzk2NTNkMjc2YjM1Y2Y5OWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGJhMDdmYjIwOWZiNDkxOTQ5MTNkYmYxMzZmY2E2ODM4ZTViYTE0YjYyYWEwNzdjNzA0YWU5NzU5YjY4MmFhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmU2Yzg3NDdkM2M0OWJiODg3ZWVhODc2OGYxOWUxZDZiZjNkYTg5YWU0YmYxZWI5ZDZmYWZmMjE2ZTllODdjZSJ9"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L468-L495",
+          "version": "repo-lines-v1:sha256:2bed9ec80d5ec345041ae852b00b8e0a956cc511d25130239ab423a09a1cb192:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiODY5MTExMmYyYzA4NDZlOTRiZTQ0OTdhYjlmMzljYzdhODMyNGRmNDMzYWRjZGNhMWU5OTc5MjJkZGMyNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMjRhMzkyNTYxZTU5MGY1ODdiZjU2NTliZDA2NTI0OTE2YzA4NjM5ZDZmMWJhYzVlMTUxNTNjZTJhY2Y2ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_70ecce1523f346fe829949d434c49cfc",
+      "statement": "comparePrevious recurses into run() for the preceding whole calendar months (day-1-aligned non-day/week windows) or an equal number of local days, forbids explicit observation windows and group=send, and merges previous_sent/previous_clicks/previous_openers/previous_ctr_pct/click_change/previous_key into rows; contact/company all-cohort rows at minimum=1 gain a trend label (no_current_send, no_prior_send, ambiguous_clicks, stopped_engaging, rising/declining_clicks, repeat_clicks, no_clicks) and prior-only groups are re-added as zero rows with the count in previous.absent_groups.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L136-L152",
+          "version": "repo-lines-v1:sha256:2393f3bd031c8f38f2f2298d5e109994aa9a1da7d25d7bc915e5e0b199692728:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZjkzN2M1ZWExN2ZmM2E3MGRiMTYzZDU3Y2RlNDYwM2FhMDBjNDE3MzQ2NzNkYjAwYmQ3MjEwNzQ5N2ZmYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMGZiMWViZmIxZjlmZGJlMDQ5ZmVkNjViNTZhMDU2MjJjYmVlZGQ0N2RjMjM4ZTJmOTE4MzNlM2JlNjU2NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4MTM2MTlhZTEwY2Q2NjY1ZjFhM2E1MjM1MGU2Yzg1YmRjYWEyMDViMDdlMzk3NDllYjNkNmYzMzkwNjkzMTIifQ"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L388-L417",
+          "version": "repo-lines-v1:sha256:7f5c861a29ee53c95562dfce6b51f9bcdfb271b9080b606ddcbfe7d44cdd66df:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MTczN2ZmYjc4OTBiMzczODhlMTk0M2RmOWY4ZWI3NzUyNjA0NDNlMzQ2MjNkNGE5MzE0MTVkMzNjZDMzMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNjM1NWU4Yzc1ZDRiMTUzY2NiNmQwYjdjODlhZTEwNDNjOGRlZGEyNzE2MGVkMzM4NzQxMGNmMWRjNTgwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYWY3NTkwZThkZTdlMjZmZmE3ZDA2MTE1Y2QwY2MyMTRmZDVjYjFkNmYxOGRjM2QwNjA1ZDVkMTAxOGVhZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNWUwZDJjYmZhNmVkZTg5YTk4MmJiZDlkMjY5NzQ0YzMzMjhlMDM1OTU4NTdjOTU3MTYwMGYyZDc2Zjg2Y2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae2ee4c903d940228189068e37567ae6",
+      "statement": "EngagementReport::metrics recomputes distinct sets per group: open_pct and ctr_pct divide distinct openers/clickers by distinct nonfailed recipients, click_to_open_pct divides contacts with both signals by openers, zero denominators yield null, and queued/confirmed-delivery/bounce/unsubscribe metrics are returned as null with an explanatory limitations string; url/domain rows use the whole report's recipients as the CTR denominator.",
+      "evidence": [
+        {
+          "resource": "repo://Service/EngagementReport.php#L346-L349",
+          "version": "repo-lines-v1:sha256:e3eda052e01780e2d4df92e8a8dc1110b15bc27a3b0ad93f55df7b1475769d30:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTAzNzAyZGU5N2Q5MTgyY2NkZThiOWViZTBlNDVkN2UzOTU3M2Q2N2RlOGUzNzlmMzQyOWI2YjBlMmYyZTQ2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGYwMThiYTU0N2Q1NDlmYThiNGE4YTg1ZjE4NjI1YzI3ZDg0MTRlYjI0NTI5NWNlYzlmNmYwZmU3YjVhMTlkNyJ9"
+        },
+        {
+          "resource": "repo://Service/EngagementReport.php#L35-L96",
+          "version": "repo-lines-v1:sha256:1bfe48ddb6791d85622951fbdd5969166db96e4657f50a181147e678d43c8bfa:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTJlOTBkZmE0MDAwOWNkZmVmOTIyNDRhMzg0MDQ5MDA0N2U4NzYyMmY3OWMzNjY0YjE3YTBlZmQ0MGIwZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMzg4MzQ0ZTQ0OGI4YWQzOTlmNWVmMDZlNGRkYjIxNDJhYTcyYjc3MDI3MDRmM2M0NTQyMTVkNjFjNTM0ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZTI5Njg2YThkNWFkYjU4ZDA2YmYwOWI1N2EyZmE3YzY0YjczM2ZkYzI5ZGRkZWJlNjc4NjAzNDA5OThkZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dff0ad2adcf4d81b0310460bf3ae01e",
+      "statement": "ReadTools::getEmailStats reports lifetime totals across the email and its A/B variants: sent/read from Mautic's getSentCount(true)/getReadCount(true), read_rate/click_rate recomputed (null when nothing sent), current bounced/unsubscribed counted from lead_donotcontact where channel='email' and channel_id matches the email plus variant children, clickers as distinct page_hits contacts over the same set, per-link clicks from EmailModel::getEmailClickStats, last_sent as MAX(date_sent) from email_stats, and pending reported only for list-type emails via getPendingLeads.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/ReadTools.php#L297-L338",
+          "version": "repo-lines-v1:sha256:0f442bcd4abc3fcebc50db03c64c935c820aa01af849be4af078a1a36fdbeda6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZmRhYmM2MDk1ZWVlZGFhMWEyZDIwNjk1MGU0OGZjMjMzMjM0OWMyYzUxNWUxMWY0MGRiZWY0MTA2NGFkMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5ZGZjNTE2YzJjYzRmZmZiNjliOTgyMzM1NmQwMTY2Y2U2MDc3YWE3OGU2YTgyNDVjMGJiNWY2ZmNhNWVmZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkMjE1Y2JlNTRiMzJhNDAzMjIxMTQ2ZmI3MDk3MjJhNjlkMzkzZjdlMzc1YmFjMGNhNzZiNWNhYjM3MzI0ODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23118e2be81c4ca9aa1c5e2a95696389",
+      "statement": "The standalone REST bridge's mautic_compare_email_counters only compares 2–6 known email IDs' lifetime sentCount/readCount over the REST API (reads per 100 sends, null for missing counters); windowed engagement analysis with cohorts and click attribution exists only in the PHP plugin via mautic_report_engagement and is unavailable to a standalone-header-only environment.",
+      "evidence": [
+        {
+          "resource": "repo://docs/engagement.md#L9-L17",
+          "version": "repo-lines-v1:sha256:bc2fff07bcc9ee68fbc87b35505202563beba8c8e1371b1afb4491abd81e2e71:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVlY2RmYTNkMWNmMTc2MzAyNGIwNWQ0OTRmZmU5ZmNmNzIzODVjZjkxODdmZjNmYTQ1NDA2YjU4NjEyMzg0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjlkODQzNTVjNjRjOTQ2NTU2NWEyMGJiODc5OGJiODRkZWExYmNlY2ZiODU5NjRmZDdiZjc3M2FkYWU1MTU5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ3ZThmNWE1NzJiODM3NzlmM2Y2NDUzYWZjZWM4Y2RjNjFmNjQ0ODMzMzNiZWE2YmEwNWM2NWVlYWRhMDEwNyJ9"
+        },
+        {
+          "resource": "repo://standalone/server.js#L110-L138",
+          "version": "repo-lines-v1:sha256:069fc31b93fc2b7ebdcc18c0d66e6074e6ec94e806df1386f0365eb4d2be2366:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NzVlMWRiNzcwZGE0N2ViMjI3ZmExMjJmNGRkNmU4OTM0NTM3YzQ3YzY3YTFmOTMwMGZiYWVjMDA1YjZiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MmRiZmY4MjgzYTEwNGQ5NmI0YzZlMGYyN2ZiNjVkZjE3Y2ZiZDZjMmI5NTRhZDBmOWI1OTlhMzI2YjI5ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNjQ4YmMyYWEyODlkNmM2YzcwZmQ2ZjIxMmY1OGQwMDU5YmYzMjUzMWU0YTQ1M2RlNzc2NjMyOTZmZDE1MzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cf076ee341347c88f171de9b84fa58f",
+      "statement": "tests/functional/engagement.sh reconciles the reporting stack against live data: seeded synthetic redirect hits must make mautic_report_engagement reconcile sends, first opens and repeated clicks across all 15 groupings, and the same mailout's REST sentCount/readCount must equal both the report summary and mautic_get_email_stats lifetime totals.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/engagement.sh#L1-L29",
+          "version": "repo-lines-v1:sha256:fb0476378287056c5f4bf143f4817343619c490e578d5e0e50227891170c9158:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjkwMGRlMTEwZTg4YTMzZTRmODhhOTBmMjk5YjBkYTM2ZTg5NmZmMmUxNzNlZDdhZjMwOGI5M2Q4MDcyNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZTdmYTgzOTQ1NzA4NzQzMTkwM2M3NmNkY2U5NjlmZmY5YThmNzIxNTg0YzBhOTVhZTBlNzhjODQ1NzZlMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_97109c88704f47ebaf0b6086dc72324f",
+      "statement": "tests/engagement.php builds a synthetic PDO SQLite schema and January fixture (five nonfailed sends, three recipients, one opener, three clicks by two people yielding 66.67% CTR, one excluded ambiguous click, one conversion sequence) and asserts every grouping, observation-window extension, cohort selection, quarterly comparePrevious trends, URL normalisation with operational-path marking, frequency health counts, pagination, input rejections and the 20000-row cap error.",
+      "evidence": [
+        {
+          "resource": "repo://tests/engagement.php#L1-L161",
+          "version": "repo-lines-v1:sha256:46b47db4cc09d538bcea16ef55222c62e68e13f6c30bc6f1971c96f8c2b80cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMGFiYTM5MjhjZDYyMmFkNjdjMGY4MWVjZDVhYTg2OTllMDdmOGY0OTA4YzA0NWZlMzRmNmEyZGMwMDY3YjM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MDVmZTc1ZTIzZWI4ZjhjNDEzMGFkZWUwYzY3NjViMzc1MDM5ZGIxNDMzZmQwODhmOWZlMzc3Yjc0MDRmNmI2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-15T17:29:21.312Z"
+  }
+}

@@ -1,28 +1,36 @@
 ---
-type: concept
-title: Capability gating, scopes and operator settings
-description: Operator parameters (intellectit_mcp_*) with defaults, OAuth scopes, the tool-to-scope mapping, hidden tool groups, attended vs unattended mode and layout-tool availability.
-tags: [gating, scopes, configuration, security]
+type: "Reference"
+title: "Capability gating, scopes and operator settings"
+openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-04T16:23:44.242Z
+    at: 2026-12-15T17:29:21.312Z
 sources:
   - id: openwiki-source-b0ee022fd73f8d5b24347cb4
     resource: repo://Config/config.php
+  - id: openwiki-source-956f5a7fdd7f31c862242b7e
+    resource: repo://Service/ApprovalPreview.php
   - id: openwiki-source-a2af3984c50b24fce6f0ca5e
     resource: repo://Service/EmailLayouts.php
   - id: openwiki-source-a7de9e38c7aea9f08224a222
     resource: repo://Service/McpScopes.php
   - id: openwiki-source-ebf7ea8a3de0c62b2477868b
     resource: repo://Service/McpServerFactory.php
+  - id: openwiki-source-7b5e0c066a5b00da09e10f59
+    resource: repo://Tools/ContactTools.php
   - id: openwiki-source-0f41fe64ef5e38b0983ba682
     resource: repo://Tools/PointTools.php
+  - id: openwiki-source-b62789ed0a500ad97db89e1b
+    resource: repo://Tools/ReadTools.php
   - id: openwiki-source-c265c2fb8ccffcd324dccbfa
     resource: repo://Tools/WriteTools.php
-generated: { by: "openwiki/0.9.0", at: "2026-12-04T16:23:44.242Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-15T17:29:21.312Z" }
 ---
 
+
 # Capability gating, scopes and operator settings
+
+This page owns the gating facts (parameter names, defaults, hidden-group mapping, scope mapping and registration conditions); the [destructive operations](../tools/destructive-operations.md) and [engagement reporting](../tools/engagement-reporting.md) pages link here instead of restating them.
 
 Access to a tool is decided by three independent layers, all of which must allow it:
 
@@ -74,30 +82,57 @@ Boolean parameters are parsed with `FILTER_VALIDATE_BOOLEAN`, so environment-sty
 
 ## Registration rules
 
-`McpServerFactory::server()` walks one table of tools and registers each when enabled:
+`McpServerFactory::server()` walks one table of tool rows and computes, per tool, an `$enabled` flag from the following ordered conditions:
+
+```mermaid
+flowchart TD
+    D["Is the tool in DESTRUCTIVE_TOOLS"]
+    S["Is the tool in SEND_TOOLS"]
+    G["allow_write on, or the tool is outside WRITE_TOOLS and CONTACT_TOOLS"]
+    L["GrapesJsBuilder class exists and EmailLayouts::hasAny"]
+    H["Tool not in any hidden GROUPS list"]
+    R["Tool registered, with requiresUserInteraction meta unless unattended"]
+    X["Tool not registered and not listed"]
+    D -->|no| S
+    D -->|"yes, allow_destructive off"| X
+    D -->|"yes, allow_destructive on"| H
+    S -->|no| G
+    S -->|"yes, allow_send off"| X
+    S -->|"yes, allow_send on"| H
+    G -->|no| X
+    G -->|yes| L
+    L -->|"no, and the tool is a LAYOUT_TOOLS member"| X
+    L -->|yes| H
+    H -->|no| X
+    H -->|yes| R
+```
+
+*Each tool row passes through the destructive, send, write, layout-presence and hidden-group checks in order; any failing check keeps the tool out of `tools/list`.*
 
 - Destructive tools: only if `intellectit_mcp_allow_destructive`.
 - Send tools: only if `intellectit_mcp_allow_send`.
-- Every other tool in the write or contact-write lists: only if `intellectit_mcp_allow_write`. Read tools are always registered.
-- Layout tools (`mautic_list_email_layouts`, `mautic_create_email_from_layout`, `mautic_update_email_layout`) are additionally dropped unless at least one installed theme ships `mcp/blocks.json` (`EmailLayouts::hasAny`). See [tools/destructive-operations.md](../tools/destructive-operations.md#brand-email-layouts).
+- Every other tool in `WRITE_TOOLS` or `CONTACT_TOOLS` (the `$gated` list): only if `intellectit_mcp_allow_write`. All read tools — including the reporting tools `mautic_report_engagement` and `mautic_get_email_stats`, now plain read-only rows — are always registered.
+- Layout tools (`mautic_list_email_layouts`, `mautic_create_email_from_layout`, `mautic_update_email_layout`) are additionally dropped unless the GrapesJsBuilder entity class exists (`class_exists(GrapesJsBuilder::class)`) **and** at least one installed theme ships `mcp/blocks.json` (`EmailLayouts::hasAny`, a cheap glob check without parsing). See [tools/destructive-operations.md](../tools/destructive-operations.md).
 - Tools of a hidden group are dropped.
 
 `mautic_setup_status` is always registered; it is restricted by role instead (see [operations/setup.md](../operations/setup.md)).
 
-Because the send and destructive switches are tested separately from `allow_write`, enabling sending does not enable the write tools, and vice versa.
+Because the send and destructive switches are tested separately from `allow_write`, enabling sending does not enable the write tools, and vice versa. `intellectit_mcp_caller_mode` plays no part in registration; it only changes presentation (below).
 
 ## Hidden groups
 
-`intellectit_mcp_hidden_groups` accepts an array or a string split on commas and whitespace; names are lower-cased and unknown ones ignored (`parseHiddenGroups`). Known groups are `points`, `stages`, `projects` and `companies`. A hidden group removes its tools from the list and the corresponding sentences from the server instructions (the companies group also removes the mention from the reading and contacts lines).
+`intellectit_mcp_hidden_groups` accepts an array or a string split on commas and whitespace; names are lower-cased and unknown ones ignored (`parseHiddenGroups`). The `GROUPS` constant maps the four known groups to their tool lists: `points` (12 point-group, point-action, point-trigger and point-adjustment tools), `stages` (4 stage tools), `projects` (5 project tools) and `companies` (4 company tools). A hidden group removes its tools from the list and the corresponding sentences from the server instructions (the companies group also removes the mention from the reading and contacts lines, and `mautic_report_engagement` refuses company reporting dimensions with `BLOCKED_BY_POLICY` — see [tools/engagement-reporting.md](../tools/engagement-reporting.md)). Hiding is also enforced past registration: `mautic_upsert_contacts` rejects rows carrying `points` or `stage` when those groups are hidden, even if a different tool could reach the same data.
 
 ## Attended and unattended mode
 
 `intellectit_mcp_caller_mode` equal to `unattended` has two effects:
 
-- The server instructions are different: they tell the model never to ask a person, and `forCaller()` rewrites phrases such as "show live_effects" into "check live_effects".
-- The `anthropic/requiresUserInteraction` tool meta, otherwise attached to `mautic_delete_record`, `mautic_merge_contacts` and `mautic_send_email`, is omitted, so clients do not prompt a person.
+- The server instructions are different: the approval sentence ("Obtain user approval of the preview before applying changes") is replaced with "Unattended: never ask a person. Check previews against your task."
+- The `anthropic/requiresUserInteraction` tool meta, otherwise attached to `mautic_delete_record`, `mautic_merge_contacts` and `mautic_send_email`, is passed as `null` at `addTool`, so clients do not prompt a person.
 
-It does not relax any switch, scope, role or confirmation requirement.
+`ApprovalPreview::requiresApproval()` inverts the same parameter for result rendering: in attended mode, destructive and send previews embed an approval question alongside the effect summary.
+
+It does not relax any switch, scope, role or confirmation requirement: the confirmation arguments (`confirm`, `expectedRecipientCount` and the rest) are still checked by the tools in both modes (see [destructive operations](../tools/destructive-operations.md) and [email sending](../tools/email-sending.md)).
 
 ## Tool annotations
 

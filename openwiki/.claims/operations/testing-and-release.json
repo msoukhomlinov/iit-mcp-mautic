@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:63f8aae682a392d40bfb4c693a1bfeba80cf4ff84cfd9fe02793a2fc9d0e359b",
+  "pageVersion": "sha256:1b52c32c939c10b2ca8994d1e1e2fa4f5f252c0daa98672c36b171c7051cc156",
   "claims": [
     {
       "id": "claim_bf8d0061d6674f6eaa3e7c16c8739e8a",
@@ -14,25 +14,25 @@
     },
     {
       "id": "claim_c7f0bfbdd40e4d9dbc7ce50f43b9fa8c",
-      "statement": "tests/functional/run.sh installs a real Mautic 7, enables write, live-campaign-edit and allowed-origins parameters, checks protected-resource metadata, 401 handling and a single-page tools/list, then sources the topic scripts in a fixed order starting with cors.sh and inserting approval.sh after destructive.sh, ending with gating.sh and stateless.sh last.",
+      "statement": "tests/functional/run.sh first runs php -d zend.assertions=1 tests/engagement.php, installs a real Mautic 7, enables write, live-campaign-edit and allowed-origins parameters, checks protected-resource metadata, 401 handling, a forged-token rejection, the read-only mautic_report_engagement discovery hint and a single-page tools/list of at least 55 tools, then sources the topic scripts in a fixed order: cors.sh, core.sh, targets.sh, scenarios.sh, contacts.sh, crm.sh, points.sh, stages.sh, topics.sh, insight.sh, send.sh, review.sh, layouts.sh, destructive.sh, approval.sh, surface.sh, verify.sh, gating.sh, stateless.sh (last but one so its contact fixture stays out of session-based assertions) and engagement.sh.",
       "evidence": [
         {
-          "resource": "repo://tests/functional/run.sh#L12-L76",
-          "version": "repo-lines-v1:sha256:520f8516a222dba90bc55d658d0cd7d0420ca30e66cee23a1a6480d5d81a838f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmNmODEyNjcwMzQ4NmRmYWMwMTczY2Y3NjljNmZmZWQ2OWQxYzRiNzFiMmVkMzBlMzU1MjQwMjczZGJkYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZTViMWU2NDhkNDkwMTZiMmFjYmQ2OGM5NjJkYzg3NThjNDc0ZmZhZjMxNzc5NjRjYWU4MTZlMTcxMzYwYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzM4NWQwYjVmZWMxZDJmNDQ5YjRlYmJiM2FlMzlmMzMxYjExZjQ2MGRlMjJkYzI4NGIzNzkwZjY2MzEyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/functional/run.sh#L12-L84",
+          "version": "repo-lines-v1:sha256:e975f932bfc4249b1c07d747ff68fb4a75266075ded566a0e217a9793bf161a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkYzFmNjMxZDVlZWZhY2U0NTY5OTY2NTg5MGIyNGU4NzMwNmVjOTMxNDBjYWExODRkM2VlMTY0ZDI1MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZTViMWU2NDhkNDkwMTZiMmFjYmQ2OGM5NjJkYzg3NThjNDc0ZmZhZjMxNzc5NjRjYWU4MTZlMTcxMzYwYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzM4NWQwYjVmZWMxZDJmNDQ5YjRlYmJiM2FlMzlmMzMxYjExZjQ2MGRlMjJkYzI4NGIzNzkwZjY2MzEyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_6d9d590c340b43d1aea8e16e56d90090",
-      "statement": "CI runs only on v* tags, manual dispatch, workflow_call and pull requests touching .github/**; it runs bin/check.sh in a ghcr.io/kopexa-grc/php-apache:8.4-dev container and a functional matrix of PHP 8.4 and 8.5 for run.sh and setup.sh against MariaDB 11.4 and mautic/recommended-project ^7.2, with the plugin installed from a git archive path repository.",
+      "statement": "CI runs on every pull request, v* tag pushes, manual dispatch and workflow_call (with an optional ref input for the ref to check out); it runs bin/check.sh in a ghcr.io/kopexa-grc/php-apache:8.4-dev container and a functional matrix of PHP 8.4 and 8.5 for run.sh and setup.sh against MariaDB 11.4 and mautic/recommended-project ^7.2, with the plugin packaged via git archive and installed from a path repository and COMPOSER_NO_SECURITY_BLOCKING=1 set to bypass guzzle advisories.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L10-L21",
-          "version": "repo-lines-v1:sha256:00a24e5c303e39af1c24ed99090868f3f0c0a64bd7051935310f07d6a75e04c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MTZhYzY1MmZlMDZmNTczNGI0OWI5MTE2OTYzNjFiYjYxZjBjODI3Nzg5YTQ3NmFhNzA1MmM0YjNlM2FmMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZmMzNjc3ZDVmOTY3MzI3NjZlMGNlM2E3YTdlZmU2Mjc1MWIwZDBhMDlkODc5NzhjOTdmMzQwNmU1OGE0ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5NzgzOTdlZmJiNTMzY2VlNzhjMGIxYjA1ZTkyNGVkYzQwMzZhYzYwMGQwZTkxYTBhMzNhM2E0NmMwYjA0MzMifQ"
+          "resource": "repo://.github/workflows/ci.yml#L10-L27",
+          "version": "repo-lines-v1:sha256:e26660291444b746d2fd12a82af4f44f6519f96219aa34589194821e4f564e64:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYTg2MTE3MmU2NGRlZjdhNTUwMTdmZWQ3OWM4MjE2OGMwNmU3OWRjNmVhNGI0ODViMGZkN2Y1NzAxY2QxNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMjIyYTFiNjM3N2Q0MWFmOWRlMmE5NGIyMjJmMGIyOWM5MzUyOTMzNWMyZTBiMzlmZjA4OGMxZTlkODc4YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MzlkODljNjJjN2YwYTBkM2IxM2JmMzk1YjE1MDkxODcyNGZhODc3ZDZkNTJjMjdlZTNlN2NhOTUwZDc4YzYifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L30-L101",
-          "version": "repo-lines-v1:sha256:0179accdefcff4ef79cb909acb51c4a984aab541a6e18209317df67cdc3bffc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNzI1MjNiNDI4Nzc1MTQ1MGNiYTYxZDI5NDBiNGJjZGQ1MGFlMzcxOTgyNmY0N2Q1NGQxY2ExMjk5ZDM5NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMWQ3MGQ3MmJhZDIzMWQ0M2M1NzVhY2VmNjk0NjU4MGU0MzljODc5Nzk0ZWQyZWExZjRhNDAzNDAyNDUxNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L30-L102",
+          "version": "repo-lines-v1:sha256:d4db44da52cca32c11a317a73dd17f92b5aa2d4425f97bea5b22ef13b5353818:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NmYzZTE4OGU0ZmRmYzk4ZDE4OGYwZmIwY2I2MjU0YWJiZjM3NjI5Nzc0YWNkYWJlMmQyYmM0ZjA5MGQ5Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNzI1MjNiNDI4Nzc1MTQ1MGNiYTYxZDI5NDBiNGJjZGQ1MGFlMzcxOTgyNmY0N2Q1NGQxY2ExMjk5ZDM5NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxOTNmY2MyZjE4N2E5MzA5N2E5NTE5ZDRiOTIxMDNjZGM1NDAwYmVlZjYzMmM3OTU2ODk0YWJhM2U4MTA3N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -48,11 +48,11 @@
     },
     {
       "id": "claim_f4db7c7f55764ff88d827c72aba46eb1",
-      "statement": "tests/functional/cors.sh drives browser CORS checks through fixtures/McpPreflight.php, which boots the Mautic kernel and calls McpController::mcpAction directly with an OPTIONS request; it asserts a 204 preflight echoing each configured allowed origin with Vary: Origin, no allow-origin header for an unlisted origin even with a wildcard entry, and that an allowed origin still needs a valid bearer token for tools/call.",
+      "statement": "tests/functional/cors.sh drives browser CORS checks through fixtures/McpPreflight.php, which boots the Mautic kernel and calls McpController::mcpAction directly with an OPTIONS request; it asserts a 204 preflight echoing each configured allowed origin with Vary: Origin and allow-methods/allow-headers covering Authorization, Content-Type, Mcp-Protocol-Version and Mcp-Session-Id, a 403 with no allow-origin header for an unlisted origin even with a wildcard entry, that an allowed origin still needs a valid bearer token for tools/call, and that unlisted cross-origin POSTs are rejected (403) while same-origin POSTs succeed.",
       "evidence": [
         {
-          "resource": "repo://tests/functional/cors.sh#L1-L51",
-          "version": "repo-lines-v1:sha256:6ef2ccb78266d633162f08e67a3ad0c6bfb9766d6a80bed31e90ef333e03884b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWM2Y2Q3ZmY2ODYwZDYwODU2ZmUzMTg0ZjFiMzY5YzAzYWQ4MzZmNzE4YzlkOThiYmJmMTIwNjM2ODMzMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjN2I3ZjJkMDg3NGIxMDE4MGExNzdjMTZjNGFmOTc2NjZiNWVjNGY4YzVkYzQ3MDliOWFjNmRkZTZlYzk1NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/functional/cors.sh#L1-L59",
+          "version": "repo-lines-v1:sha256:a778edef17ee5127bb97a1ea20ed83fac1b90dfbfc7033e955d5b46d9b82c263:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWM2Y2Q3ZmY2ODYwZDYwODU2ZmUzMTg0ZjFiMzY5YzAzYWQ4MzZmNzE4YzlkOThiYmJmMTIwNjM2ODMzMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YzA2NDU5YmFjMTMyNDA2YjhhYTNiNDY2Mjg3YjE0MDNlMWVlNTY2ZWYwZGRkODFlZmEwNGMxODQyOWE0MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/functional/fixtures/McpPreflight.php#L1-L21",
@@ -62,11 +62,11 @@
     },
     {
       "id": "claim_ae1644ac327c4ca5b0c9699a72937dd7",
-      "statement": "tests/functional/approval.sh verifies shared approval preview cards under _meta['intellectit-mautic/approvalPreview'] for send preview, send, delete-record and merge-contacts responses: planHash equals the tool's targets_hash, display and text fallback stay consistent and redacted, segment batches list every send with its deferral cleanup in delivery order, the card set matches the tools advertising anthropic/requiresUserInteraction, refused confirmations return isError without a card, and preview/refusal paths leave business records unchanged; it also checks unattended caller mode keeps the preview without prompting.",
+      "statement": "tests/functional/approval.sh verifies shared approval preview cards under _meta['intellectit-mautic/approvalPreview'] for send preview, send, delete-record and merge-contacts responses: planHash equals the tool's targets_hash (or structuredContent.merge_hash for merges), display and plain-text fallback stay consistent and redacted with approve/decline buttons, segment batches list every send with its mautic_discard_send_deferrals cleanup in delivery order, a blocked delete advertises approval, the card set matches the tools advertising anthropic/requiresUserInteraction, refused confirmations return isError without a card, and preview/refusal paths leave business records (points, emails, email_stats, message_queue) unchanged; it also checks unattended caller mode keeps the preview without prompting and restores the parameter set.",
       "evidence": [
         {
-          "resource": "repo://tests/functional/approval.sh#L1-L93",
-          "version": "repo-lines-v1:sha256:f613eaf707a6f1071cbc7a42745864f15f15cd2f9785b7691fe09775deb610b6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjkwMGRlMTEwZTg4YTMzZTRmODhhOTBmMjk5YjBkYTM2ZTg5NmZmMmUxNzNlZDdhZjMwOGI5M2Q4MDcyNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNjA5ZjFhMmVjYWVhMWYxZWM0YWY0NDIxMjZlNDY2YzM2MTZmZTFhZmIyN2JmNTVjNTA1NzA3MTc5MGM3ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/functional/approval.sh#L1-L94",
+          "version": "repo-lines-v1:sha256:027401fdd778f88b6b3132b5fad980c1f61eb0cb3c00720356d62d04bd09bb25:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjkwMGRlMTEwZTg4YTMzZTRmODhhOTBmMjk5YjBkYTM2ZTg5NmZmMmUxNzNlZDdhZjMwOGI5M2Q4MDcyNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNjA5ZjFhMmVjYWVhMWYxZWM0YWY0NDIxMjZlNDY2YzM2MTZmZTFhZmIyN2JmNTVjNTA1NzA3MTc5MGM3ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -117,10 +117,52 @@
           "version": "repo-lines-v1:sha256:f98a17c2fbccbcc4834a8640033b44baeb87da26daf316ac371fcc4924f6d1f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_b99213c4204b454bba598e0672ded8ad",
+      "statement": ".github/workflows/standalone.yml runs on pull requests touching standalone/** or the workflow file: on ubuntu-24.04 with Node 24 it runs npm ci --ignore-scripts then npm test (node --test over standalone/server.test.js) inside the standalone directory, with a 5 minute timeout and read-only contents permission.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/standalone.yml#L1-L22",
+          "version": "repo-lines-v1:sha256:4cfadfa908db7e75344aed76cdb1b1e74a0a01937f1a457d7962c50f3d298dcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwYWI4MDMyZjQwZDEwODk0OWQxMDlkNjUyYjc1ODBhMTdiMjYyNTcwNTA1ZjExMWE3MzA5MjhlZmJhOGQ5NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMTk1MjJlZTZhM2Y3MjRiMDU0ZjU3YzNjMzE1Y2Q5NTU5ODZiMGVhZTg5ZTQzZjJhMGU4YmNmNTFkZWU3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://standalone/package.json#L6-L16",
+          "version": "repo-lines-v1:sha256:2ea63d7150e90119833156981fc6c6be6db622b222018d59359ffb2ed3db2e74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMzRkN2U4OTU4YTBkN2UxYmFkZTgzY2QxYWNkNjY2YWFlYTkzMzhiOTI5ODUxN2ZiNmM2ODFmYjAzOGJiNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkZDU0MDdhYjU5ODQxY2Q5YjU1M2E5YmY1MWExMzJkOWYyODBkMmY2ZGQzZjM4OTU5ZjIxYjNiNGEzZTkyMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzM5YTA2YzFjYmIxMjQ0ZTMzNjNkMzhiY2Y5ZmE1MGNlODRmZWQzOTljMjE5M2EzYzdmMDhkNTk5MThiMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b451b10115bd425e8a13c182d602c56b",
+      "statement": "tests/engagement.php is a database-free check of Service/EngagementReport run by run.sh with zend.assertions=1: it builds an in-memory SQLite schema, asserts all report groupings, cohorts, dimension filters, previous-period comparisons, timezone handling and pagination via PHP assert(), asserts invalid inputs throw ToolCallException, asserts operational unsubscribe links are flagged and normalized, and asserts result sets above the 20000-row cap fail instead of returning partial results.",
+      "evidence": [
+        {
+          "resource": "repo://tests/engagement.php#L1-L161",
+          "version": "repo-lines-v1:sha256:46b47db4cc09d538bcea16ef55222c62e68e13f6c30bc6f1971c96f8c2b80cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMGFiYTM5MjhjZDYyMmFkNjdjMGY4MWVjZDVhYTg2OTllMDdmOGY0OTA4YzA0NWZlMzRmNmEyZGMwMDY3YjM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MDVmZTc1ZTIzZWI4ZjhjNDEzMGFkZWUwYzY3NjViMzc1MDM5ZGIxNDMzZmQwODhmOWZlMzc3Yjc0MDRmNmI2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/functional/run.sh#L12-L14",
+          "version": "repo-lines-v1:sha256:0ccb4c73b43630f62c1a1cac013c7b8a62d156ee9ee889052af40b85742fcd0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgyNGRjMWY2MzFkNWVlZmFjZTQ1Njk5NjY1ODkwYjI0ZTg3MzA2ZWM5MzE0MGNhYTE4NGQzZWUxNjRkMjUwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI2NDc2NGNmZjg1MGJiOGM0MjM2M2E3MWYxMjhiNDg3YzhiNTY4MzFiODg0NTJiNDAwYWEwZWFjYzhhYTkyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIzMzg1ZDBiNWZlYzFkMmY0NDliNGViYmIzYWUzOWYzMzFiMTFmNDYwZGUyMmRjMjg0YjM3OTBmNjYzMTIxNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQxOWEyZjk4NWE4ZTdjZGEwYmY0MWM5NTdmZmI3ZDM5MWM4Mzc4YmMyNGFkZTUxYzY0NGEyMWRkNmI2NzBkZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_98e73d63fa1642a5882ecc5af4c44e83",
+      "statement": "tests/functional/engagement.sh, sourced last by run.sh, covers mautic_report_engagement end-to-end: it inserts page_redirects/page_hits fixtures tied to scenarios.sh's campaign send, checks the reconciled summary across all 15 groupings with a read-only token, then cross-checks the same mailout against Mautic's REST sentCount/readCount counters and the mautic_get_email_stats lifetime tool.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/engagement.sh#L1-L29",
+          "version": "repo-lines-v1:sha256:fb0476378287056c5f4bf143f4817343619c490e578d5e0e50227891170c9158:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjkwMGRlMTEwZTg4YTMzZTRmODhhOTBmMjk5YjBkYTM2ZTg5NmZmMmUxNzNlZDdhZjMwOGI5M2Q4MDcyNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZTdmYTgzOTQ1NzA4NzQzMTkwM2M3NmNkY2U5NjlmZmY5YThmNzIxNTg0YzBhOTVhZTBlNzhjODQ1NzZlMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/functional/run.sh#L79-L81",
+          "version": "repo-lines-v1:sha256:ef6bafe1d3eb3e7557818e59e9ec844ad648e81b031efc2ef5e7134eaccf1be0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU1YWE5ODk3OGJmM2I2MGIwNmE3ZjVhNTE1NTg0OGI5ZTUxOWVmNDNlMDA4YTA5NzgxZWM5NTYyYjljYzVlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg4MWQ0OGMxZWY0YjI5YTdiNjI4MDUyOTU2N2FiMTVjZjNhNGVmNzEyNTkxODVmNjYwZGFhOTRlZTMxMzNjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE4YzdiMDNmZTFkMzMzOWVkYTdhYjc2NDBmYzA1YWQzYTBmNTdmNzEwYzhjMWYyYzQwYmU4ZjI5M2VmMzcwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTRjOGViMzAyZTc3MmRkNzgwZWQ2OTE1M2YwNjU3Y2Y2NDg1N2Y5Njc3MjdiMmNlZWYxMjgxYjU3YWU0N2MwNCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-08T17:22:49.390Z"
+    "at": "2026-12-15T17:29:21.312Z"
   }
 }
