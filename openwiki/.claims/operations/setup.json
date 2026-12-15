@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:195cb6f033dbfb882fb209cdd90665b18bacfed57d3446aec36d693e5eecf962",
+  "pageVersion": "sha256:7c4024409971ca6b9565b75793cf401160966a7ccfcbc86c04fce0908d7b37fd",
   "claims": [
     {
       "id": "claim_5a6a201ae3a147f1ac6b96d32301868a",
@@ -41,10 +41,96 @@
           "version": "repo-lines-v1:sha256:721fcd8bbc86ef66dbceb2ed615e255445eea68182153ba8d5139106d572735f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYWJhMzkyOGNkNjIyYWQ2N2MwZjgxZWNkNWFhODY5OWUwN2Y4ZjQ5MDhjMDQ1ZmUzNGY2YTJkYzAwNjdiMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_84e7fa7e6ccb42e1877051753c858c99",
+      "statement": "The bundle requires Mautic 7.2+ and PHP 8.4+ served over https, is installed with composer require intellectit/mautic-mcp-bundle plus `php bin/console mautic:plugins:reload`, and then configured with `php bin/console mautic:mcp:setup`, `php bin/console cache:clear` and `mautic:mcp:setup --check`; the reverse proxy must expose /mcp, /.well-known/* and /oauth2/* and forward the Authorization header, and Mautic's \"API enabled\" setting is not needed (proved by tests/functional/setup.sh).",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L8-L31",
+          "version": "repo-lines-v1:sha256:6eff52d69d00dd878cf96f8684516837b74594dc7204061b820a15e3a7eb7b35:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1M2ZiMjQ5MTZhYTk5ZDZkNTdiMTI2NzM1ZDVjZDNlNGJkOWVlNmQwNGU3YTFhYzViYTE5MjNhNGQxMTJhMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMjk4NTcxNTEyYTAyNDgyNjVlYWRkYjM2ODdjMWQyNDExZWFkYTBlYjIwZjMxMTNkODI0N2E4ZGRjMjcwM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwZjhjYTIxNjcwNGMyOWFlNGJjYWRjMGYxMTllZjBiMGI0YTM3MDEzMTc4ODZiN2IyNDU0YzFiMWFlZTY2OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxZDg1MDA2YWVlZGJiMmMzNzJlOTkzNTM3YWRlNmY2OGVhYTg0MGY4ZTI1NjgyMzAxMWI3ZDA2ZmIzMzlhYTYifQ"
+        },
+        {
+          "resource": "repo://tests/functional/setup.sh#L34-L45",
+          "version": "repo-lines-v1:sha256:df941eb511dbc59393f2f5e5fd761d0241c17837dfd026cc9e04cd8a7cac310e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNWVhNzE3ODBjMzA3Y2UxOTgzNjU2YjJkZWVlZDA2M2EyYmU0NTE3MzdmZTlhYjgyNjI2OWJiOWM3NmM0YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YTM2OWI4NzNjYTA2M2NhMmJkMjU2ZTdlZTk5MjBhN2Q5MTAxMTVhNTExOTI1ODEyZTdjM2MyMWE5NGU3N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3NjU1NjdkNThiZjg1NzA5OGM2MDkwZTVlMDQ2ODgzNjk0YWRiZWIxNzgyMzIxOTZiYzg2OTUxZjg1NDI3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0MzUzNTk4YTEzNDFiOWY3OTdjYmVjYTk5NjIxODg1ODM5OTNiNDI0OWEzNmFlYWE2NDc4ZGEyYjU0ZDZmMjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1874924bb45c4c658ffca6fc8afc71f6",
+      "statement": "The kopexa OAuth keys can also be provisioned by hand or from the environment (MAUTIC_OAUTH_PRIVATE_KEY, MAUTIC_OAUTH_ENCRYPTION_KEY) rather than by the setup command; those parameters belong to kopexa/mautic-oauth-bundle, which owns the authorization server.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L29-L29",
+          "version": "repo-lines-v1:sha256:a30a5aa0a290030010e257d8f2e39be88cba26806a4eed7663087caf0658c6ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwYTVhYTBhMjkwMDMwMDEwZTI1N2Q4ZjJlMzliZTg4Y2JhMjY4MDZhNGVlZDc2NjMwODdjYWYwNjU4YzZjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwYTVhYTBhMjkwMDMwMDEwZTI1N2Q4ZjJlMzliZTg4Y2JhMjY4MDZhNGVlZDc2NjMwODdjYWYwNjU4YzZjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODMzNmUxNGM0OTI1MTA4NTNiMmNmZTA1YzAxODIxYjk4Y2M1ZTExM2RkMDdiNDEzZThhMzkwODExODE1MGQzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMzOGNkYzRlYmY1ZjMxYjdjOGUwMDBjZGU4OGY2NWU5YTM0MWRjOWY0ZThjZDNiMmZjOWYxMzgzODEyY2VhZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7435029172c460b8497da320b066780",
+      "statement": "If the OAuth keys are not configured, McpServerFactory::isConfigured() returns false and McpController answers both the /mcp endpoint and the resource-metadata route with HTTP 503, so setup must run before any client can connect.",
+      "evidence": [
+        {
+          "resource": "repo://Controller/McpController.php#L25-L31",
+          "version": "repo-lines-v1:sha256:6cefc70f9b9e37e9a699d5b332ce6b6557e1bfa8eb6ce58ec0b4b3afc1560796:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRkZjQwZjlhYmY3MjFiN2FlZmE2MTMzZGJhOGY0YzEyMTdmMjk2ZDgwNWE0NTE3Yzg4YzdlNTc5MzM3N2I1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMzOGZlY2YwOWZkYWFhZDgyYzY3ZWMwMjRiNDhhOGQ3NzYxYTIwMDVlODcyYWE4YjU1YWMyMmYzNDk4Y2ViNyJ9"
+        },
+        {
+          "resource": "repo://Controller/McpController.php#L74-L79",
+          "version": "repo-lines-v1:sha256:18d299518640c449407d62d81d88c63e677fdbe551a2b75fbeb684e227d00083:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2E3NzI2ZDc4MzlkZWI5Yzk4Y2YzY2U4Yjc4M2Y5YTJkM2Y0NzE0ZjFmMTA5N2VhYzVlMzEzZGRkNDQ0MGZjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JmNTdhNjdhZDU5OTVjMzI2ZTNjZmYwYjQ4Mzc0NGViZDdjYzVhMjJiMDZmNzQzZjlkOGQ0MDJmN2E3ZDQ2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmUyOThkMjU3ZmM3YmQ0Y2Y3ZGMzNWJjMzI2YzZjNTJiZDA4Yjk3NDc2ZWFkNTI0Y2Q0MmVjOTAyNTk2ODgwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFkYTBlYTIwMmFmNDJkMTM1YmMyOWFmNDUzN2ZlZWNmYzVlNzhkMjMwOTU5M2U5ZGI2Njk0Yjk4YTgzNjMxNSJ9"
+        },
+        {
+          "resource": "repo://Service/McpServerFactory.php#L97-L100",
+          "version": "repo-lines-v1:sha256:ce46bf813bacd3a17591afeef18cd533f6d7f9d181b72a6796b71078ddf8621c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFiY2JiZGZhZGMyODcyYTM3NTk3ZDQzZWExZTcxNTk2MmU4YWNhYzdiYTRlNjU5MjQ0ODU2OGZmNTM0M2Y5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzMwZDQwYjQ5MmIwY2I4NTExZDdjMGQ4ZjViNGZlNDI3YjUwOTBhZTY2YTBmZTMxMDg5ODJlMDI4MjI2MjRhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY3ZTdlODRiZjdkM2ZlNTUxMTJmNTZhZjMxZGNjZTc2MWZhM2Q3YmY5ZjQyMjM2YjRmMTQxNGI0NzVhOGQ2OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7175bbe337046c792779a1026b19898",
+      "statement": "After writing config/local.php the setup command prints the changed parameter names and next steps but never their values, and SetupStatus never returns key material, only whether each secret is usable; tests/functional/setup.sh asserts both the command output and the tool result contain no \"BEGIN\" key material.",
+      "evidence": [
+        {
+          "resource": "repo://Command/SetupCommand.php#L75-L80",
+          "version": "repo-lines-v1:sha256:de8b7ae6b7f22a5d1da0f2e8f539c3c5058ace6d4d2a2ed22a5ef8d327de4a3b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE0NzM3YjU1NDNhOGE3Mzk4Y2M4MTQ1ZGQ3ZjI5ZDA4ZjdiYjlmMWEyMDcyNjJjN2VhZDIzNTc3ZDQyZDg5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZhZGM4ZmZlYTM1MjdhMjIzODk3ZGZiYjQxNDZlM2U4ZTNmYWNjOWM5ZTYxZDRjMzIyZTJkZjYwNjdlZjY2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UwOTFkYjllZTE3Zjg2YTQ0ZjU3N2Y0ZGQ1Y2YwY2IwODJiZjgzZDMxZDZkOWE4OTRkODUzYjViZTI5NDQzNyJ9"
+        },
+        {
+          "resource": "repo://Service/SetupStatus.php#L11-L15",
+          "version": "repo-lines-v1:sha256:d0d21e8e0fa1c281265fe8c0722d172ff3c407e6d514f7f3273800ebe84bb384:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU0NzRjZjAyODgwYjk4MTJiYzQwNWRhZGYyMDc0OGI4OTA5ZjgwOTBlYzhiYWMwZjM3MmE3ZWUzMTA2OTk0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM5NzYyNjIwZGY2NjhmNmZiOGMwZGRkMzk4NDBkOWQ4MGYwMTlhOTRlMGI5ZTg5M2M2NTZkMTQwNDc3NWZmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ1ZDkyYTNlMWRlYmYzZTdiNGE2ZWNmMGExODExZTEyMDI4YTExMDQ5OTM3ODczMGJkZWVhMjFlODQ5YjYwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmJjYjE3ZjQ2YzU3NzVhOGNhMzE2ZmZiZmIxMTY1ZGU4ODI3NGVjMTFmOGU4NDc0NGNkOGMyNDYxODhkNjA5MCJ9"
+        },
+        {
+          "resource": "repo://tests/functional/setup.sh#L11-L20",
+          "version": "repo-lines-v1:sha256:9ee0def55180aec9305ba239af442b3d67c2de4e171b25d3423d58b299e66d9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliY2VlNjEzM2E1ODg1YWIyMjQ3Y2EwYTE5MzczNWExNjFmNTZlNDNhMjdkZTYzM2Q1NzU1NTk4M2NjNzkwNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2YmRkZGIzZWY0OTI4N2Y3NDMxM2E0NzQzMWNlNTlkOWY3OWIyYWEyZTE2MDY5YWQwY2Y5ZGIwY2Y5ZjNmOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjNTI2NTc0YTViNjFjZTU4NTViNWRhMjhjYjkyZDc0ZGNhMzQ3ZTFlYjhlZWY1Y2IyMTFmYzk3MTg0OWQwNTgifQ"
+        },
+        {
+          "resource": "repo://tests/functional/setup.sh#L44-L45",
+          "version": "repo-lines-v1:sha256:3b792775ab1a50bf67bf522ef3b7f75861c50dc9c7c58f99f2859e8c3b0b34da:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VmMzM3ZWU5YTY5YTZkNjBlNTliZjdlZTkxNGYyOTRhZWQwMjY3NDAwZTZiZmI2ZGJhY2NkNzJjY2ZlYTBkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZhMzY5Yjg3M2NhMDYzY2EyYmQyNTZlN2VlOTkyMGE3ZDkxMDExNWE1MTE5MjU4MTJlN2MzYzIxYTk0ZTc3YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM4NzUzZGMxNmFiYzVlNzVlZDE5ZTBmMzk2MzEyNDUzZDA4NDRhMmU2Mjc2MzExODkyODk3YzE3NWFkMjBjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTQzNTM1OThhMTM0MWI5Zjc5N2NiZWNhOTk2MjE4ODU4Mzk5M2I0MjQ5YTM2YWVhYTY0NzhkYTJiNTRkNmYyOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd0320b4512942fb8e2d8282e4f79348",
+      "statement": "The setup command provisions only the three kopexa parameters (kopexa_oauth_private_key, kopexa_oauth_encryption_key, kopexa_oauth_redirect_hosts); the intellectit_mcp_* operator parameters are declared with defaults in Config/config.php, are overridden per install in config/local.php, and are only echoed by the operator-tiers check.",
+      "evidence": [
+        {
+          "resource": "repo://Command/SetupCommand.php#L50-L72",
+          "version": "repo-lines-v1:sha256:be67024eb1754dfdd6c056b81d03593202e91e5d479faea4de85869a80a53003:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1YzJmMzk3ODhlYzEwNGExMWU2MTNhZjJlZGM5ODUzNjA4NjQzMjdkYTFlZTJjYjA2OTRmZWE2N2Y0MjVhNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxOTQzY2Q1YjQ3YTI2OTg2YTBjYmFmNjJjNTg1OThkZGY2ZGZjY2E4NTU1MmYyMTRjZjA3MmJiNWUzYjYwMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxODFjMzYzYWUwOTgwYmRkNGNhNWY4NTIyMTQ0NzBjNTlhMWZiMjM0MGIxNmE4ZWQwOGViM2Y2ZGE5ODRmY2IifQ"
+        },
+        {
+          "resource": "repo://Config/config.php#L33-L66",
+          "version": "repo-lines-v1:sha256:f5741f808fcd433c75ecbc78aac556563668ef996380e1d598850402756abbb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNmU4MzQ4N2M5NmYxODM4NzM4ZjE1MDMxOTcyZDMxMjUyYzBkNmNkYWE2N2M2MDNhZWY5NTk1OWFmNWZkMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2M2Q1MzVjZTM4MDYzZDZiNGM1MWQ4YzM4NmE3ZjliM2U1ODBhMTRhMTBjMDdiMTk4ZGZhZjE5YzkzYTNiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZjU4MGFkNDcxZDRlNmMxMTYyZTc3NjZmYzVkZjU1YzUwZDVjYjRmNWJhOTM3NmEyZDJiYzU5ZmI4Yzk4OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UifQ"
+        },
+        {
+          "resource": "repo://README.md#L54-L56",
+          "version": "repo-lines-v1:sha256:6b6c7c8d2b16038fe22dc91b2582c2a9dd5a7db76cdd7bad0e154412325be67d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlNTdkMTIwODhkNDEwMmI1YmZmODZjYmEzNDViNzRmM2M1YzNlODgwMzc0ZjE0MGQ4NjI4NWE5NzM5NTk5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDRmMGE1ZGFjMTQwYzY5MzgxNWI3ZmRmY2NhNjBlNzE5Y2FkMjUyODZiMzI1MmIyZTRhOWI3ODU4YzBjM2Q0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ExOTRjY2YxYWE5ZDk3N2Y3ZTA1NjA4OWZiMGZmZjZlYjRlNDI2NzgwNGU3NjE1ZWM5M2YxYTMyZWE4YjkyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y2ZWQ1NTAxMjVkOTI4NDU4YTMzYzEyZWY1NGQzMjY2MmZhOGMwMmUxMmJhYTQ1N2I2ZGRkMDcyMjQ3YzhmYSJ9"
+        },
+        {
+          "resource": "repo://Service/SetupStatus.php#L72-L76",
+          "version": "repo-lines-v1:sha256:74584af897a007ddeb01bf97ab653455992aaabbe99eb194ab3c370d82c852b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MwYzdiNmYxNzE4YTRkYjRkNWY1YWQ0MmY3NTg5YzEwYTZlNGI0ZTljZWZmMWVmOWI5YjJlN2ZlZmU2ODUwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTA0YjVjZDUwZDU4YzZhODNkNjllY2EzMTcyM2U4NjllODViZDgyMTYyMTNmNGM4NjU5YmNiMDVhYzhjNDFlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDcyMzAxNTAxYTE1ZmY3ZDg5MmQ1NzllNDkwZWJlMWNiOWU5MjAxYWJlMjk1Nzk5Zjk1NmU0MGUzZTdiN2Y0NiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-15T17:29:21.312Z"
   }
 }

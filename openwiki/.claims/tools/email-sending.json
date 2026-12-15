@@ -1,14 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e85c7f966a7d78d3b58b135625299d946bc233c63b080a60365500c944fbbea",
+  "pageVersion": "sha256:fa412e881117d1a6f01c91bbbae586107eff03a2faf0a58b1193bdddd1e78fb5",
   "claims": [
     {
       "id": "claim_cb1f799ab3624ef893430b14589ca458",
-      "statement": "Preview and send share one plan() method; it requires exactly one of contactIds/segmentIds, requires the email be published, and excludes contacts with no valid email, Do Not Contact (unless intellectit_mcp_send_ignore_dnc), or already sent.",
+      "statement": "Preview and send share one plan() method; it requires exactly one of contactIds/segmentIds (de-duplicated), requires the email exist, be viewable and published, reads the per-call cap from intellectit_mcp_send_max_recipients (default 100, floor 1), and excludes contacts with no valid email, Do Not Contact (unless intellectit_mcp_send_ignore_dnc, which adds a warning) or already sent (an email_stats row exists, since resends are disabled); only the first cap+1 contact ids are examined.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L382-L448",
-          "version": "repo-lines-v1:sha256:ecd5f6feb6fa058e88133d7bb93aedd891c9635a6830ac1dbadb90f4d4968d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMGQzZjlhNDUwNTJlOTA3NDM3NjVhNmZlNGJhNWIyY2RlOTEzYmQ1ZmIyNDViZDg1MTk2NjdjNzVjODk0ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1MTY3NDhhOGZjNzFjNjJjYzJmNTdlNTdmYzBkYmZkNDQ4ZWY3NTY5YmMwOWIzZWQyZmFhYjQzNGZkOWFjNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxY2IwNzY1ZWYzODgxNzk4YmY5MDcxMDQyNzQ5NDVmNTdiOTkwOTJjMmVhZTg5ODA2YTA2NjZjNTY0ZmYxZGEifQ"
+          "resource": "repo://Tools/SendTools.php#L383-L448",
+          "version": "repo-lines-v1:sha256:09f42866bbfdf50d9f232f6d807c10897b9df64e021a741d783af91a73a3d288:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMGQzZjlhNDUwNTJlOTA3NDM3NjVhNmZlNGJhNWIyY2RlOTEzYmQ1ZmIyNDViZDg1MTk2NjdjNzVjODk0ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzgzMTQ3NDk1NTliNTIxYmQxNWU3MDAyMmQ5NTZlNjU0ZDMxYTIzZDQzYWE1Y2U4ZTQ1OTEyODk4MmY2MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1MTY3NDhhOGZjNzFjNjJjYzJmNTdlNTdmYzBkYmZkNDQ4ZWY3NTY5YmMwOWIzZWQyZmFhYjQzNGZkOWFjNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMWI1YTMwNzUwODUwYzRiMDNlNmVhMjY3MmZjNmZmNTc3OWEzNGRjYTg4YjdlYWJhZmZmMjEyNTc4NGYzNTQifQ"
+        },
+        {
+          "resource": "repo://tests/functional/send.sh#L33-L38",
+          "version": "repo-lines-v1:sha256:79ec20ad957cf82360b16b9b4ab18edee315491981beb7184086aa49450b41da:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRmMDRjMTRjMzY5ZDBjODhkZDQ4ZjM4OTc3OTEyYTM3YTAxZDJhM2EzZjhiZDJhZGZmODViZmQ5ZDMzYzgyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ4Yjg1YmIwNzY5OGEyMGI5MGZjNTliYjdiYTU0N2IyMzlmMjI0ZjNjMjA5NDc5MmUxYmU1ZjNkMjlmMzZhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjVlMWFlM2I1ODMzMDRkZjkwOTMzNDYyOWUyNjExNmE3OGEyYjE1MGQ4OWJhN2ZkZmM4NjBkM2M0YTlhNDViYyJ9"
         }
       ]
     },
@@ -17,26 +21,38 @@
       "statement": "Segment sends require a segment-type email, intellectit_mcp_allow_segment_send, and segments assigned to the email; recipients are resolved from the pending query in ascending ID order up to the per-call cap, and recipient_count is the resolved count.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L449-L504",
+          "resource": "repo://Tools/SendTools.php#L450-L505",
           "version": "repo-lines-v1:sha256:dbb8aa6946e4ab1575bdec30c22991827ffc6b6051a6f0bcb33498ba8ad12fff:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5MTA4OWZkYWUxYzRlMTQ5YWVhODQ0NDZkMTZjNzQ2MTY0MjE2MWZkODM5MGRjMTkyZmUwOWViYzQ4ZjMzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZTBjZDBiYTNkMjRjMDQyZDYwZTI2YjQzODEzNjE0YWRlOTVhNWQ3NTAzMTkxZjRiOGZiMTNkNWRkYWFiNjIifQ"
         }
       ]
     },
     {
       "id": "claim_b5785d3418c14119b6051c626b49cdb0",
-      "statement": "targets_hash is the sha256 of JSON of [emailId, targets, resolved recipient identities (id and email)]; a confirmed send must present a non-empty targetsHash matching it (hash_equals) and an expectedRecipientCount equal to the recomputed recipient_count, so changed addresses, membership swaps at equal count, or new DNC exclusions all refuse the confirmation (fix #32).",
+      "statement": "targets_hash is the sha256 of JSON covering the emailId, the email's revision and message fields (subject, preheader, customHtml, plainText, content, template, sender and reply-to/BCC headers, useOwnerAsMailer, category, send-to-DNC flag), the resolved ignore_dnc flag, the requested targets and the resolved recipient identities (id and email); a confirmed send must present a non-empty targetsHash matching it (hash_equals) and an expectedRecipientCount equal to the recomputed recipient_count, so an edited message field, a changed address, a membership swap at equal count, a flipped DNC policy or new DNC exclusions all refuse the confirmation (fix #32).",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L148-L158",
-          "version": "repo-lines-v1:sha256:44b12de52804a9bc26dab73fe972ef1a9d52b016cb181ff1fcf954422fc54842:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZTIwMTA5N2UzZmVjMjhkMzA0MGIyZjliN2E4NGFhNTYyZDc3OWIzYzBiZWEyMmMxNGFhOGUwMDJhM2ZlY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZDA5MGQ2MDllZmY5YTNiODNmZTY3Yjc3ZTEyYzc2NWNmYjBiYTQ1MGJkODBiNzliZDMxMGViYTNiZDBmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YjI5ZDg3MmFlNjQ2YWU2ZWE4NzIzMDZmNzBjMjBhY2E3MzkwYWRjZDIyZmQzM2VjNzc0ODZhMWEyYzc1ZTcifQ"
+          "resource": "repo://CHANGELOG.md#L27-L27",
+          "version": "repo-lines-v1:sha256:45c8474e06276e6958c7219f1aae597df3d05fa51bf2117daeccd245b9e29441:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVjODQ3NGUwNjI3NmU2OTU4YzcyMTlmMWFhZTU5N2RmM2QwNWZhNTFiZjIxMTdkYWVjY2QyNDViOWUyOTQ0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVjODQ3NGUwNjI3NmU2OTU4YzcyMTlmMWFhZTU5N2RmM2QwNWZhNTFiZjIxMTdkYWVjY2QyNDViOWUyOTQ0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4YzFhMWIwNDg5OTI5ZTU0NjUxNTNlYmEyMDhmMjE3ZDAzODYwZjU5YTY2ZmZhNmY0MTg5MWQ0OWIxYzY3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDhjY2FjOTU1MTBjMzBlMmFmNTBkMDJhNGE2ZTAwYTJkMmRmYjE4ODgyNTg1YzNmYjY0NjhkMThjZmUxZDllNiJ9"
         },
         {
-          "resource": "repo://Tools/SendTools.php#L504-L509",
-          "version": "repo-lines-v1:sha256:2523389ce75c9f5bb9a328eb60bc849e0d9363d064eafb7c8482b2c2543ec89b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNlNjBkZDM1Y2Q0NWJjYzg3ODQ5ZGFiYzljMzhhZTBhOGM4ODZlZWFlNjUwNjBlOTUyOTBiZjNjZDMyNmQ1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGVkMjU1YTk1NTNjZmM4YjM2MTQ0NjZkY2ZiNTkyOTM2MTZiM2Y0MWMyOWIwZTY0N2E5NjQ0NThkZjY4YzAwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY3ZTBiM2NhYTM1YjQ4YWQ2ZWU5NTgzM2QyOTE2NjEyOGFlMWU2Y2RkMzdjZTRlY2EwZDYzYzNjYTBhNWRmZiJ9"
+          "resource": "repo://Tools/SendTools.php#L149-L161",
+          "version": "repo-lines-v1:sha256:f5b1e422b8b86b9229222de522470949d2ce0d9ca642507067f09425b2203b58:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZTIwMTA5N2UzZmVjMjhkMzA0MGIyZjliN2E4NGFhNTYyZDc3OWIzYzBiZWEyMmMxNGFhOGUwMDJhM2ZlY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NjdmNzllMjg0MDE3YWZhNzczNjM1NGE5NzA4YzMwZTg2MjAzNjNlMzE4NDZmNjk5ZDNjZjYwMDQ4MzNjNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZDA5MGQ2MDllZmY5YTNiODNmZTY3Yjc3ZTEyYzc2NWNmYjBiYTQ1MGJkODBiNzliZDMxMGViYTNiZDBmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyY2I3MjZkMjFkYzA1Y2I4YTBkNzU4ZTZlMGY2N2QyNzUwNmQzYzkxODA2N2E3M2QyOWYzODdiMzkwYjNmY2IifQ"
         },
         {
-          "resource": "repo://tests/functional/send.sh#L67-L77",
-          "version": "repo-lines-v1:sha256:1e57247db3ad62a67469d73e5155c7965aa2541b3e571b04f9edd42aa3fc64d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYTg2YzljZjNjYzcxY2RkYzE3MGUyYmZjNzViYmIxMmY1ZTM3NTEzZGVhZjc3MjZiZDIyNmFiNGE2MGY4M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNWNlMjRiNTNmNmYxMmQwZWQzMDQ1NDUwNzE4NGNjMjgxMjZmYzRmMTM5ZTVkYTU1NGZjMTMzODllMGU1NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZDQ0MjVlYzBkYWZkZjUxMmU4ZTcwN2E2Y2VmYmRmYTllOGY5YjY2YWQxMTUxNDI4YTgyNTIwYWIyZjAyMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwODI5MjRmYjE0ZWQ5NzI5MTcwMzQwMTY2MzVlN2JhNWQxZTVmZjEyMjNlZmJhMzc2YzhkMGViYzA5NGU1MDQifQ"
+          "resource": "repo://Tools/SendTools.php#L505-L516",
+          "version": "repo-lines-v1:sha256:bbbd4bda435455e504bd2843c6aec5b3003fb5447e2076be2b8cfd4af1ca2fcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMTFlYzYxOWM4YmRkZGQwODkwY2YxYTg3YTIzY2MzMWQ2MjU3MGE2M2E5NWUxODUzOTJkNTE4YTU2YzQzOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZDI1NWE5NTUzY2ZjOGIzNjE0NDY2ZGNmYjU5MjkzNjE2YjNmNDFjMjliMGU2NDdhOTY0NDU4ZGY2OGMwMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2N2UwYjNjYWEzNWI0OGFkNmVlOTU4MzNkMjkxNjYxMjhhZTFlNmNkZDM3Y2U0ZWNhMGQ2M2MzY2EwYTVkZmYifQ"
+        },
+        {
+          "resource": "repo://tests/functional/send.sh#L100-L102",
+          "version": "repo-lines-v1:sha256:0ea7b580b7b92fa875008868ab9bda20d1a54eca9d1284ae6c6bbabab7cebf76:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYyYjNjMmVlNWVhYTQ2MzBjNmNmY2Y4ZDBmMDZjODJjNmMxZGY0MjhlYTM1N2FiYzVmM2M2YTgwNzc4OWUzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk4MTRiZjY4ZDFkNDU0MjVkZjBiMmUzZWEyODg3NTk3NzBkMDUzZGI5MWVlODQzOTI4MDNkOGEyODAyMTc5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTYzY2MxOTIwNjg5MWU3YTEwYzM0MjAzMWQ2YTMyOTg1Y2JlYjRiNjU4OTI4YzliNTdmMjE3YmMwOTczYzc5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmJkMWQ3ZDEyZmUxZWYxOTQ2ZjNhM2MyYjFjODQzZTA4M2Y2MjNlMjU0N2Y4MzU2YTZjNjBjZjFmNWFmNGM4OSJ9"
+        },
+        {
+          "resource": "repo://tests/functional/send.sh#L140-L155",
+          "version": "repo-lines-v1:sha256:ac5eb93fd0a07d83210e3307b195ecfc559a1f3e13a3b8a9898927ee27629a45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYzlkNjljNGNmOWRhMjc2ZWMwNWRmNzEwNTc2NGRmNzNjMmI5MmRjMjUyMjk2YzU1YWZlNGEyOTJhMTA4MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YjE2MjhlMjQwZjhkYTY2MjcxYThmMjM4ZTRhMTgyNDA3NTM4ODhjOThhYmI0MzAxMGNlYzkyZGFiMDE5MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0MzU5YmNhMWU2NDEwYzc4MjRhMjI0OGZiM2FiYjIxYTY5OWNiNmQ5OGMxM2ZhNjk0NmMyYzE5YTJhYmQyOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NDA1ZDEwMzFhZmY1YWMyOGI3NDc3MWZjODAyODZkN2QwOTk2NmM1N2EwM2RmYTEzNDZmYmZhYTNkYjA5MjAifQ"
+        },
+        {
+          "resource": "repo://tests/functional/send.sh#L61-L77",
+          "version": "repo-lines-v1:sha256:5f79bb9549bb10594199710ee1bb7fc1a1a28f9785cda7bdc27cfedbbed5c992:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NmQwMjZjMzYyMzFlYTM1OGI0ZTFjYTJlYzE4NDY0ZTg5NjIzZjA2ZTA3NjZiM2M2YzVkY2Q4NWE4NjY2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYTg2YzljZjNjYzcxY2RkYzE3MGUyYmZjNzViYmIxMmY1ZTM3NTEzZGVhZjc3MjZiZDIyNmFiNGE2MGY4M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3OWE1MGI0MzgzMzUzODEwNjk5ZjBlNmFhNGVkZmNiM2JhM2Y5MDQ4NmE3NDQwZjI4ODdmMDEyMGFhNTE5ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNjcwOWEyZGE1ZmZlMDRhMzQxZGU5ZGY2ODg2Y2FkZTU4Zjg3N2I3Y2NjZjAxN2Y4MzcxZGY3MWJlZDUzNjMifQ"
         }
       ]
     },
@@ -45,32 +61,40 @@
       "statement": "Confirmed sends are serialised by a database advisory lock GET_LOCK('intellectit_mcp_send', 10) and the hourly limit is computed from budget_count of send audit rows of the last hour across all users.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L111-L119",
+          "resource": "repo://Tools/SendTools.php#L112-L120",
           "version": "repo-lines-v1:sha256:cb40e1e3b6f9e672d070d1b4805ac7739a1c03c6df03d95b32683f0fdc07e2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5Njc2YzdmYTM2OTNiOGU2ZTIyYjFlYTEzNWE2YTdlOTIxYWIyOTkxNDE4NmU5MTJjMmIxZDZmOGI3Yjk0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q0ZmZhMjFhYWFmZTE5ZDlmY2ZiYWIyM2JhYzdjMGQ5OTU1MGYxZDNhYmI4NWViZGIzZDdmM2ZlMjUyNGQzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUyYjllMjFmZGM4NmZjMmMyZWU0NDcyMTg1ZDY3NjQ2N2JkZDFjYmYyZTI0YjRkYzY0NGFiMWFiYjMzMjU0NyJ9"
         },
         {
-          "resource": "repo://Tools/SendTools.php#L359-L374",
+          "resource": "repo://Tools/SendTools.php#L360-L375",
           "version": "repo-lines-v1:sha256:8f726e75185550b6eba515a54a8912ff342b64cc6a1779bea01f68b0cf9558ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NWQ3YWM2ZTIzMGRmM2YyMzBkZGFjMGUzNzRkZmVhYWJkOTQ4MGViYTNiYWI3NzEyZGEzZWM2NjlkZGRkYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNzI1NmI3NmJiZWJiNjM1MzlkNmU4ZTZiNjFiYTQ0YzIyMzU0NjUzOTllYWRlODY1MmIzMWRkN2ExYjVkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1Y2FlMDM2ZTZmMTgyN2Q0Yzg2ZTRlZWY3M2FkMTVhMzM5ODQ3MzE4YzMxOGIwYzEyYTNkYTE1ZDg2Y2Y1NDIifQ"
         }
       ]
     },
     {
       "id": "claim_7aa309c7c1d3470aac7b10bc5ac10071",
-      "statement": "If delivery throws, a send audit row with the planned count is still written; if the audit write fails after success, the result carries audit: failed and the hourly cap misses the send.",
+      "statement": "If delivery throws, a send audit row with the planned recipient count as budget_count (Mautic may have sent some) is still written before the error propagates, and a failing audit write in that path is only logged; if the audit write fails after a successful send, the error is logged, the result carries audit: failed, and the hourly cap misses the send.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L163-L197",
-          "version": "repo-lines-v1:sha256:3322fb64262c7901fbf336802db839b03670a3e500c85be6bf2ba86d9d0eda2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NzhhMDdmNWU3MGFhMjU1NTZlYTAwYWVkZmVhNGRmOWVmOTllZTg2ZDI3NDI3NWUwM2I3ZTk3YjRmY2FkNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMzY4NTdhODUxZTUwODdiMDFjNjFhMmE0M2Y4NDc2OGVhMGFjYzVhZDBiNWEwYmRjMWYxZWYxZThmNDA0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkOTU4ZWMwOTRjOWMxODkwMWUwYmYxMmE3MDk4OWJkMjVkYjJiMjI0M2M2YmVkMDBhMDNmMDdjNWRlMjVhOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
+          "resource": "repo://Tools/SendTools.php#L166-L203",
+          "version": "repo-lines-v1:sha256:123bb8c1c82654a9affc58ccca97458de322eebc5b785d2a32b1efc892774af7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1Yzc4YjhiNjNmYzVhM2I2ZjNjZjlhMDQ0MDlkYWZlMTY1YzkyNTBlNjQ1M2VjNjA1OWUzNzI2ZmZlNTM4YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZjQ2ZjE4ODdhODk0ZTQ4YjU0NGM4YmUzZTg3MTBmZTBmMmRkNzlkZDQ5NzM1YmNjYmNhMjQyNmE1NTYyZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhN2I0Yzg3ZTVlNjliNzA4ZDA1MzllYmU5NTg1YzY4NmU3NTgxNTgzNDcyZjVmOTc4MDIwOTI2ZDhiMWM4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NGVlMGFiMmJjYjgyZjIzNjA1MDUxMDQ3N2M1ZjFkNWI2MzUxNzJlZjg2ZmM0OGM5N2QyN2RkMGUxMjFhMTMifQ"
         }
       ]
     },
     {
       "id": "claim_e932d2536bdd42958c943aae85898db8",
-      "statement": "mautic_send_test_email sends only to the signed-in user's own address, using a fake or a viewable real contact for tokens, and audits send_test.",
+      "statement": "mautic_send_test_email (scope mcp:write, not gated by the send switches) requires view access on the email, works for drafts, and sends via sendSampleEmailToUser only to the signed-in user's own address, failing if that user has no valid address; tokens are filled from a fake sample contact or a real viewable contact (previewContactId) enriched with companies; nothing is published, no statistics are recorded, and a send_test audit entry is written.",
       "evidence": [
         {
-          "resource": "repo://Tools/WriteTools.php#L236-L273",
-          "version": "repo-lines-v1:sha256:8e1a465d62267ca21b5d479e67de68fcd22ddb7d7e5113c72acb000393565534:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMmYwODBkNDRlZmE0NWE4YmQ0NzU0MGI0ZTBmNjk5NTE5ZGJlM2EyMjEwMDkxZjQ4OWM3OTY5ZTkyN2IzMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNWU5YjUyYWFjZjhkMmFjOWU4MjVkYmNiNDExZWQ4MzczNzM2ODYyZmVhZGYwN2U5Y2VmOWI2YzE2NzZkODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
+          "resource": "repo://Service/McpServerFactory.php#L265-L265",
+          "version": "repo-lines-v1:sha256:2c2fbcbe1b64925d49a479a455b22628bcce8a43c9bd9f6a58d1c3f674359f7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMyZmJjYmUxYjY0OTI1ZDQ5YTQ3OWE0NTViMjI2MjhiY2NlOGE0M2M5YmQ5ZjZhNThkMWMzZjY3NDM1OWY3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMyZmJjYmUxYjY0OTI1ZDQ5YTQ3OWE0NTViMjI2MjhiY2NlOGE0M2M5YmQ5ZjZhNThkMWMzZjY3NDM1OWY3YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGIzMzI2NDg0YWJkMDU2YWNjZDY1MjBhMzY4ZDdiOTY4MmNjMmE0NGY1MGJlNDcyNjEwNTBmOTEyNGMzY2Y4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI2NTFlZTUxNmVjMDY4MDY1YTg0NGQyNjhjMTUyYmJkNmNkODc3ZjBmYzY0ZjdmM2Q1MmJjZjFiMWQyYzczMCJ9"
+        },
+        {
+          "resource": "repo://Service/McpServerFactory.php#L55-L55",
+          "version": "repo-lines-v1:sha256:4078614ed1ef3ee1c46dedfb5770a1a9016e41a66048159b4d4ba84560d963fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA3ODYxNGVkMWVmM2VlMWM0NmRlZGZiNTc3MGExYTkwMTZlNDFhNjYwNDgxNTliNGQ0YmE4NDU2MGQ5NjNmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA3ODYxNGVkMWVmM2VlMWM0NmRlZGZiNTc3MGExYTkwMTZlNDFhNjYwNDgxNTliNGQ0YmE4NDU2MGQ5NjNmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ5MDk3NWI2ZDg1MDJmZjJmMjMwZTMyYWU0ZjY0M2M4YjIyMTJiNDUwMDY1OGNjNmI2MGZmM2JkOWNiZjdmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGRjMjQ4MDQzYzRiYjczZmQyMWNmZTcwNjgwYTJmZTUzNjFmYWZlNzg3MmQ0OTNlMDljOTgyMGViM2VmODQ0MiJ9"
+        },
+        {
+          "resource": "repo://Tools/WriteTools.php#L236-L276",
+          "version": "repo-lines-v1:sha256:7218a70190649cdae5b09c036837f758302131e573b2480772778c794e77b399:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YjQ0Y2E3ZDlkYWYwZjJmY2IzMmRmZWZmNDk1NzdkZDdjN2I4NTk1MTlhZTIzMzFjMGJjMzA0NDA3MTFjNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhZmNlZGVlYzYyYTYwMjhjOTQyNzcyMTFiZGI3YmYwYWQ5NjA2ZjExNTIyODRhNmEyYTFiYTQyYzJlMWIwZWEifQ"
         }
       ]
     },
@@ -79,15 +103,15 @@
       "statement": "The hourly send budget counts everything except failures and queue rows the tool discarded: budget_count per batch is count(batch) - count(errors) - count(discarded), so queued (retry-eligible) and skipped recipients are still charged, and the budget_count of a send audit row is what sendBudgetUsedInLastHour() sums.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L240-L240",
+          "resource": "repo://Tools/SendTools.php#L241-L241",
           "version": "repo-lines-v1:sha256:bc4ce9b18ed1d128b7439003a56a06cb58f0295675d1d8ec0d1796c529ac7bdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM0Y2U5YjE4ZWQxZDEyOGI3NDM5MDAzYTU2YTA2Y2I1OGYwMjk1Njc1ZDFkOGVjMGQxNzk2YzUyOWFjN2JkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM0Y2U5YjE4ZWQxZDEyOGI3NDM5MDAzYTU2YTA2Y2I1OGYwMjk1Njc1ZDFkOGVjMGQxNzk2YzUyOWFjN2JkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNiOWUxY2FmMzczMWQzYjQ1ZjYxYjVjNTgxMjQ1MDI4YjIzNGNkMWZhZjFkYTQxMDliNjA4ZGZjOTNjYTAyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNjYWY5YTY5ODgzODA4ZTkwOTFiMWZkMTE0NWUyNTAyZGRkNDVhYzVjM2UzNmFhYTBmYTBhMGVjNjQ1Y2ZiYiJ9"
         },
         {
-          "resource": "repo://Tools/SendTools.php#L360-L374",
+          "resource": "repo://Tools/SendTools.php#L361-L375",
           "version": "repo-lines-v1:sha256:00f5c700252b5c13530fe9283f46a6413ee75bed7ac9f4ed5eee5bafda4f6a98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YjkyM2M4MzIzOTliM2Y2ZWFkNGM0OGEzMTA3YTYzMDJiMjM1MjYxMDFiNGQyMTNkMDkzMjMyZjllYWQ0MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMWNiYzJmYzFhN2Q0MTkwYzFlYTZkNjFmMzUzYmM0NmFhM2QzNzEzOWE4OTM0ZWZiZjU4MzVkYTBjNTc0ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1Y2FlMDM2ZTZmMTgyN2Q0Yzg2ZTRlZWY3M2FkMTVhMzM5ODQ3MzE4YzMxOGIwYzEyYTNkYTE1ZDg2Y2Y1NDIifQ"
         },
         {
-          "resource": "repo://tests/functional/send.sh#L195-L198",
+          "resource": "repo://tests/functional/send.sh#L209-L212",
           "version": "repo-lines-v1:sha256:df2de8be4829e0eb4babd98f11ab30295bf3eb1bb9c03a3adf584624946610a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM4MTRlNTRiZmNjMjNkZmFiYTA2YWYzZGI5YzdkZDE3YzA1YTEzZTI2ZTBhZTBiNDk1MjI4N2M5ODI1ZDMzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmJkYjk4YmRkZmRmMTVlOTIwZDZmZjc2NjJmZTY3MDg3Mzk1NTQ5NzdlMmRmNmEzNWE1YWU3OGRhN2VlNmZiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU1NzZmODQyNzVjNDRmNTg5MDY3YWJiOTFjMGY2M2NmZDZmMThmMTZjZDA0MGIxNmJlOTVhZDViZmU0MDdiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODI4NGRiY2E2M2U0NmE1YmNjNzdmYTg5ZGMwMjJhNzE0N2YzMGViZTBmYTU4ZDU2NTgwNmU2MWNjMmJhNTYyYiJ9"
         }
       ]
@@ -97,18 +121,128 @@
       "statement": "Before each segment batch, deliver() re-queries the current pending contacts restricted to the confirmed ids and keeps only recipients whose email still matches; a recipient that dropped out or whose address changed is silently dropped without substituting another contact, and segment batches never pass ignoreDNC.",
       "evidence": [
         {
-          "resource": "repo://Tools/SendTools.php#L222-L233",
+          "resource": "repo://Tools/SendTools.php#L223-L234",
           "version": "repo-lines-v1:sha256:cb5e0b2614316b5fb01e8ea097f9ffe595ae655e52284368b15205b6c040ee9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MjM3YWYzZWUxMGI1YjE4NjM5MmFmZWE0YjQ5OTJmZWMyYWJkZDI0MzRhZTA3ODViOWQxYmVhNGU5NmM0YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZjM2YjA2Yzk4ZDdhMzA4NTlmOTI4MWNiMmIyY2I2NWM0MWE0MDUwNGUxN2VjZWUwYWQ3YWNkYWUxYjRlMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZGEwMjVhMTNiMDM2OTJhZjFhZTNhOTdhNjBmNjBlY2UxZTZmOWVjY2NkMzk5NTBhYTI4NGZkNWJhMDBhY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNWNkOTQzMzA0YzkyMjViMzE5MDU2NWFmYTQ2MGY5OGQxMzYwYzk1NTY5ZjlmNzEzMDk0MmM4NTY3OTA1ZTYifQ"
         },
         {
-          "resource": "repo://tests/functional/send.sh#L125-L138",
+          "resource": "repo://tests/functional/send.sh#L139-L152",
           "version": "repo-lines-v1:sha256:7d6c50160877c2785fcb7686c5f999482c5c44a3b5ed226ee4f467ca70e67835:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllM2VhNzhmZWE4MWZkZjM5NjAwZTBkOGIzZDk2ZmIxZWJhNjdmNTViMGM1ZWNhMWMyMjE1ZDRjY2YzNWNjYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyODE2YTJiNTMxYzY1NWQwYzAwMDYwN2VhNWJkMzQ2MGQ2MmYwYTVmYjE5ZjUxNTM5ODVkY2U5NjE5OThkOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiOGEwODcwNzUzMjYwMmUxODNkNTdiOWJiNGI3MWM4ODgwOWE5Y2FiNDA4M2Q4ZDExMDlmNGM4OTY5MDYwNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NjkxMzJkZjc3YTkwYTdjNjMwMDNiOTgwNGJhYmE5Mjg5Zjk1MWFhNWNlMTlkMGQ2NjI5NDc1MTYyYjJiMTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d5af2a3a77e40cd8bd31e56156b573e",
+      "statement": "A confirmed mautic_send_email runs under the database advisory lock GET_LOCK('intellectit_mcp_send', 10) so the hourly-limit check and the counting audit row cannot interleave; failing to acquire the lock raises a BLOCKED_BY_POLICY error and the lock is always released in a finally block.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L126-L138",
+          "version": "repo-lines-v1:sha256:a476c5c9449bf3bb79eb9f78b2371d20e5a40ae7a0cfa14a30d2f278528a3da2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NWEwM2JlMWY2YzlmNmZlYWJiM2UzNWNkY2RhNjY4YjFiYzAyNWJjNTIxZWYxMWMwYmZiNDdlNWUxODQ4MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0M2QwZTIyYzU2ODZjMDQ3MDQyNDhkNTNlYTMxYjAzYmI5NmU2Y2IwMGZhN2QzNWZkNDA1ZmQ1MDFmZTI2MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4MzMyN2MzZWM2YTg2OWVkODYyNGEzNTQwYjRkMTEyMDgxYWI4Yjg3MjBiMDgyNzFlYzMyZDFiZTg5NmE2MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmNTk5NzBkMjFiMzcyYWI4ZTZkZDE4YmMxZTRkOGJjODNiOTUwMmViYzkxMWExNzVmYjkwMTI5NWFkOTI2MTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_765e22678dda4a449e6e0195b4dee637",
+      "statement": "The hourly send budget is computed from the audit log, not live state: sendBudgetUsedInLastHour() sums budget_count (falling back to sent) over intellectit_mcp/email send rows in the last 3600 seconds across all users, and intellectit_mcp_send_max_per_hour (default 500, zero disables) turns an exceeded budget into a preview blocker.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L360-L377",
+          "version": "repo-lines-v1:sha256:89e1feab7a2feb8ed8afe096a3b0595a9f098becd47bdbb6b1f2a514230a4129:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NWQ3YWM2ZTIzMGRmM2YyMzBkZGFjMGUzNzRkZmVhYWJkOTQ4MGViYTNiYWI3NzEyZGEzZWM2NjlkZGRkYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNzI1NmI3NmJiZWJiNjM1MzlkNmU4ZTZiNjFiYTQ0YzIyMzU0NjUzOTllYWRlODY1MmIzMWRkN2ExYjVkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjYjEwYjUyMWZhMDgyMzIxNmM2Y2U5NGI1MmE0MjRlZmZiMWMzNjdmZjE0NzY2YWU5YjAxYmEyNDNiOWU0ZGUifQ"
+        },
+        {
+          "resource": "repo://Tools/SendTools.php#L518-L526",
+          "version": "repo-lines-v1:sha256:eb672dae7734787aa028ec988341ecc427ed22f61a495b7dea22092194bdec16:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU5NjI5OWMxZjJkYWJmMWFhNTdmMDcyNjBkZWIyM2Y2N2M3ZGFhMTgwNWI2ZjA3MjgzMmVhOGI4ZGU5ZDk0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzI4NzliMDYwNjBhNzk3MTUzZTFlZjczNDA5YmY4NDRiYjQ1NzU5OTA3MDY2NGU4YWQzYTBjZDU2YjU5YjgyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E0ODgxZDQ5MmEyZWFmMmEyNDA1NWI2NzdlNWQ3ODA4NjI3YjJhN2M0ZDEwMGI4NzViODFjYWE2ZDlmNmY0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b48eef4a9e0b4821b729c16ea8801fff",
+      "statement": "Segment sends resolve recipients rather than just counting them: only list-type emails with intellectit_mcp_allow_segment_send on qualify, the user needs lead:leads:<edit|view>other, each requested segment must be assigned to and viewable by the user, and the planner pages Mautic's pending query in ascending contact-id order up to the cap keeping valid addresses and each contact at most once; ignore_dnc never applies to segments.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L451-L503",
+          "version": "repo-lines-v1:sha256:860236274519edc702c3b64504aab5401e4d2c934d4ba3cdb00e05fe71a079a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NGViYzg5ZjgzNzQyMzI0NDUyODc1NDdmZWVlZWUxNzZjMThiOTUwOGU5OWVmZjNiYmIxMTI1ZjRhNzg0ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYzVmMmE5YmQyNTg1OGM0Y2RkYzBlZDg4ZDU4YTFiZDI2NDc2ZjYxODY3MDhhNzY0Njg1OWI0MGNhZWY5YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNzZmNmQzY2UzNWEwNzg4MjI2MzE1N2FjMGE5ODNlN2E4MDIyNWMwZGIwZDQ2MTJkYTZkODI0NzU4N2JhOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhOWY4NmQyOGU3ODRmOWZkMzFmYjcyZDE1ZjYwY2JjZWFhZmRkNjY5Y2JkNWI2ZGE3ODg4YTAyMzMyMWViYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f19af1edfd341b2b338f80e4a5945fb",
+      "statement": "For segment batches the confirmed recipients are rechecked against the current pending query before sending and silently dropped if no longer eligible or if their address changed, with no substitution and no gap-filling; the batch uses source ['email', emailId] with Precedence: Bulk headers.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L221-L246",
+          "version": "repo-lines-v1:sha256:03fc9680228bf625605b839d2fe0f5336fe55fbb1935a7e81a732c63572d08c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYWE4OGNmZjVjNWJhYjg4N2RlZGRiMWNmYzMzZWRhNmU5OWNkMmFlMDZjM2RjYjEzYmIxOTBkMDExZTA1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTQ4Nzc0YWVlOTFjMWM1MDExMDkzMGEzYjJhY2U4NTVjMzA4NzBiZGIwMzVjNmVhNDliOWI1ZWJkYWVmYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NjMxNzA1ZmVlYzMyODRmZWZhOGRkOWNjMDY2ZWI0ZTkzMjRiZTQ4NWU5YjFjZWVkODdiNDUxZmQ4OTQ4YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNDAyMmViYjZkNmMwZmU0ODY3MGY4MjU2ZWY5NzBlNmJkOTM4MDcxNDk4ZWJkMDNjZWMxZDA2Y2QyMGEzYzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_53f88a66481c4a799cfb1f00ed9e5d0f",
+      "statement": "sendBatch() calls Mautic sendEmail with email_attempts => 0 (a retry would reload addresses, which the targets_hash binding forbids) and observes the batch through temporary MESSAGE_QUEUED and ON_EMAIL_STAT_POST_SAVE listeners; sent recipients are confirmed by re-querying captured stat ids from email_stats because Mautic removes failed-send rows on flush; a false return from sendEmail throws 'Mautic did not send the email.'.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L266-L326",
+          "version": "repo-lines-v1:sha256:594c8356640b8dbfa6e074c63ae02f782f1e9db3f54b2af27f6da26960383b5e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxMjg3ODY3OTkzM2NmYzY1ZjBhNWUxMmQ2MTM2MjExNWY0YjFhN2M1NjA0NDc5ZTg2NzZmOGQ5MWRlNmNkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ZjdiNWYyOWVlNDMxOGY3OWM4MWNmNDFlODNkZmMwNDA3MzllMjExZjFkNjY1ODFkODdiMTA1ODU4N2FhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxYTc3OTRjOGY0YmQyYjQ0Mjk5MmQ4YmIwYTQxYTc2YWE1MmY4ODlhY2NkNWJmMDE0M2QxNTZlMDZhNGEzYzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a520707abfc4d9db5c7db9b943b800b",
+      "statement": "Queued recipients come in two flavours: rows the tool created (maxAttempts = 0 queue rows captured by the listener) are DELETEd after the call, while pre-existing unsuccessful rows with attempts < max_attempts that Mautic reuses are counted as queued but retained; per batch, budget_count = count(batch) − count(errors) − discarded, so queued and skipped recipients are still charged to the hourly limit.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L254-L326",
+          "version": "repo-lines-v1:sha256:44c566af712532be0bb51efeebac04fdd687fae1ca87fb4b426378d58757c4e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOGVjMzI5YWMyNmU4Njk2YjU4ZTM5NGViNzgzNDg2MWMyOTQxOWRlYjVjZjlmODgwZGE5NzYxZDU1MjQ5NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNTY5YTA3M2FkNTc1ZjE2N2RkOTZkODA1ZWJhZmJkNzg2MGU2OTQ3OTY4ZTBmMmUwNmEzZTE0ZGJmZmQ4ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxYTc3OTRjOGY0YmQyYjQ0Mjk5MmQ4YmIwYTQxYTc2YWE1MmY4ODlhY2NkNWJmMDE0M2QxNTZlMDZhNGEzYzUifQ"
+        },
+        {
+          "resource": "repo://tests/functional/send.sh#L188-L225",
+          "version": "repo-lines-v1:sha256:e4d10ed147489f44a3b23764129d956093746702dd76ca6280667624df5bec96:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjQyYWY2Mjg5ZjkwNWZjOTU1YzVkMWMzZmRkNDYxNDQxZGNjNDI1ZGMxNzU5MjZkNmVjNDljYWYzZmQ1N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZjJjYzk5ZjllMWM5NTMzZmM5ZTg1MzdjMGMwNzkwNmZhMWI4NDRlZGVhMTgwYzdlNzk5ZmE4MGZlODVlNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViOGI5OGEzODU2M2FlNzViMzgzNWU1YTRlNjk5ZjMwZTI2NGI4NDY2NDc4YTU0MDJkZTI2NDBiNTUzODk3MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NzU3Y2I4NzhmMDllNjNhOWYxNWJjNjliMzU5NjM3OGJlZDExZmE5ZmMxYzVjZTU2OGNjNGU5OGVjZGNlM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50bc3053fbfb4b3a8c6fbd4f766d9b02",
+      "statement": "A send's outcome is split into sent, queued, failed and skipped counts: failed comes from Mautic's per-recipient error map (up to ten messages echoed for direct sends only, none for segments) and skipped is the remainder count(recipients) − sent − queued − failed for recipients that dropped out without an error, e.g. the segment eligibility recheck or terminal queue rows.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L248-L262",
+          "version": "repo-lines-v1:sha256:0d9732d47d730a4e9171f95e91958234c097d0fbfb229be8e937837b09188055:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNjJlYzM2ZWM3MDAxMmM5ZjBkZGU5YWJlNzQxNmFkYmJjOGEyMWI1NDNkYmNjMDk0YTVlNGQyZGMxMzliYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYTM3MTI2ZmI0ZGNlMjYzMGZlMGIyYmNiZjBkZjMyNDlkNTBmNTgzYzNlYTQ1NjQ1NzA2ZTRhMDQ0MzZhZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MmE4MWVhOThkNmRlNjgwOGU0MTIwZTc0Y2E4YjAzZjc1NzViMjdmZmNmZGU0Mzg0M2Y3OGU3N2M5MzlkMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZjdiNWYyOWVlNDMxOGY3OWM4MWNmNDFlODNkZmMwNDA3MzllMjExZjFkNjY1ODFkODdiMTA1ODU4N2FhZDAifQ"
+        },
+        {
+          "resource": "repo://tests/functional/send.sh#L206-L225",
+          "version": "repo-lines-v1:sha256:ef46a5418f492950d7a011ffe959a8bc7d6bca1d98e8e305b0b5615864527794:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYTg0ZWIzN2I0NDNiNjNmODI5OTlkMjQ0ZjFiMzMwNDA0M2Q3NDRjZmY5NWQ0ZTZiMTJjM2I2N2ViMWExMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZjJjYzk5ZjllMWM5NTMzZmM5ZTg1MzdjMGMwNzkwNmZhMWI4NDRlZGVhMTgwYzdlNzk5ZmE4MGZlODVlNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NDE0MTkyMjZjNzQwMzkwNzU2Y2Y1NzM3YTJlYjI1MTcwODU2MjBjYzc3N2Y4YTMzY2EzNzM4ZGI4MjliNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NzU3Y2I4NzhmMDllNjNhOWYxNWJjNjliMzU5NjM3OGJlZDExZmE5ZmMxYzVjZTU2OGNjNGU5OGVjZGNlM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9101dd92ee354f4f9893a1147f72b458",
+      "statement": "mautic_send_email without confirm=true plans with edit access, writes a send_preview audit entry (via send_without_confirm, ids capped at 100 per list, audit failure swallowed), returns the plain 'Nothing sent' array when blocked and otherwise the preview (sent: false) wrapped in the shared approval card.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SendTools.php#L130-L143",
+          "version": "repo-lines-v1:sha256:9ad524e933a7ee82043cb7bc7f415a8bfadd9cb25068a3c93fa87c5bcd62d0cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MmMyYzc4NDQwNGZjNjFiYjM1OThjNjQ3MTI5NjQ2ZTVjZWVkMWNjNjVlOTkyZjc0ZWQ1NzdlZTNiNzUyZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhZWJjNGQ3YjY1YjEyY2YwMzAzNTFjYjYwOWYwN2RkOGQ3NTk2Mjc2ZGY4NjUyZTYzYTUyN2U0NmFkMTQxOTIifQ"
+        },
+        {
+          "resource": "repo://Tools/SendTools.php#L76-L95",
+          "version": "repo-lines-v1:sha256:50cd0b10c062e5ce9fb39373cb02730fc7017c1920d78ad193faf791b690bb15:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMWUxZTI2MGJkYTc3MmZhYTk4MTU1ZDM4MDhmMDk1YzhiZDJhN2U5YTUzNmNiNzdiOWE0N2M3MTQ0NjE2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0NDA4YTIwMzkwMzE1ZTZiNmRlZDQ2ZWRjMzI0YjBiNzlkNGFjOWQ1ZjY5ODZkNDRmMTc4NWE4NWYxMzM3MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYmMzM2IyMWJlZTg0OGM2ZmQwMzgxN2JkZTY0N2I4YTQ2MzcxMDBlNmEwZTFkYTc1NmFhZmU3ZTc4N2FjNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_77f57b49ab4541ffba083f112f5bf35c",
+      "statement": "Service/ApprovalPreview::send() returns a CallToolResult whose _meta approvalPreview planHash is exactly the preview's targets_hash, lists one mautic_send_email write plus one mautic_discard_send_deferrals write per delivery group in order, never shows recipient addresses, and in unattended mode drops the question and approve/decline options from the text while keeping the card.",
+      "evidence": [
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L138-L176",
+          "version": "repo-lines-v1:sha256:409ae49527682258f411fbe2af0adde58dd001e05792db670bd77a38efc0bfaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NTdmZGY0MmMwYTE3NzhlMWUzNGQwYWM4NDRiMTgwY2I3YjMwOTIzY2NiZmM2MzIzM2Y1NWI0ZjJhNWZjOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhNzRmNzg4YTdkNjIyMTYxOGNiYzcwNDE1ZGI1ODZkNzE5MGRiYjYwNDY3YWU3NDFmODg0MDFhYjk5NDczZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://Service/ApprovalPreview.php#L28-L70",
+          "version": "repo-lines-v1:sha256:090697d163b5eb00d78998f83d8a942c0f31668bd63aa87213d641cd1fe0a38c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNjY5YjUzN2JhMDZiYTI5ZWEzZDkwZmY3YTBiZGUzNDViM2MzOWNmMjZjZWU3M2ZjM2VmMTM2MTE2MDY2ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1M2JkNDhhZmMzYTY2M2VjZTVkOTJjNDI4NjYxZThjYzRmNDRhNDYwMDQzZWIyZDE1N2MwMWE4OWQwMzRmY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZGVlODhmOGU1ZmY0ZDBiNzNjNWEzY2NlMDM4NWM1MTVlOWM0NGY4YmMwYThiYTFjYzUyMTFmMjk1MjQzNjgifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-08T17:22:49.390Z"
+    "at": "2026-12-15T17:29:21.312Z"
   }
 }

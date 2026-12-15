@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:33e5c4d1d0c3a5c1825fb67f1c007465cb9fe2371533d2aa3c41be0c8ddbecdb",
+  "pageVersion": "sha256:e795907706b671a18be44113aa38264c6afd0218f4c9ceadda3963a19f6b7f77",
   "claims": [
     {
       "id": "claim_9007fb7ced2b4a3dbbb20361502ce66a",
       "statement": "Copying an email with copyFromId clones it but gives the copy fresh segment collections (no audience copied), clears the publish window, and always creates the draft unpublished.",
       "evidence": [
         {
-          "resource": "repo://Tools/WriteTools.php#L115-L153",
+          "resource": "repo://Tools/WriteTools.php#L116-L154",
           "version": "repo-lines-v1:sha256:947b684e0d21131c4fc57aaba77be1ff73c22d9f7ca38c2b61222c463b1542c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YWRjN2RhNjVjMWM2NTU3NmExNDdmOWYxYWNmNzIwMDEzMTQyODYwMTExY2ViNDFmZDdiODFiZjE3MGM2N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MDNkYjIwOTgyYTg2ZjljMTI3MWQyYjA1ZDM3YzQyY2JmNDM1ZDNiYzZhOGI0ZGQ1OWRhNzliOTY4MTY2MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzMjhkNGE1MjlmNmNhNGQyNTU4YmMxZDkwOTg1NzE2MjU1ZTQzYzlkODViM2U4NjVjODJhMzViODExNDhiZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NjZjODAwYmUzNTQxMjY1MjNhNDM1OGQyODg2ZjgyYzcyOTU3YzBkNWQyNjQ4OTU0NDJkZjllODNmMTBiNGQifQ"
         }
       ]
@@ -17,7 +17,7 @@
       "statement": "mautic_update_email_draft refuses to change emails that are published or have been sent.",
       "evidence": [
         {
-          "resource": "repo://Tools/WriteTools.php#L188-L195",
+          "resource": "repo://Tools/WriteTools.php#L189-L196",
           "version": "repo-lines-v1:sha256:06d6a5b02cb07e8702e2f9d10981cdf3fbbc9e54d8480ed8f0b9a211a20de008:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE1OWE3NTNhOTM0OTRlNjQ5Mjk0ZjQyNjQ2ZmFiNjcyMTczOTYyMDcyZGVjNjg5MzY0MjEzMGVmNzdmMWVkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI2YmIyNGVmMmJjNjIzZDgyNjdiZmZmMmQwMjk1NmNlM2E3NmMyYmI5ZGE1NDZjMDg4NzFkZjVhMjg3YzljMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjhhYmQ3NjEyYjMyYWZjNWUyZGY1ZGNmMWU4NjYwZjk3NDJkODI0ZWFkZGJjMjYzYjBjMWQ4NzBkYTY4ZDgwMiJ9"
         }
       ]
@@ -27,7 +27,7 @@
       "statement": "Campaign flow edits are serialised per campaign with a database advisory lock (10 second wait) and refused with BLOCKED_BY_POLICY if the lock cannot be taken; campaigns can only use template emails, not segment emails.",
       "evidence": [
         {
-          "resource": "repo://Tools/WriteTools.php#L468-L523",
+          "resource": "repo://Tools/WriteTools.php#L469-L524",
           "version": "repo-lines-v1:sha256:e621bfa5e31a10123b353bcea36435dff2d36df6219dff743d72611a90aa6594:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNDRjNzk3MDA4NGZkMzJlZmMzNWFlNzdlYmFhZTRkMzNhYjE5NGI3NGI5ZmE1NzRkYjFhNzg5NDcwMDY3NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyODMwMTU5YWI3YWQ4NDEwNGViY2VkOTlkNTU5ZmIwZDNhZDFhMGUwNTZlOTNhNzc4MDdhYTg3MzZkYmE3ODAifQ"
         }
       ]
@@ -37,7 +37,7 @@
       "statement": "Real saves on a published campaign require both the live_campaign_edits operator switch and the mcp:campaigns:live scope; dry runs are always allowed and report live_effects.save_allowed.",
       "evidence": [
         {
-          "resource": "repo://Tools/WriteTools.php#L525-L546",
+          "resource": "repo://Tools/WriteTools.php#L526-L547",
           "version": "repo-lines-v1:sha256:bfdb962afc7c519b15f2537972d7fd7995d035a0384d1fa304ad863e54b036e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlOTQ3ZWJmM2RhOTNmNmUyZjg3NzQ4YjkxYzQyZjNmZDZjNDdkZmYwYjQ4MjYxYTAwMjViNjY1OWE1YThmMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhOWY4NmQyOGU3ODRmOWZkMzFmYjcyZDE1ZjYwY2JjZWFhZmRkNjY5Y2JkNWI2ZGE3ODg4YTAyMzMyMWViYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxMzAxYzcwODhiNjc0ZjAxZTcwOGJmNGIxOTdlZmRmMmViMGQ2MzczZDFhNjM1NTFkZThjNThhOTgxNmI0MWYifQ"
         }
       ]
@@ -47,11 +47,11 @@
       "statement": "CampaignFlowBuilder applies a flow as a diff of 1 to 100 steps, validates each step through its Symfony form, and writes events and canvas inside one transaction with rollback on failure.",
       "evidence": [
         {
-          "resource": "repo://Service/CampaignFlowBuilder.php#L168-L208",
+          "resource": "repo://Service/CampaignFlowBuilder.php#L164-L204",
           "version": "repo-lines-v1:sha256:b4def03488526c7a3ac9cec17774b5e42766540642ea943f88cc3e09246811fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0Mjk2YWQxMmM3MWNiZWQzNzZiN2NjNGM2YmZiNmI1YjM1MjFjMDNkYzc2NTVhNmIxMzczODhkMGNmZjBmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOTI5ZDJlNGY3ZmYwZTY0NDg1NmQ4ZDMzNDUwYTQxZjk2N2UyNGQ1YmQwMWYzZGQ3YjYzY2ZkOTExODUwODkifQ"
         },
         {
-          "resource": "repo://Service/CampaignFlowBuilder.php#L321-L347",
+          "resource": "repo://Service/CampaignFlowBuilder.php#L317-L343",
           "version": "repo-lines-v1:sha256:8c96248c7c5fc186a07b1607661543a2f5327cfd480b0a5fbb74535c61d5d027:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMWY1MTdjNjEwM2YxYWFlMTY4MDE3MzU5MTE3NzBiNTlkOTcyZGJhNmEyZjliYTQ1YWUyNzNhOWU1OTQ4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3ZjkzZTEyYjk3Y2EyMzU0ZmJkOGQ1ZTY4MDE5NjYyZGE5ODEzMDc4MzgwZTAzODdkOTRjOWE2Y2YwYTJhZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwM2NkZTNiMjY3Nzc5OWI3YmE1NGI2YzYxYzQzMGIwM2VkMzliZjQ4NmZiMWNkMDFiNGRiNGFhODFmN2ZiYTkifQ"
         }
       ]
@@ -61,11 +61,11 @@
       "statement": "On published campaigns steps cannot be moved, and deleting steps needs allowDeletions (a dry run reports needs_allow_deletions instead of failing).",
       "evidence": [
         {
-          "resource": "repo://Service/CampaignFlowBuilder.php#L215-L224",
+          "resource": "repo://Service/CampaignFlowBuilder.php#L211-L220",
           "version": "repo-lines-v1:sha256:7aa7d664ce2e136dd8af4ac8fd86986e82cf63b41407b65c55eec928bc729c98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNTRiMjYxOWFhOThjN2EyMjc4NjI0YTZlYTc3Y2MzODQ5NjljNmQ0ZmJhZjgwNmVmODFkNGQ0NjIxNGM2NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OTU5OWI1YWUyYTE0M2UwNjRlNTk3YjkzNDhjMDA3NzNiZTgyNzZkYzc0NjZjYjk1N2E2MWI1NTY2Yzc5NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2NDRiYWQ3YTM5YTM4Y2FmMmJjNzc4YThkZDUwMWQ5YjNmYzcwZWRjYTM0ODIwODE4ZGE3ZDg2NWU1Y2YzMDMifQ"
         },
         {
-          "resource": "repo://Service/CampaignFlowBuilder.php#L296-L302",
+          "resource": "repo://Service/CampaignFlowBuilder.php#L292-L298",
           "version": "repo-lines-v1:sha256:2b48df3260bb29531b2bec642c6c5d7c63430b28f51ec4b262a870b82a85b022:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJiYjQ5NmZjZWM3ODRkMzMyZDhhN2Q2NTc4NGM1ZTNmMWNhMWUyNzY4ZWVlZGQxOTlhMWFlYjRmNTliMzYyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU3N2JkM2RiMGJmZGZiODI1NTU2MmJkYjdiNmMyMGNjZDZjMDQ4NTQ5YjBkZDkxMDM2NzMwZGM2NjkwZTZiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWY1OGJlYTk0M2RjYzMxMDJiZTA2OWY4YTc3MGI2MDJkMDJlMGMxYWU4ZmUyNGFkNDg5YjdlMWJkNTQyNWJmYiJ9"
         }
       ]
@@ -79,7 +79,7 @@
           "version": "repo-lines-v1:sha256:d1daa96f4e8a3b4a9852b8cda62d7e264a4b624b73e25ff4b471796f3dacdc3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3M2M3ZjU4YjE4ODJiZGY5M2JlMTQzODkwMmI3OTJjNmVjOTliZmVhNGM5NGY2NDk5Yjk4YzhhMTZlOWFmZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NTkyODBmNjE1NmMxZjY1MWI1MjJiMWIxODYxNjNiNjZkYjQ1YWRiZmE5YmM2NzFiZWQwNzM1MjllZWMxZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZmNkODA3ZTU4MTdmZmNlNmM5ZjA0NjI2ZWNjZTNhNGNmMGMzYjE3YWM1YzM3YzQyM2FhZjY5YTM0NDVmNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNzJhZjEwOTQ1OWRhNWEzN2YxM2IyYTYxNDM4NmEyNWVmZmMzNjAzZmMzN2FjM2VmNGJlOGI2MDkwMGJlMDcifQ"
         },
         {
-          "resource": "repo://Service/CampaignFlowBuilder.php#L501-L525",
+          "resource": "repo://Service/CampaignFlowBuilder.php#L497-L521",
           "version": "repo-lines-v1:sha256:c840c88846b1fc7f3f1dda40d1682df4027f0c9bdac9a4150fa0e7d9ad1ee1bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YzUxOGI0YWIyZTM5YzhmM2Q3ZDRkMWQ3NjYzNGRjMGM2OGIzNjMzNTU0NDI2ZTc3MzJiYmEzY2E0ZDAxN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2YjkyZWJlNGE5YjFmY2EwNzRiN2RlNTI1YWY3ZDNkNTU4NDI3OTlkYzc0ZWZmMDViMjczMjVhZWRlMDQ2OWUifQ"
         }
       ]
@@ -89,14 +89,106 @@
       "statement": "mautic_get_campaign_health computes contacts, scheduled and overdue (over one hour) steps, 24-hour runs and failures and top three failure reasons, and sets status to attention when any warning applies.",
       "evidence": [
         {
-          "resource": "repo://Tools/InsightTools.php#L144-L202",
+          "resource": "repo://Tools/InsightTools.php#L161-L219",
           "version": "repo-lines-v1:sha256:ad946d298128875b1a589357779439adc441862b25e7ef84acf59a1368387723:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZjUzODk1NTg2MzE0MjU0YTk2M2E0MjE4YjYxOTNhN2RhNzliNWNmNDNlNzIyZDI4NTBkMjk0ZWNiOWZhZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGVjYzE1M2JmMTdjYmMzM2YxNzJjMWNiNjg1NDUzZmIzZjIzZTNkMjkxNWQ4OTM3M2RhNDgzYzdkMjgyYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjFhZDYyYmQ5OWFjZTYzZjViNjQ0Y2E1NTQ2NjQwMDQ4ZGM4OTlhY2Y4MmQ4NDAyMzJhMTM2MzY3NWZmNjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23fe290246a3411aaad287c84dbf4f19",
+      "statement": "mautic_create_campaign_draft requires the campaign:campaigns:create permission and at least one segment as the campaign source; it creates the campaign unpublished and puts the segment source node on the builder canvas. mautic_update_campaign_draft refuses any published campaign and replaces the source segments when segmentIds is given.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/WriteTools.php#L286-L360",
+          "version": "repo-lines-v1:sha256:e73bbf2130bc53490ec29c481a08a9fd975c996ea0b82ecd07e56ee4a48e75a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MDc4ZDUxNTZmY2RlZjg5ZjEwMTBhMDdhYTU1OTNkNTMwNTVkM2MyNzJmODdiODdkZTI4MGZmMWM2MjE4ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNTkzYjRkYjRkNTZmYTgyMWY4ZDE3NzZjZjY4NTllN2VhZjZkYzBiMTQ3N2JjY2UxNTVjYjZiOTY0ODY5MzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_784786e241bb4a33bd85f315946ff67b",
+      "statement": "mautic_get_campaign returns the flow via CampaignFlowBuilder::currentSteps in the format mautic_set_campaign_steps accepts (numeric keys are Mautic event IDs) plus per-step executed/scheduled contact counts, and the write tools strip kind and contacts from those steps before rebuilding, so the round trip changes nothing (pinned by tests/functional/core.sh).",
+      "evidence": [
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L114-L148",
+          "version": "repo-lines-v1:sha256:8720db0e1e021f27b3b79e676e27d85047be738ad9dd92b89241ffd6d5276924:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTkwOWEwNmQzOTgyNDBjZDcyM2IyN2ZlMjA5MWQwYWNmOTllNGUwZmJlMWQzYzExOTEwNmUwOTRlNTczYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDg3ZDljY2Y0ZmQzNTI3NjFjZDJjZmZkNWI5NWFjZWY3YTcxZjk2MjYxNTM3NGIwMDc5OGNkNTkyOGU2NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMGFlNmYxNmU0MmUxYmJkNGY5MWJkZWRjMzg2NThkMDc4MzNhMzZhMTMyNDhmNTdmZTBlYjczOWE1MWYyOTUifQ"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L355-L371",
+          "version": "repo-lines-v1:sha256:9456da28bddc234da4e9449a047510c081cc838a1c4285fbb7ffa1fa1a12c8a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0Y2JiY2Q1YTA0NGM3ZDRjMTRjOTcyYmE5OGE0ZmE4ZDFhZjMzZTI5ZWVlOWU5ODIzZWFhNjA5ZmRhNTg3MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1MzFmZmM1OTNmNGM3ZGVmYmI5MGZiZDUzMTJhMTA1MmJmNmVlMTA2ZmQ3Y2I1YWI2MWUyYTFmY2IxYTcyOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiZDllM2E0YTg0ZmZlNTk2OGE2MTcwMzc1NTRiMmYyNGRhY2ZmNzU5YTU2YTZiOGY0MGE0MGNjNWNkZGIzNjQifQ"
+        },
+        {
+          "resource": "repo://Tools/WriteTools.php#L494-L508",
+          "version": "repo-lines-v1:sha256:99d5b77058b9947fa967313b19e073bdcbc3c1b27597c20d70b916397f0a46d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYjY5ZjQ1YjIyNTRlY2VjNzZlZGM5ZTBmOTNjYjNjNjgxNDc2MDhjODU4MWNjNDAyNTc5YmEwZjU3YWJlYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZThlZTJjMDZkZTIxNDEzZjRhN2Q5NTgzOTgzNjRmY2ZlZWYxY2NlMmY1NGEyOTg1OTE3NTI1NjY2MTllMTEifQ"
+        },
+        {
+          "resource": "repo://tests/functional/core.sh#L103-L105",
+          "version": "repo-lines-v1:sha256:19640c4bb634422eafb51610fa56f1f14bc45901c44d340a4adab9ae6b680607:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmYTcxYjQzZDJmZWIyZjFkMzc4YzRlNGIzNThlNmY2OTA2ODlmNmRiMDE5ZmVmZmM3ZTRjODZjODY3ZGMwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY3NmFmN2M5ZDU4ZDcwNTMxOWYzNDU2ODAxNjE2NjQ5ZmEyOTM1MDc3ZDlmOTQ0ODlkM2RkNzJmNzI4M2YwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGY3ZTMzNGRmNjM1ZTUxY2QxMDA3NzNhZWQ0NWI5OTQzYTZjMWI4OWM4ZmQ2OTU0N2ZhYTM5OWVmOWIzYzcxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYwMDQ3OGM2MTQ0YjdlYmYxM2I2MjU2ZWY2MmJlOWIxMWQ4MGExN2ViYThjZDdkOGU5N2E2ZGFlNmY0YTBmZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f93201b083c4b64b9c3e0c09b00ae80",
+      "statement": "mautic_campaign_step_types (read tier, Tools/ReadTools.php) lists available step types grouped into actions/decisions/conditions from Mautic's event collector (so plugin-provided types appear) and, with a type argument, describes that type's properties, allowed_after kinds and yes/no paths; the property descriptions and step form error messages are produced by Service/FormDescriber, which CampaignFlowBuilder also uses when reporting invalid steps.",
+      "evidence": [
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L748-L752",
+          "version": "repo-lines-v1:sha256:27c9138850f486ae2d9806970922963689a4d62729f3e71011d1d215ba1b7e3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTBlZDJlNWU0Y2ZiYTRhNWYyZDZmZDcwNjgxMTMxYjM1MDdiYjQ0ZGJkMTYxNzI4YWEyYzBjYTNjN2NjNDBhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjg3YWEwNGRlZmIwZDhjYmQ2NjUwMzY0NThiMTNkYjQ0Mzg3MjkxYzA1YWNiYThkNjJkZTRlMjRjNjZhZTU0NSJ9"
+        },
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L94-L107",
+          "version": "repo-lines-v1:sha256:f589da0f618dc9d567bf5f0808e0a6e89b3a4d61f37711f3af6af43c26b90788:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNWE0NzQ2MWMzOWJiYWZlNGU2ZTk2OTNlNTgwZjU0MmZlZTMwMTVhZmIyMGY1NWM3YTQ5YmM5ZWJlOGE0OGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyYTg4ODI3ZWIzOTZlZjFkODEwMmMzMTY0YjhjOWJhZGViNzE0NmE5YWQwZjllNGVlMDlkNTI2YzNiNjNiOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMzdjOWQ0MjZlYTA2NjhjYTQwOWI2NmE3MGNlMTI1ZWVmODNkMjcwMzc2MTcxYTMxYzIxY2MzMzdkMmY0MTAifQ"
+        },
+        {
+          "resource": "repo://Service/FormDescriber.php#L14-L74",
+          "version": "repo-lines-v1:sha256:68f1734023456d1f8f8988bccd6e28bf0c52825220226d55810de2ded209dd63:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkM2Y1NjFhMzgxYjBhZjFjZDk2OWZmYWRkMjFhOTk3ZjEzNDcxNTQ2N2YzYzBmYjZhZTUxYTYxYzBhYjdiYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YTdkZTkyNDczODBiMDc4ZDBlZTlhNTA1YTdlYzJhYjY1ZjJkZjMyZTVlYWViZjI1ZGY4YWFkNzczNmY3MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L378-L400",
+          "version": "repo-lines-v1:sha256:7d0e082342fccc69225f563172d8e5b94e66ff1e327c4746fdb8ec026d473583:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZDY2NjdkYjZkN2E3OWU3YjQ1OTFjZTMyMDliMzM3Yjg0NzM3M2RmZjUyZTZjNGM1MDQ4MzQ5MWJiZjdmYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZjBmZDkyZTQ3MmQ1ODk0NWYyMjgzOTUwY2U2YzI1YmM2NjM1Yjc3ZDkyYThlODQ4Nzg4ZmEyYjQ1NzY4MmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6fd86f90013b41c9b699d6d3833e73fd",
+      "statement": "CampaignFlowBuilder accepts tag names in lead_tag property fields: it resolves names to existing tag IDs for the step form, creates missing tags on a real save, and in a dry run reports the missing tags as tags_to_create; reading a step maps stored tag values back to names.",
+      "evidence": [
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L272-L276",
+          "version": "repo-lines-v1:sha256:c35ccc6670c4805c3c8892a9578104b84ef66cdce56605fb75aed8a6247f8b37:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkyNDg3OGZlNTYxMWNmNGI0MDVlNzQyYWI3MjE4NzU0ZmJkOTk0MzZlMTJlM2Q3ZTg2MjcyYTI4MDcyMGU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDQ0NzM0YzcxYmYxM2QzZDQ5NmU4ZWY1YmM2NDViOThlODBkMzVkMWJiMmIxNGIyNzE0NWJiOWE4OTVlNTE2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWIwNzUzMDhkZWI0NmNhN2JhNmQ5ZTRhZTk5OWFmZjE5Mjc1ZDhkOTcxZGQzNDY0MjMxNzQ1ZmZiYWQ1NjY4YyJ9"
+        },
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L369-L451",
+          "version": "repo-lines-v1:sha256:2e06e48fc84dd6ee8a5f90d224a9fd13a75ebefabac3e14a61fdb4c54ce80651:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlOWE3ZWJkNzdkYzhiM2FhNmZlZjk0YjkwZjljYjQxNGRhZThlYjVlOWE4ODUzY2Q2MDRhOTY0YTk3MjUwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzNTdhZGIwNDI4YzNkYWE2OTFkODY3MjRlMmQzYjFiYTQyMzIyYjFlYzJjNDM0NTI4NjEwYWI1ZDc3M2M4YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzIyN2JmMDNmOWI3OGNiNzEzZDBhMDdlZWY0Mjg2ZDczNjlmOTViMzllNzk0MDE1YmQxOTA4YWVkZmI2MGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4740810eca5d4286b24040194eb145ae",
+      "statement": "CampaignFlowBuilder::checkConnection enforces Mautic's campaign-builder connection rules: a step type's connectionRestrictions can forbid being a first step or being followed after certain kinds, a decision cannot directly follow a decision, path is required after a decision/condition and forbidden elsewhere, and the \"no\" path of a decision requires a wait; wait.at dates are interpreted in the signed-in user's timezone, else the Mautic default timezone.",
+      "evidence": [
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L618-L676",
+          "version": "repo-lines-v1:sha256:77b4f4db89cf17fd2dc77bc9113e4053c40d0e078457b872e2b3ab1b13b82392:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMzcyOTQxNDcwNzQxNGU3MjhiYTFjNTY1YjczNjU4OWEzYjQ1OWYzZGZjYjU2MTg3NDk4NTQzNTIxNzU2NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MDA1MzQzZjU5NmM2YTMzMWY0MjA4OTIzN2ViZDdmYzVlMWYwMzlhYjRjNmQyMGY0NTI4Yzc2ZmU0Mjg3N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYjNmNGIyZTVkM2JkY2RiY2JkYmQwY2M4OTIzMDUzNGFlNjM1YzM4MzEyNThiMDk3ODM1NGVhMzMzNTA1ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYmI2MzI3YjgyMTU5MTM5MzFhZTMzMzA4MjU3ZTA3MTU1OWEwZDFiNjcwMzA2NWEyODM4ZjEyZTAyMzA2ODIifQ"
+        },
+        {
+          "resource": "repo://Service/CampaignFlowBuilder.php#L715-L728",
+          "version": "repo-lines-v1:sha256:d29c235922cd089955ff66762409a8e16c5337a07d4c0d4f5fa3b50c3bb441fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YzI0MWY1NzA3YTc5OGFkYWQzYjE3M2Y1YzMxYTNhMjM3MmUxZDI4MzNlMDNlZTIwNjVmY2U4NTIzMTM1ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMjg1Y2QyZTVkMjM0YzljZWQxY2FjNGE4ODk3M2U5MzUzYjI4NzIxOGE5NmQ2ZWUzMDY2YmFiYzEwN2YxZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNGYyYzczNmZlZWVhY2RjNzdmZDVhMzhlOWY2Y2M2MDRhNzBmNDljZTkyOTgzMzhjZjNiMTg3MjdiNDRmNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjOGFiZWZkZDFiNTAwZGIxMjhjZjQzMTgyNWU1MjNlNzM2NmJjNWU2YmM4ZjU3NmJjNTEyYTAwOTNkNjE4MzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_98a580ffe0254d999b684f5f95b7c0ce",
+      "statement": "tests/functional/core.sh is the focused end-to-end coverage of the campaign flow tools: it saves a welcome-email flow with a yes/no decision and verified stored events and canvas, rejects flows missing the required wait or with an un-followable first step while asserting rejected flows leave the saved flow untouched, runs the campaign through mautic:campaigns:trigger, then verifies that a token without mcp:campaigns:live is locked (dry run reports save_allowed=false), the get_campaign->set_campaign_steps round trip changes nothing, updating a wait on a running campaign keeps the step ID and reports live_effects, moving a step is refused, removal needs confirmation and redirects waiting contacts, and intellectit_mcp_live_campaign_edits=false locks running campaigns even with the scope.",
+      "evidence": [
+        {
+          "resource": "repo://tests/functional/core.sh#L63-L128",
+          "version": "repo-lines-v1:sha256:43d81d67c87c5a39253ab1f2e8f2538ae4bb3f3027732cb71c9ec182ea175acd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZmQ4OGUyOWVkNTFiZjc4Y2ZhZWUwZjg1MzFlMDVhOWQ5ZmFjMjhjMGQxZTg1YjY3YzI4NzU2ODJiNzQ4NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZWM4YWUyYmVkZDE1ZDUzZDcwNjBjNTk2ZjZmY2Y1YzMwYjRiMGVhZjVkMGVlODc4MDI0YzcxZmUzNWVhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4YzkxOTU5NTJkZmRlNDQ2YzM3YmNjYjJkNWYxYjdiNjAwNTg5ZWEyYzc2MTNhMDY3NWFjZDUwZjZhMjI1MDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NTJiZGFmNWUzMjRhODFlMjNkYzQ3Y2Q4ODE2OGY3MzYwNDkyYWRmMDU2MDM1NTE5OTJlZGRmMjY1YzEwZDEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-15T17:29:21.312Z"
   }
 }

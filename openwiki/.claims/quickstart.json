@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b8e8a3e9d3bbc01df2450b9c42c628974c5ac154bb67bde5b45bc1a5b6bf9e89",
+  "pageVersion": "sha256:96f0209e5b0dafd02d9953ffb9979787cbc813fa3e5950369a4fba381de191d2",
   "claims": [
     {
       "id": "claim_f2d6683536d3473b89c97d0f5ede6de9",
@@ -11,10 +11,82 @@
           "version": "repo-lines-v1:sha256:0d021b87cda419cefede734e509ac6685b52834fc6b8bc0027673cc95b18c28d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZmZjE0N2I2NmE4YmUxNDljNTU5ZmY4ZDQ0OGUyNDk0MGRhYTQ5Y2I1YTA2NTVhMjkzY2I2M2Q5NzhkMDQ1YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzdhNTZiZGI0Nzg2YzQxMTViYTM0MDZiMmRkYjM4OGNkNzU1MGJhYzdjMDRiM2JkNzk5ZTA2OGY0ZmIwZjIyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_ae1ba2e4fc404bf797eac187f107997e",
+      "statement": "The repository ships two independent MCP deployment surfaces: the PHP plugin bundle (IntellectItMcpBundle serving Mautic at /mcp) and the standalone Node package in standalone/, which proxies the Mautic REST API over a stateless Streamable HTTP MCP endpoint with thirteen read-only tools, per-call credentials and no stored sessions.",
+      "evidence": [
+        {
+          "resource": "repo://IntellectItMcpBundle.php#L9-L11",
+          "version": "repo-lines-v1:sha256:0d021b87cda419cefede734e509ac6685b52834fc6b8bc0027673cc95b18c28d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZmZjE0N2I2NmE4YmUxNDljNTU5ZmY4ZDQ0OGUyNDk0MGRhYTQ5Y2I1YTA2NTVhMjkzY2I2M2Q5NzhkMDQ1YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzdhNTZiZGI0Nzg2YzQxMTViYTM0MDZiMmRkYjM4OGNkNzU1MGJhYzdjMDRiM2JkNzk5ZTA2OGY0ZmIwZjIyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://standalone/README.md#L3-L3",
+          "version": "repo-lines-v1:sha256:9a7c41c7063964368b5908e4f9ada276068601295a76917bccbe7d68904c5a80:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE3YzQxYzcwNjM5NjQzNjhiNTkwOGU0ZjlhZGEyNzYwNjg2MDEyOTVhNzY5MTdiY2NiZTdkNjg5MDRjNWE4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE3YzQxYzcwNjM5NjQzNjhiNTkwOGU0ZjlhZGEyNzYwNjg2MDEyOTVhNzY5MTdiY2NiZTdkNjg5MDRjNWE4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWIwM2YzZjMwNzdjYTk1NDlmZjE4Y2NiNzhlMjMzMzkxMWFkZTY5M2RhZjYwNzliYWVmOTU4NzM2MDYyYWIwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmU1YTVjYzE2ZTEyZThlN2RmMmViMWY2MmVjZTI1ZThiOTQ1ZGNmMzZhYzcxM2M3MTFjMGIzNTg3MzE4NmM5OSJ9"
+        },
+        {
+          "resource": "repo://standalone/server.js#L194-L221",
+          "version": "repo-lines-v1:sha256:8bcccf3eeb6554abefc47f92deafb8dd39f52f7ac9312d212779d765eb76f3ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZjZkMzhlY2ZjMWE0MTAzZjk1Mjk3NGUyMjk1ZTM2ODYwMDE2MGU5OGMwM2E1ZTNhMmViZmViMWFiZThiNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMmFlNWZjMGFkMzJkOTI0OWQxODBhMTIyMDk0N2NmYzE0MWVhZDAyZDExMzU2ZDY1MWQxMGFiYjU4MmJlNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59f927c9ca7f4fd6baf27f10161e4ead",
+      "statement": "The standalone bridge registers exactly thirteen tools: twelve generated from a resources table (search/list and get-by-ID for contacts, companies, segments, emails, campaigns and forms) plus one hand-written comparison tool, mautic_compare_email_counters; all are read-only-annotated and prefixed mautic_.",
+      "evidence": [
+        {
+          "resource": "repo://standalone/server.js#L108-L140",
+          "version": "repo-lines-v1:sha256:38af354d1b5d7b5149e039ecb452033cae7e4769787ef2b47857417cd1d18d85:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NjM3NjQyNDMyYTdhMWQyMzM4NDgyOWJmNGU0OGMyNzE1MDRhZTI3MjhjYzQyMThhYTIzNzhjMjMzMmQwNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3NjQzMTg4MTY3NjQxOWM1ZWZmMTNjMGY4NzE2Nzc2NTkyNjk1NTc2ZjFiZTRiYzhmMzQ2MDg2NzI5ZDc3ZTUifQ"
+        },
+        {
+          "resource": "repo://standalone/server.js#L142-L188",
+          "version": "repo-lines-v1:sha256:6f01b006caeacc4f6ddea220f9c9c25868649e32b9a3df7966af19964be0e6ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0N2I5N2E3NWQ3ODliYjkwN2VmODQ5MGY1ZGFiZDkxNWY3OGFiZWRkYzI3MmFhYTNlZjdhMzk5YTdmMjJjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNjQ4YmMyYWEyODlkNmM2YzcwZmQ2ZjIxMmY1OGQwMDU5YmYzMjUzMWU0YTQ1M2RlNzc2NjMyOTZmZDE1MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyZDk2ZTFlOTJjZTZhYjI0YzExNjExZTg3MDhhZDk3NTVhODVkOGE2ZGFjZmQ5Mjg0MDMyMWU3NzYxZmNiYjEifQ"
+        },
+        {
+          "resource": "repo://standalone/server.js#L9-L16",
+          "version": "repo-lines-v1:sha256:23e75cfef7cff4f83d57cfcdc8ba7069180cbf792410c9495d933e6a07ebf082:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI4NWViMWJjYmIzN2YyMDQ3ZjYzOTQ1ZDAyYTM3YTRkZjYyODhkOTI5MmM5ZTY0ZDc2ZTc2YzY4YzVlNzMzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZjZGI2ZWViZDA3ZTlkZDk0YTMxZTBlYzRmYzJlYWNlZmMwNjUzOGQyNzYyNWRlYTE1Yzk4YjUyNzY1MDNhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk4M2M4M2MzYzM1OWMwYjU5OGI0NDg5MDQyN2UyNGJjMzFiZTQ5YTE0YmNmMjAwMzI1OWM2NGZkYTIzMjcxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ3ZWZiNWQyOGY1ZjBhMmNlYzU0MTI2ZTlkYTdhZWRiM2Q0YzU2Njc4YjdhYjdmZDFjZTFkYmRkYTM0MTc0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bad612db160c41ebaf2d62a7d132c950",
+      "statement": "The standalone bridge validates credentials per tool call before any outbound request and never caches or shares them: X-Mautic-Authorization is used as-is, while X-Mautic-Public-Key plus X-Mautic-Secret-Key trigger an uncached OAuth client-credentials exchange (POST /oauth/v2/token) whose access token is used for a single Bearer-authenticated REST GET; missing, partial or mixed credentials fail locally without reaching Mautic, and the transport Authorization header is ignored.",
+      "evidence": [
+        {
+          "resource": "repo://standalone/README.md#L44-L46",
+          "version": "repo-lines-v1:sha256:360c6b7fc910b5eecbdec1ce9c2e3e1b3cb96fda98c260bb9735f1823ae215c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2RmYTJkMGQxMDEzMGE2YzVjOGE2ZTc2MDMxYTI1MjQ5YTJkYzRlYjQ4MmI2YmZiNjcxYTRlMjZhNGRlNzAwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFiOGRhYTdkYzI1ZDEzYTdjY2VlMTdmNDliZGQ5OGRlMTY2ODJkNmJhODI3Zjc3YTE3NDQxZTllMmYwY2Y2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzVmNTU2ZDE0MTYyNjE2YTRiOTI2NjkyOTVjZDE2ZTkyYTM5Y2MzOGQ4OWQ2ZDgyNWI5ODQzYzgyM2E4YTJkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDdlYzM0MDUzOGIzODhkMWUxZmUzNDk2ZGE1MmVjNTQwMWFmMmE5NmM0Zjc4ZThhY2ZlYWFmNWZlMjIzZjQwMCJ9"
+        },
+        {
+          "resource": "repo://standalone/server.js#L197-L203",
+          "version": "repo-lines-v1:sha256:e0c689636e0ae3702095a595cdc5cb334280157cf55dd68f5bd978f3634ec36c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBlOWQ1YmQyOGIwNTZiM2M3YzkxMWUzMGQwYzIyMWU2ZWY0ZjM3Y2VkMGJiYzM1ZjY3MWYzODQxOTc4YjExOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZhMzQzMGRmNGI1YjJkZGViNjc4NmIwMDZkYmQ2NDk0N2Y4ZDQ1NDQ0ZTM4MmJjODMxNzc0Zjc4NTBhYjc1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjdlZWY0ZTlhN2Y4ZTgzN2I3YzUwNmQ5ZWQyYmE4ZWZlZjY4NDRhYmNmYTIxYTg4NjJiY2JkOWUzYmUyNTYwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY2NjgwYTRjMWMyNmEzMWViMmUyMjczZGJmMjE5NDQwZDZiMThmOWIwN2NjNzRhYTk5NjgzYTVmNWJhOTE4MiJ9"
+        },
+        {
+          "resource": "repo://standalone/server.js#L61-L107",
+          "version": "repo-lines-v1:sha256:4b35ddc14843b3767c55f3ed8ab2e06d4903528145ca32f5705f27ca79e26398:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwYWQ1ZTkxMGY2MDFiMmIwYWY0YTc4MWQxMzJlMDEyMDEwMzQxNjBjYTcyYWE3YzRmZjY2ZmY4MDY0ZGVkZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMGFjNTU0YWRkYzI4NDQ3MDU0YjZiMjNhYmE4OGJjZWIxMTFjMjc2ZjVmZWI4MWVjMWYyZTBkMDE1Y2UzMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYWI2YzMwOTY5NDBlY2ZlZGYzNWQwYmNmOTFjMGVkMDkzOWE5MWYxZmRkYTFiMTBlNTQ2NmJjYmQzMmJkOTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cde8be155d434313bbed52bc748343c5",
+      "statement": "The standalone bridge enforces deployment constraints in code: MAUTIC_ORIGIN must be a bare HTTPS origin without credentials, requests carrying an Origin header are rejected with HTTP 403, non-POST /mcp requests get 405, GET /health checks only the process, upstream calls are GET-only with redirects refused under a 15-second abort window, and responses are projected summaries (strings truncated to 256 characters) rather than raw Mautic payloads.",
+      "evidence": [
+        {
+          "resource": "repo://standalone/README.md#L5-L5",
+          "version": "repo-lines-v1:sha256:4c61a65540240a1c015787fd95df6dc049f122ab8ea276048e30ece6b734ef01:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM2MWE2NTU0MDI0MGExYzAxNTc4N2ZkOTVkZjZkYzA0OWYxMjJhYjhlYTI3NjA0OGUzMGVjZTZiNzM0ZWYwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM2MWE2NTU0MDI0MGExYzAxNTc4N2ZkOTVkZjZkYzA0OWYxMjJhYjhlYTI3NjA0OGUzMGVjZTZiNzM0ZWYwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGVjZWM5YjZlNDgwZWVlM2FmYmE5ZTc5ZTg5ZTNhZjY1OTk1YmU2Y2MxMTc3N2EwMGJhZTk0NmNlY2IyMDgxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY4OGNjNWY2MWJkNjYwODYwNzU5NWFlNTg0MjM1MmYwOTM3ZGVhNDMwNjc3MDJhMTU5NjlkN2FjYWJkZjViNyJ9"
+        },
+        {
+          "resource": "repo://standalone/server.js#L191-L221",
+          "version": "repo-lines-v1:sha256:1941b31a7283010254b689c10063c3507a6ca0bff64a83eb787b91aa0f4b2b10:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5Y2I3NzJkNzZkM2ZkMjJiODEwNWNmZTM2MWQ4ZGNmNThiZTFhZWNmOTYyYTQ0ODk5YjRhYWYwYjQ4NjdmOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhZGVhMzMwNTM5YTAxYWJlZTY2NjE0YTU5NGQzZTBhOTdjZjE2YWQ3YWFiZTgwYTU2MDExOTdlNDUyY2JmMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://standalone/server.js#L36-L44",
+          "version": "repo-lines-v1:sha256:ee9a6db2a9b3520826bfc98e5cd2daa31a794fa69efa15f081aef6e5400b0116:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDY0Nzg3YmE3MWNiMjkzYWNhZmZjMjIzZjI1MDgxY2Q2MzU1OTYyMjNjMTAxYTBkOGMyOWViMTZiZTE3NTdjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3YTFmOTU4NGI5MWZmMDUzYjFkOTYwMTI2NzQ4OWU5ZWVjMTRiZGJiYjdiOWI4MTRmYmExM2EyODRmZTY2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWY1MWNhZmFhNjM0ZTliZjIxNmM1YjNjZDE1ZmRkMTEyZDk0OTE2NjdhMGQ3NTg1OWI4YWU0NzI4ZjFiZDZkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdkYTVhNWMwMjM3ZGQ4ZGE2ODU4NzZhYmM0ZTA0MTc4ZTkzMjNjMWFlNzk1NWZjZTk4YWI2MGUyZTY3YzVmZSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-17T00:16:34.909Z"
+    "at": "2026-12-15T17:29:21.312Z"
   }
 }

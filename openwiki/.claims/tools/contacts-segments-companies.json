@@ -1,14 +1,26 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:31b434197d9a4a605adbc241c935b1fea5f3a50d9b240fdd994ad161aa86e6f2",
+  "pageVersion": "sha256:2c1d7f1a6004c301a14b96bc2409aff0160901700f4ef154bb785af8c81b8cfa",
   "claims": [
     {
       "id": "claim_de7312be65f445419de580bd62f197f2",
-      "statement": "List tools cap the effective limit at min(max(1, limit), intellectit_mcp_page_limit) and force own-items filtering when the user cannot view others' items (contacts: owner, or creator when ownerless).",
+      "statement": "ReadTools::list caps the effective limit at min(max(1, limit), intellectit_mcp_page_limit) (default 50) and forces own-items filtering when the user cannot view others' items: for contacts, owner, or creator when there is no owner; for other objects, creator. Company search, contact activity and the engagement report do not use this cap.",
       "evidence": [
         {
-          "resource": "repo://Tools/ReadTools.php#L330-L350",
-          "version": "repo-lines-v1:sha256:cad634485ef9a17fe4b4d2c983c65744b48f90461a69307c436dde28e4c7eeed:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNzNiMmI4ZDYwNDVmNmJhZDEwNjg4NDFhZTU1YzQwYWMwMDA4ODYyZjI5ZDYyZmFhNTE0ZWY1ZDM2NzU2MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiOGRlZWY3YmZmNmUwYjg1NzM1Y2Y0MjkzMGJiY2QxMzYwNWIwODMzOTRhYjk5N2M2NjdmMzYxZGIyMDg0NTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOTFkODM1N2NhM2UyNjcyMTc4N2U3ZDQ4MWE5ZjUzNmM4NGQ4YmY3ZTY5NjkyODJlZjg1MzRlOTQxNGE4ZjcifQ"
+          "resource": "repo://Config/config.php#L56-L57",
+          "version": "repo-lines-v1:sha256:abd11abf86cdd972aaeab2ef3f4f4cca6f5eafde52ffaa46a91c2d5614c77f89:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY2ZTNmNzlhZGI5NjlmODRlNzMyZmJkMDA1MDQxOGNhM2Y4ODA3NWU2N2M0NGI5ZWViMjY3NTQwNzhjZjNlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRlZTdkMDUxOGM2YmE2YTBlZWRjMTAzMTY4NzZjZTBmZjdlYTE5NmYxZjg5Zjg3MDBhNDdhNzYxYWExNzk1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWExODFmNzM1MzBhZWFiMTg1OTBmZWZkNzU5YTA2NzZhY2IwMDgxNWZmNTFhYTQ2ZWFmMzg2NDZhN2RlOWM4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk0NzM4NGU3YjUwOGIwYWM1M2M3OTJlMmViMjYyZjAwNTQyYjc3YTA2NTI4ZDNiMWQ4ZjdjMmU2NDJjNjI0YiJ9"
+        },
+        {
+          "resource": "repo://Tools/CompanyTools.php#L65-L80",
+          "version": "repo-lines-v1:sha256:8404d11d4ac72623de9ba5707c01a0766395d05faa604cb3c4d5cb22149983de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NWIwMmRjMDIwNjA0OTAxMjFiNDMwOGE2ZDIwYjY2ZGQ0ZTdjNmMwNDU1YjI3MWI3MDA2MDM1MGUzNzNhZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2EwM2E2Zjg3NTA0NmNmYTI4NTdhNTc5ZDg1NzRmMzM0MWYzOGU4NjVkOGEzMTBjNTEyNWJhNjM0NTRlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiZDc1MjNiMjhkMzE4MDllZWJlYTMxMzhkMDNiMDcwMmRkMTkyNzA5NTg0MWVjZmE2MjdlYzcxNjYyNWI5NzgifQ"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L104-L104",
+          "version": "repo-lines-v1:sha256:b79b3c4a0494b8d7c7757345439dc53fe9d23c6bd93df88c0a447d852878d567:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc5YjNjNGEwNDk0YjhkN2M3NzU3MzQ1NDM5ZGM1M2ZlOWQyM2M2YmQ5M2RmODhjMGE0NDdkODUyODc4ZDU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc5YjNjNGEwNDk0YjhkN2M3NzU3MzQ1NDM5ZGM1M2ZlOWQyM2M2YmQ5M2RmODhjMGE0NDdkODUyODc4ZDU2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA5ZmU5ZGQ5NzIxNjVkOTllMmYyMzNkNThjZjM1MGZlYzdhYjcyNWJmNTAzN2I5ZTU4NjcxMDI5ZTU4NGJmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjJiZDMwMWRlOTY1YmE4OGExNDYzZDRiZmY2ODc3Y2QzNWEzMmY5ODYwZDExYjY3ZWI4ZWMzZGJjYjIwNjM3MyJ9"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L411-L450",
+          "version": "repo-lines-v1:sha256:2fb42ef955c18e15b75953a9a7b087450c7009b3b73b29d2d849540e86c46927:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYmY0ODQ2MTlkYTY5YzQ0Yjc1NWVhM2RkZjM1NDM2NjZlZmNmNjJjMzk4NWZmMWRkOTI4M2U4Mjk4ZTNhMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5YTY4YmMyYzJiMzI3NjA4NGI3ZjAxZDAyY2Y2NDRkODgzYTI3ODNjOGQxMDdiOTcwYWEwNmVhNzcwMzE3NGIifQ"
         }
       ]
     },
@@ -17,11 +29,11 @@
       "statement": "Contact upsert handles up to 100 contacts per call; unsubscribe=true is add-only Do Not Contact handling, and points/stage fields are blocked when their tool group is hidden.",
       "evidence": [
         {
-          "resource": "repo://Tools/ContactTools.php#L170-L211",
+          "resource": "repo://Tools/ContactTools.php#L171-L212",
           "version": "repo-lines-v1:sha256:ca033ebd2f39eb6fd5559a9ea13bc008cc56897686e4758dc0fcfde99ee402b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3Y2ViMDQ0OWRmNjNjNDhjZDQ0NzkwZDcyYzM1ZGZmYzUxYTNiN2YyNWEwNWVlYTMzMzg3NGRhOTIyMWIwOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzNTJmZGU2MDU3YTIzYTgxNTU3NzFiNjY5M2JmYjkyMWQyYzczODhhMzUwNjhmOTNmNjhmZDJhYzU1M2IzNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMjJiMmFmYTdlNmMxNjhlYTk0MzZjOWM2YTBmYmExNmNhNjI5OTBhZGI4Yjc2OTJmN2I4N2RkNDU3ODY4NWUifQ"
         },
         {
-          "resource": "repo://Tools/ContactTools.php#L63-L63",
+          "resource": "repo://Tools/ContactTools.php#L64-L64",
           "version": "repo-lines-v1:sha256:880aa7790adc05e81f16627ef39cb9ad580bc5be431703be5f6ef70b5b11870a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODgwYWE3NzkwYWRjMDVlODFmMTY2MjdlZjM5Y2I5YWQ1ODBiYzViZTQzMTcwM2JlNWY2ZWY3MGI1YjExODcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODgwYWE3NzkwYWRjMDVlODFmMTY2MjdlZjM5Y2I5YWQ1ODBiYzViZTQzMTcwM2JlNWY2ZWY3MGI1YjExODcwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBjYzUwNDgxODc1YTA3ZWI0ZjZiOGVhN2U3M2Y2ZjJiNTAyNzk1ZmMyZjZmNWU3MmNiMmU3NWUwYWE3YjEyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjdiOTE4MmMwZTFlNmY0YTQ3OTU5MjgyMzcyYjRlNjZkNGZmMWE1ZDdjYjYxMzg2NzliOTk0NWFiNjI3ODc1NSJ9"
         }
       ]
@@ -75,11 +87,11 @@
       "statement": "Company tools handle up to 100 items per call.",
       "evidence": [
         {
-          "resource": "repo://Tools/CompanyTools.php#L121-L130",
+          "resource": "repo://Tools/CompanyTools.php#L122-L131",
           "version": "repo-lines-v1:sha256:8af18d7941ff11084f5b33c3b5ea956da62c8dc5e87f251de855af0eb946e2c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNWYwODAyNTAxZjYxNDg1YjQ2NzdmZTY5ZDdmNzg5YjE4OTgwZGI3MDA2MjM5ZWI0OTM4NmU2Y2JiMmYxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTNhYWE0MTUxMTU4N2YwOTZlZjllZmY5YjNmZGQ3Y2YzNmEwZGExNDk0Yjg0ZmYwZWFmYjRiNTIwNWM5YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3ODFkNmRiZjA1ODEwOTQ3ZTIwYmMxZmRkMjFmNzUxMDA2NmIzN2EyMGQ4ODc5NDI1NmJlMDQ3NWI0NjA1YjIifQ"
         },
         {
-          "resource": "repo://Tools/CompanyTools.php#L42-L42",
+          "resource": "repo://Tools/CompanyTools.php#L43-L43",
           "version": "repo-lines-v1:sha256:58298320aa8b919d67f2ec50f0d9f879f5bc694522dc7ce6776f67fde178972e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgyOTgzMjBhYThiOTE5ZDY3ZjJlYzUwZjBkOWY4NzlmNWJjNjk0NTIyZGM3Y2U2Nzc2ZjY3ZmRlMTc4OTcyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgyOTgzMjBhYThiOTE5ZDY3ZjJlYzUwZjBkOWY4NzlmNWJjNjk0NTIyZGM3Y2U2Nzc2ZjY3ZmRlMTc4OTcyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM0YzIyODI1ZGY3OGViMTRkN2VjNjVkMjk5ZmIzNTE1ZmNlODJhNmY1YTkzNzUzYmQ5YjYxNjA0MzZiYzQ5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGVjZDc4N2I1NWZkMjZmZDQ0YTRhMzRlOWY0Njc4NWM0MzM3MWE4ODIzZGYwMDk0OGI3MjAxYmFjYjhlOWIwNCJ9"
         }
       ]
@@ -89,7 +101,7 @@
       "statement": "mautic_upsert_contacts fails a row whose unique identifiers match more than one existing contact, in dry runs and writes.",
       "evidence": [
         {
-          "resource": "repo://Tools/ContactTools.php#L475-L511",
+          "resource": "repo://Tools/ContactTools.php#L476-L512",
           "version": "repo-lines-v1:sha256:1069e7678917e20e2500c35b9b8df95434468c9e2d84048467e1ad57ebf960c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNDBhZGQyNmU5OGEyMjAyYmZjMjM4N2JjMjU2NGRiZTIwZTAxNDkzOGRiOTdhZDg4YTFiN2JhMDE1YTExNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZmNlMWQ4NjVlYWU0YTgzM2UwZjA4NWQ2ZTRmMmFjOTQ3NThmYTA0NGYwNzY2MTViYjk5ZmVlZmEwMzJiZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZWI3YTNhOTczMjQxZTlhNDMxNDc5MmE1MDlmOGMyZDUyODVlYzEzMjVmZDYxNjEzOWQwMzViYTA3MTJjYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
         }
       ]
@@ -103,10 +115,132 @@
           "version": "repo-lines-v1:sha256:ec472e6f566d379043aac26f173f014598d75837f7faabcaeb3354ce12e10c0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NzhhMDdmNWU3MGFhMjU1NTZlYTAwYWVkZmVhNGRmOWVmOTllZTg2ZDI3NDI3NWUwM2I3ZTk3YjRmY2FkNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5ZjE0MjE5ZTU4ODQyZjFiNGMyYjg2YmE5Njg4YTgxZWIzNjAwNDI4OTYwNDRiZDFjMzcxYzc3MWEzYWQ1NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYjA1YWEwYmFjNTgxZjUzY2U1YzA0YTU1MzU5M2Y2NDMxODY4YWU5ZjFhODFhYmYwMjQyYTlmMWRiNDQyMzQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b796d08efca74176b5d968b8ac8247c4",
+      "statement": "mautic_search_contacts accepts the Mautic search expressions email_sent:<emailId> (recipients) and email_read:<emailId> (openers) to list contacts by an email's engagement; the email statistics tool and the server instructions both point to this search instead of duplicating reporting.",
+      "evidence": [
+        {
+          "resource": "repo://Service/McpServerFactory.php#L205-L205",
+          "version": "repo-lines-v1:sha256:66fe8ef26b9ec958309ffc52073076600214a441af0b45fb21e43bceff4c9028:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZmZThlZjI2YjllYzk1ODMwOWZmYzUyMDczMDc2NjAwMjE0YTQ0MWFmMGI0NWZiMjFlNDNiY2VmZjRjOTAyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZmZThlZjI2YjllYzk1ODMwOWZmYzUyMDczMDc2NjAwMjE0YTQ0MWFmMGI0NWZiMjFlNDNiY2VmZjRjOTAyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDdmYjBhY2M4NGYxZTg3OTM5MWU4MWU0ZDBhNjVhYzE5NzJiMWIyNWVlODNhMTBlMTg2YTAwOWU1ZTdmZjBmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmZhYjdkNzVhMzg4ZmJjZmU5MTcyMDdhM2IxODVjYTU2OGJjNDc2OTA5ZTljNDkyNTMzODRkMjVmZDdhZDNkZiJ9"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L296-L300",
+          "version": "repo-lines-v1:sha256:8672aea4eb2d3df765bf7c43b8372f5dbf5555ab5a6746b0b21153992bbdb1fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2QzMDhiNjFhYzM4MDdiYTY3YjdiMjk2NWQzMGZmMjI2NThhZmUyMThjNmI3M2Y2ZjI2MjY3NWMwZWJmOTdiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjc5MGJlMTFmNmI2NTRmOTk1MWZlZjQ2ZTE1YWJiMTFjYTk2YzU3YjFkNGM3MjUzNjE2YjEwN2I1YTk0MGQyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM3YTAzYTZmODc1MDQ2Y2ZhMjg1N2E1NzlkODU3NGYzMzQxZjM4ZTg2NWQ4YTMxMGM1MTI1YmE2MzQ1NGUwOSJ9"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L46-L63",
+          "version": "repo-lines-v1:sha256:9f8e97a2cc82aa52f351663b7e2bc431509c23f2a42014bb3d86ab1034bd9212:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYjJjMTc0ZDkzYmFkYjJlNGE4NjcwOTdiNjY2OGE3MGU0YjA1YmQ2MjRmNmQ0ODdlYTg0NTgyNTAyNDI4MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTRiNjIxMmYwYmZkYzY4ZjA4NWRhZWJlZjFhNGJlNzljNDA0MjgzMjFkODZjMTU5ZWJjOWM5ZDQyNWU5NzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0919ba77b3c2499caffc7ff48a74f92f",
+      "statement": "mautic_report_engagement (up to 50 email IDs) is the engagement reporting entry point in ReadTools; its reporting behaviour is documented on the engagement-reporting page rather than restated here.",
+      "evidence": [
+        {
+          "resource": "repo://Service/McpServerFactory.php#L226-L226",
+          "version": "repo-lines-v1:sha256:eb1bbe911ff756a78a2b01c3c56dd462b58bdfb659ce324f962b53b710d4ea48:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIxYmJlOTExZmY3NTZhNzhhMmIwMWMzYzU2ZGQ0NjJiNThiZGZiNjU5Y2UzMjRmOTYyYjUzYjcxMGQ0ZWE0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIxYmJlOTExZmY3NTZhNzhhMmIwMWMzYzU2ZGQ0NjJiNThiZGZiNjU5Y2UzMjRmOTYyYjUzYjcxMGQ0ZWE0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDdjZjVlNTEyN2Q2Yjg4ZTRkYmIyNGM1ZjllYWMwY2ZkNjE3ZGRlMjA4MzZjMWYxYmQ5ZDk4OGI3ZTEwNGViMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTUzN2JiMTRhMDFhNTk4Yzc4ODYzODMwZWM3NmI4YTc1ZWYwMTU5ZDU2ZWNmYmI5Zjg4OGMxNDhiNDU2ODBlZCJ9"
+        },
+        {
+          "resource": "repo://Tools/ReadTools.php#L227-L295",
+          "version": "repo-lines-v1:sha256:1816aa622071e3fcb8d825495cfeb8c6a665f500bc6f189a4804b802984706c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzhhNzkyNDlhMDIwMDAxOTAwZGRkMzc0YzZmNzJjMTJiNGUwNGJjY2U3ZmU4Zjk1NDJhMTZhYzdmNzk4YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYjRmOWE2M2FmZWM3YWM5M2Q0ZmQ0ZmMwMzdjZWE5ZWMyYzU2MGFjOTBmMTNiMWZmMTU3Y2YxOWM3N2QxYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZWZhODQ5YThlZTIxNGNhODYxODc2YWVjNzc4MDY2OWM1YjU2YmE1Nzc1YWYwYzIzNzkyM2NiMmFjN2VkNjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0779fb6bf414f70950f694e7d005859",
+      "statement": "mautic_upsert_contacts checks permissions per row (create permission for new contacts, entity edit access for existing ones), rejects duplicate emails within one call, requires an email or other filled field, and re-adds segment members previously marked manually_removed.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/ContactTools.php#L150-L180",
+          "version": "repo-lines-v1:sha256:92bfbda435f4b1f3cff7b78bbc309063aecb621aa1fa4881c2b004753f10f161:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMjUzN2JkMzkyZDAxNzkzMWRlOWQ1MjRhYjRkMWQ1Yjc4YTc1YWU2OGMwZDllOTRkNTg2NDA2ZjhjNTg2MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNTJkMGI1ZDBmYjk2ZjlkZTUxNDgwNzAyNTg1MTM0NGFlYTlhNTM3OTA0MDRlNjc2NTJhZjQzMTRiYzkzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlZjJhNmEyZTFkYmUxOWRmMjk4NTIxYjgyMGQ4YzlhMjZlMzk5YWZiODQwMzM3MTQzMTE1MDAzNGM0MWI0OTQifQ"
+        },
+        {
+          "resource": "repo://Tools/ContactTools.php#L450-L465",
+          "version": "repo-lines-v1:sha256:9c896fe89291be9c2f6fbe5d8d0601cc67a77bb40c873d40da0dad713292729d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExY2M4ZjRlYWY5NTU1MDY0YmM5NDY4MTI0MDNjNmMyNWIzMDU3N2E4MmFjNmQzNGRiZDUxNDE3YWJiN2IwYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMWUxZTI2MGJkYTc3MmZhYTk4MTU1ZDM4MDhmMDk1YzhiZDJhN2U5YTUzNmNiNzdiOWE0N2M3MTQ0NjE2NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZjcxN2E1MmEzZjE2NjEwYmM1OGNjOWViYjYxMjRmNWViNmM5MTMyZjYyOTg0MTJjMzIzODBiOWQ5OGVjM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDA3OWYwNzQ0NzU3OTU5NmE2NTBjYWVmNjRjNTQyNTIzMmI1MTNjZjg4MzhkNTM0YTU3ZjE3OTE0OTRhMzUifQ"
+        },
+        {
+          "resource": "repo://Tools/ContactTools.php#L525-L560",
+          "version": "repo-lines-v1:sha256:1e3a9d251cc40495e64ca16acb7eb9f7a2058814635d836dfcd0f6e1bf552819:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0YjE4NDAzYzIzYjg2MGI2ZTU4ZDIyMWFkMDRhMjU4NGYxMTNmNjg0YmUyODM2MjAxZGY4YTgyNTY0M2E1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzZTFlOGQ4OGViOTAxYjg4YjIzMGUzNGIyYWQ0MWE3ZjM2OTU1MDFkNjc0YmU3ZDAxM2I4NjUwNmRmYTJiNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNDJkZjg1NTdiYmNjMGI0ZmYxNDVmMzNmNjJjMTZiZTdhYWUyY2JkZjhiYmFlYzI4OGNjMzViZTZmYTIxZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhOWY4NmQyOGU3ODRmOWZkMzFmYjcyZDE1ZjYwY2JjZWFhZmRkNjY5Y2JkNWI2ZGE3ODg4YTAyMzMyMWViYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d2842255c7e488781479549e4e592aa",
+      "statement": "mautic_create_contact_field enforces alias rules (at most 25 characters, letters/digits/underscores, must start with a letter), requires options for select/multiselect, returns an existing alias unchanged, and reports when Mautic defers the database column to its background job.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/ContactTools.php#L283-L360",
+          "version": "repo-lines-v1:sha256:d985a6945fee8402d152375f9c9f4a61e8cefc150d0a6f34a45b16760335f8a7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYzQ4ZThmZjNlMDAwNjU0NjE2NjI1ZjViZjAwMjU2YzliN2I2NzJmOTI0Y2U4ZGI3Mzc0OTRhYzY2YThmZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMWRkYjI3Y2VjZDQ1NzIzYmJlZDc2MjczMWE0ODNjZTIwYzc1ZDk5MTE1OTUyNDBkY2MyYTM5Y2E3YjAzZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1Zjk3NDFmMDc4YzVjY2E1YTVkOGE2N2FmMWZhMjRiZjliYTVmZWE3YmQxNWYxNDk4N2EwNTU1YzJmMzU0ODcifQ"
+        },
+        {
+          "resource": "repo://Tools/ContactTools.php#L54-L54",
+          "version": "repo-lines-v1:sha256:e24b57b35bbb935766517a28c3d0d8bd81f7b7ff363ea5e43dab8f5ee1a9a497:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI0YjU3YjM1YmJiOTM1NzY2NTE3YTI4YzNkMGQ4YmQ4MWY3YjdmZjM2M2VhNWU0M2RhYjhmNWVlMWE5YTQ5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI0YjU3YjM1YmJiOTM1NzY2NTE3YTI4YzNkMGQ4YmQ4MWY3YjdmZjM2M2VhNWU0M2RhYjhmNWVlMWE5YTQ5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThkYzJhMWI1Y2M2YjRjNTgyMWNhYTMyMzViMDEzYzNhMjM1M2EzYjA3ZDA4ZTBmMTgxYjljMmI1ODJkYjUwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2NiNTU4ZWU3ODg3OTI2NWY3MmVkZDU0ZmU4NjI1YTdhMTljYTIxZWZjNDQ2MDI5ZDk2MjdhNjBjYTkyOTg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_52ef3b9866da40b995b270d189c2cddf",
+      "statement": "Company upsert matches existing companies through Mautic's IdentifyCompanyHelper::findCompany, requires companyname for new companies, saves each row in its own transaction with rollback on failure, and reports remaining rows as skipped when a failure closes the entity manager.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/CompanyTools.php#L146-L217",
+          "version": "repo-lines-v1:sha256:7b6dda0b110e738c9dfc7e739e3bd0d92658cae7e80cccfe1fe8897b82c6eb97:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYjZiNjYwODJlYjk0M2Y4N2Q2ODVhMzIwM2EzYmZhNzgxZmQwZjY4NTY2MjhmMmYwYjRhNzJmMDAyNjY2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZjY2MzliMjJkOGQ5MjVkZDEyODRlNWQ1MTJjMWE2NTA4YzA5MTI2ZWUzYTI3OTZjM2IxMGUxNWMyNWM1ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MjkyNTRjMjdjY2UzZTJhOWFlOGQ2MzM4NWFkOTRjOTFhZGI2MjI4NTBmOTQ5MWM1NjcwNWY4ZGUyYjJhYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMWFhYzBmNjUzZjI5YzNhMjk5NWQ1OTE3ZTVjZTYyMTExNWI0MTBiZTNmOTRlYTI3ZjExZWM4MGFiNjcxNmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7e5d31b8f104cab971b7fbc46f5bb70",
+      "statement": "Segment membership changes de-duplicate contact IDs and never follow merged-away IDs (TargetIds::contact refuses an ID whose resolved entity has a different ID, reported as 'Contact not found'); already-members and non-members are reported per row without a save.",
+      "evidence": [
+        {
+          "resource": "repo://Service/TargetIds.php#L13-L19",
+          "version": "repo-lines-v1:sha256:472b9d91e0e7cb664c1c908fc544de127a87432712b5b675cc3f060575b2cdf4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBlZGVhZGJjNGVhNWJlYWUyM2YzOWYxMzFlMjJjMmM1M2M4MTQ3YzQyYjJhMjViOGViZWM1NmNjN2Y3MjVmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJiYWY5NTFlOTQ2MGRjODliMGQxZTUyOWVkODg5ZmIyMTlmNGViZmVlNzBmMTlkYjFhNjNlOTMxMDIwZTViZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzZmZTA5OTViMmViNjNhMWFjYzAyODYzMzg2NThjMmMwYjA3NmNlMTQ4MThlMzdjYWY4YmY5NTViYzM0NjUzOCJ9"
+        },
+        {
+          "resource": "repo://Tools/ContactTools.php#L394-L425",
+          "version": "repo-lines-v1:sha256:456ada8b71c0c3198a7f1fdf6d2490943624e1bd0f89f2f2dcfd04e9dd1dfa23:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMWUxZTI2MGJkYTc3MmZhYTk4MTU1ZDM4MDhmMDk1YzhiZDJhN2U5YTUzNmNiNzdiOWE0N2M3MTQ0NjE2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YjJiZjRjZGE3YzRlYWU5OTllNTkwMjFmMDRlODhiYmNiM2IxMzk2MDc4ZGRmMGYwNmU4ZTE0MjRkODQ2YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NDcyOWQxNmIwMzRmOTU1Nzc4NmJhYjMyOTAxMjk3ZWJhMjYzMjU0MDFjNzVjNWIxZTRiZjc2OGZhZmZjMDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_731a4b7842d14e78a830efa99f0b7334",
+      "statement": "Segment tools set Mautic's segment route context so the behaviour filters (email opens, page visits and similar) are offered to segment tools that Mautic otherwise restricts to the segment form and API routes.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/SegmentTools.php#L61-L73",
+          "version": "repo-lines-v1:sha256:1e7d4bd3f164c13d90d8d62f408555748d60aa7f239879236c083de089d466c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMGQ0MGI0OTJiMGNiODUxMWQ3YzBkOGY1YjRmZTQyN2I1MDkwYWU2NmEwZmUzMTA4OTgyZTAyODIyNjI0YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhZmFkYjNjYzg0YWZjYjdmM2NlM2RkYjUzODZmMGM0ZmMwYjk1NDAxZDE1YjAzMThlNjAzZGU4NGE3MTliZDIifQ"
+        },
+        {
+          "resource": "repo://Tools/SegmentTools.php#L83-L86",
+          "version": "repo-lines-v1:sha256:0057ca9a6fcd7b5ecaf519d60bc640c4c10f3eb50f2a92d72f941a5c30554be8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI1MGU3Yjg3ODNmYmYzNTQ2MGU0ZmZiOTYyYTM3Y2M1YjYxMmQ4YTRkNTI3ZDU4ZDQ0ZWZjMjJhOGI5ZjM1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgwMjM3YTkzYzEwZDQyYzFiOGZmMjliOGU3NDFiM2JhZTdjNzNiMjM5NWY0YjhjZGQ5M2UyNTI3MjFiYzhjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQ5NTliNzY3YTE1NjQ4ZDllM2ZiMGE2YjFhYmEwNWU4OGIzY2EyNjNiMWE2ZTYyY2ZhNDhlYWU4OTYxNTljMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e4ca954e45748f7988e0e73186bd26d",
+      "statement": "mautic_get_segment_summary only shows sample contacts to users who may view other users' contacts; otherwise it returns a sample_note instead of samples.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/InsightTools.php#L75-L88",
+          "version": "repo-lines-v1:sha256:34b19aa02e4a9f524b02f76ceb6dce76569fea7e1b27b50a30a9f4671649c19d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0YTVjYzIwNGUzMTZmZGUwNDVlZmE0Yzg0MmQyNTlmYzlhMDgzN2MyNjk0MjZlZWZhNmFmMTU1NzIyZTFjM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkZTJkNmY4NmYxMWRhN2VjZjIzOTE3ZmQzYzIyMzc4YjVlOWIwMmU5NTlkMWUyYjJkNjFlMzQ5MWQ0YzE5ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed8a10efad304c3194ffdcaa2e27b67a",
+      "statement": "When the user cannot view other contacts, mautic_get_company lists only the linked contacts the user may view.",
+      "evidence": [
+        {
+          "resource": "repo://Tools/CompanyTools.php#L95-L115",
+          "version": "repo-lines-v1:sha256:7a9f2ed9453826c6ad37b755e5f185e25e50473b1c29406a756c35a237036fbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDUxZjQxZDdlOWFlZGY3Njk0YzlkNDgwYmY3ZDY4OTFjNDgwZmYxNzcwZjZjZWZmMDYzOTRmMDg4NzIyZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OWJmY2E2YjE4NzgyOWNhMTg2MjZiYzQ2MmZlYWQzMWQ1NzQxMDM5OTQ2NDk1NzI2MjQ4OTM4MTc1OWE0Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjBmZDQyOGI2YzllOTRhN2I5OTVjZWE1NTJiZDlkMjg4MzljMzUzYzA1ODQ3OWQ4ZGM4MTgxODM4Y2VjYTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-04T16:23:44.242Z"
+    "at": "2026-12-15T17:29:21.312Z"
   }
 }
