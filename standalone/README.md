@@ -31,7 +31,7 @@ Do not Base64-encode this pair or add a Bearer prefix. Remove the single `X-Maut
 
 **Permission check.** In stock [7.2.3](https://github.com/mautic/mautic/blob/7.2.3/app/bundles/ApiBundle/Controller/ClientController.php) and [7.3.0](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/ApiBundle/Controller/ClientController.php#L204-L212), Mautic adds this grant when an administrator creates an OAuth 2.0 client and sets the client's role from its creator. [Client-only tokens use that role](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/UserBundle/Security/Authentication/Token/Permissions/TokenPermissions.php#L66-L100). The bridge exposes only read operations, but the credentials can have administrator privileges outside the bridge. Prefer a restricted user token or a restricted Basic account when least privilege is required. A visible key pair alone does not guarantee this grant is allowed.
 
-For each tool call, the bridge submits the two form fields and `grant_type=client_credentials` via HTTPS POST to `/oauth/v2/token` at MAUTIC_ORIGIN. It uses the returned access_token as `Authorization: Bearer <access_token>` on the REST GET. No token is cached across calls or refreshed. A single comparison uses one grant for at most six sequential reads within the same 15-second timeout. A failed lookup fails the whole comparison. This adds a token request per tool call. See [Mautic’s end-to-end authentication test](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php#L119-L167).
+For each tool call, the bridge submits the two form fields and `grant_type=client_credentials` via HTTPS POST to `/oauth/v2/token` at MAUTIC_ORIGIN. It uses the returned access_token as `Authorization: Bearer <access_token>` on the REST GET. No token is cached across calls or refreshed. A single comparison uses one grant for at most six sequential reads each with its own 15-second timeout. A failed lookup fails the whole comparison. This adds a token request per tool call. See [Mautic’s end-to-end authentication test](https://github.com/mautic/mautic/blob/7.3.0/app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php#L119-L167).
 
 ### Existing OAuth access token
 
@@ -40,6 +40,26 @@ Use a single secret header `X-Mautic-Authorization` with value `Bearer <access_t
 ## Verification
 
 Discovery works without credentials. Verify actual access with `mautic_list_emails` and `{"limit":1}`. Missing, partial or mixed credentials fail before outbound requests. If the exchange is rejected, check the OAuth client type, grant and key pair. For a REST 403 check the assigned role. The bridge never falls back to another method. Only the fixed HTTPS origin receives upstream credentials, redirects are refused and the transport Authorization header is ignored. Do not expose the bridge publicly or log request headers or token bodies.
+
+## Errors
+
+Every failure is a tool error `CODE: what failed (target). next step`. The target is `credentials` (local header check), `emailIds` (input check), `OAuth token`, `<record> <id>` such as `email 12`, or `<collection> page offset <n>` such as `contacts page offset 20`. Upstream body text, tokens and credentials are never included. `mautic_compare_email_counters` also reports how many emails were read before the failure and never returns partial rows.
+
+| Code | Meaning | Next step |
+|---|---|---|
+| `AUTH_REQUIRED` | Missing or invalid local credentials, Mautic HTTP 401, or the token request was rejected (400, 401, 403) | Check the credentials and that the OAuth client permits `client_credentials` |
+| `PERMISSION_DENIED` | Mautic HTTP 403 | Check the API user's role |
+| `NOT_FOUND` | Mautic HTTP 404, or it returned a different record | Check the ID or search again. For the `OAuth token` step: check that `MAUTIC_ORIGIN` is a Mautic instance with the API enabled |
+| `RATE_LIMITED` | Mautic HTTP 429 | Wait, then retry |
+| `TIMEOUT` | One request got no answer within its 15 s limit | Retry; for a comparison use fewer email IDs |
+| `NETWORK_ERROR` | Connection, TLS or redirect failure | Retry; check `MAUTIC_ORIGIN` and that Mautic is reachable |
+| `RESPONSE_TOO_LARGE` | Response over 8 MiB | List and search tools: retry with a smaller `limit`. Get and compare: the record cannot be reduced, do not retry. For the `OAuth token` step: check the OAuth endpoint, `MAUTIC_ORIGIN` and any proxy, do not retry |
+| `INVALID_RESPONSE` | Not JSON (including an empty body), valid JSON of an unexpected shape such as an array, or a record, page or token response the bridge cannot read | Retry once; if it persists Mautic or a proxy is returning unexpected data |
+| `UPSTREAM_ERROR` | Any other Mautic HTTP error. The token endpoint uses the same HTTP mapping, with 400, 401 and 403 reported as `AUTH_REQUIRED` | Retry later; check Mautic |
+| `INVALID_INPUT` | Duplicate email IDs in a comparison (reported with the comparison progress, `0 of N`) | Use distinct IDs |
+| `INTERNAL_ERROR` | A bug in the bridge while handling the response for the named target, not a Mautic problem | Do not retry; report it |
+
+Cancelling a call means closing its HTTP request. That aborts the in-flight Mautic request and is never reported as an error. The bridge is stateless (a new server per POST), so an MCP `notifications/cancelled` sent as a separate POST cannot reach the original call and has no effect.
 
 ## Cortex usage guidance
 
