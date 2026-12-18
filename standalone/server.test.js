@@ -330,26 +330,35 @@ test('a bridge bug is an honest INTERNAL_ERROR naming its target, logged server 
   assert.equal(errors.mock.callCount(), 6);
   for (const { arguments: logged } of errors.mock.calls) {
     const line = logged.join(' ');
-    assert.match(line, /\((contacts page offset 20|email 2)\): TypeError\n\s+at /);
+    assert.match(line, /^mautic bridge internal error \((contacts page offset 20|email 2)\): TypeError$/);
     assert.doesNotMatch(line, new RegExp(secret + '|bad\'|not readable'));
   }
 });
 
-test('internal error logs strip the exception message exactly, even when it looks like a stack frame', async t => {
+test('internal error logs contain only the target and an allowlisted type', async t => {
   const errors = t.mock.method(console, 'error', () => {});
   const hostile = Object.assign(new Error('x ' + secret), { name: secret, toString() { throw new Error(secret); } });
-  const bugs = [new TypeError('bad data\n    at ' + secret), new Error(secret + '\nTypeError: ' + secret), hostile];
-  for (const bug of bugs) {
+  const shortened = new RangeError('long ' + secret);
+  void shortened.stack; // cache the stack, then drop the message
+  shortened.message = 'short';
+  const bugs = [
+    [new TypeError('bad data\n    at ' + secret), 'TypeError'],
+    [new Error(secret + '\nTypeError: ' + secret), 'Error'],
+    [hostile, 'Error'],
+    [shortened, 'RangeError'],
+    [Object.assign(new SyntaxError('x'), { name: 'VendorSecretBody' }), 'SyntaxError'],
+    [Object.assign(new Error('x'), { name: 'VendorSecretBody' }), 'Error'],
+  ];
+  for (const [bug] of bugs) {
     const result = await (await fixture(t, () => ({ get ok() { throw bug; } })))('tools/call', list, auth);
     assert.match(result.content[0].text, /^INTERNAL_ERROR: .*\(contacts page offset 20\)\./);
-    assert.doesNotMatch(JSON.stringify(result), new RegExp(secret));
+    assert.doesNotMatch(JSON.stringify(result), /vendor-secret-body|VendorSecretBody/i);
   }
-  assert.equal(errors.mock.callCount(), 3);
-  const lines = errors.mock.calls.map(call => call.arguments.join(' '));
-  for (const line of lines) assert.doesNotMatch(line, new RegExp(secret));
-  assert.match(lines[0], /\(contacts page offset 20\): TypeError\n\s+at /);
-  assert.match(lines[1], /: Error\n\s+at /);
-  assert.match(lines[2], /: Error$/);
+  assert.equal(errors.mock.callCount(), bugs.length);
+  errors.mock.calls.forEach((call, index) => {
+    assert.equal(call.arguments.length, 1);
+    assert.equal(call.arguments[0], 'mautic bridge internal error (contacts page offset 20): ' + bugs[index][1]);
+  });
 });
 
 // Regression guard only. The SDK drops the reply of an aborted request, so a handler that wrongly
