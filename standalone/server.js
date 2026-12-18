@@ -34,8 +34,8 @@ const toCount = value => {
 };
 
 function summary(record, fields) {
-  const id = Number(record?.id);
-  if (!Number.isSafeInteger(id) || id < 1) return null;
+  const id = toCount(record?.id);
+  if (!id) return null;
   const row = { id };
   for (const key of fields) {
     let value = record[key] ?? record.fields?.all?.[key] ?? record.fields?.core?.[key]?.value;
@@ -46,21 +46,16 @@ function summary(record, fields) {
   return row;
 }
 
-// Returns { body } or { code }. Stream failures (abort, reset) are thrown and classified by the caller.
-async function readBody(response) {
+// Reads the stream. Returns the text, or null when over the size limit. Stream failures are thrown.
+async function readText(stream) {
   const chunks = [];
   let size = 0;
-  for await (const chunk of response.body) {
+  for await (const chunk of stream) {
     size += chunk.length;
-    if (size > 8 * 1024 * 1024) return { code: 'RESPONSE_TOO_LARGE' };
+    if (size > 8 * 1024 * 1024) return null;
     chunks.push(chunk);
   }
-  try {
-    const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    return body && typeof body === 'object' && !Array.isArray(body) ? { body } : { code: 'INVALID_RESPONSE' };
-  } catch {
-    return { code: 'INVALID_RESPONSE' };
-  }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
 // Every upstream failure names its target, for example "email 12", "contacts page offset 20" or "OAuth token".
@@ -79,8 +74,14 @@ const statusAdvice = {
   RATE_LIMITED: 'Wait, then retry.',
   UPSTREAM_ERROR: 'Retry later; if it persists check Mautic.',
 };
-const invalid = (target, what = 'a response that is not valid JSON') => failure(
+const invalid = (target, what = 'a response that is not JSON') => failure(
   'INVALID_RESPONSE: Mautic returned ' + what + ' (' + target + '). Retry once; if it persists the Mautic API or a proxy in front of it is returning unexpected data.');
+const httpFailure = (status, target) => {
+  const code = statusCodes[status] ?? 'UPSTREAM_ERROR';
+  const advice = target === 'OAuth token' && code === 'NOT_FOUND'
+    ? 'Check that MAUTIC_ORIGIN is a Mautic instance with the API enabled.' : statusAdvice[code];
+  return failure(code + ': Mautic returned HTTP ' + status + ' (' + target + '). ' + advice);
+};
 const different = target => failure('NOT_FOUND: Mautic returned a different record (' + target + '). Check the ID.');
 
 const authorization = /^(Bearer|Basic) [a-zA-Z0-9._~+/=-]+$/i;
@@ -97,25 +98,15 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
       ? credential === undefined && validKey(publicKey) && validKey(secretKey)
       : authorization.test(credential ?? '');
     if (!valid) {
-      return failure('AUTH_REQUIRED: use X-Mautic-Authorization alone or both X-Mautic-Public-Key and X-Mautic-Secret-Key.');
+      return failure('AUTH_REQUIRED: use X-Mautic-Authorization alone or both X-Mautic-Public-Key and X-Mautic-Secret-Key (credentials).');
     }
     // Cancellation and disconnect abort the whole call; each upstream request gets its own timeout.
     const call = AbortSignal.any([extra.signal, disconnected]);
     // Resolves to { body }, { status } (HTTP error, mapped by the caller) or a classified failure.
     async function fetchJson(url, init, target, kind) {
       const signal = AbortSignal.any([call, AbortSignal.timeout(timeout)]);
-      try {
-        const response = await request(url, { ...init, redirect: 'error', signal });
-        if (!response.ok) {
-          await response.body?.cancel();
-          return { status: response.status };
-        }
-        const { body, code } = await readBody(response);
-        if (code === 'RESPONSE_TOO_LARGE') {
-          return failure('RESPONSE_TOO_LARGE: the Mautic response exceeds 8 MiB (' + target + '). ' + tooLarge[kind]);
-        }
-        return code ? invalid(target) : { body };
-      } catch (error) {
+      // Only request() and reading the body stream are I/O. Anything else thrown is a bridge bug.
+      const io = error => {
         // A cancelled or disconnected client is not an upstream failure. The SDK drops the reply.
         if (call.aborted) throw error;
         if (signal.aborted) {
@@ -123,7 +114,41 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
         }
         return failure('NETWORK_ERROR: the request to Mautic failed at the connection, TLS or redirect level (' + target +
           '). Retry; if it persists check MAUTIC_ORIGIN and that Mautic is reachable.');
+      };
+      let response;
+      try {
+        response = await request(url, { ...init, redirect: 'error', signal });
+      } catch (error) {
+        return io(error);
       }
+      let text;
+      try {
+        if (!response.ok) {
+          await response.body?.cancel();
+          return { status: response.status };
+        }
+      } catch (error) {
+        return io(error);
+      }
+      const stream = response.body ?? [];
+      if (!(Symbol.asyncIterator in Object(stream) || Symbol.iterator in Object(stream))) {
+        throw new TypeError('response body is not readable');
+      }
+      try {
+        text = await readText(stream);
+      } catch (error) {
+        return io(error);
+      }
+      if (text === null) {
+        return failure('RESPONSE_TOO_LARGE: the Mautic response exceeds 8 MiB (' + target + '). ' + tooLarge[kind]);
+      }
+      let body;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        return invalid(target);
+      }
+      return body && typeof body === 'object' && !Array.isArray(body) ? { body } : invalid(target, 'an unexpected response shape');
     }
     try {
       let auth = credential;
@@ -137,7 +162,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
           if ([400, 401, 403].includes(token.status)) {
             return failure('AUTH_REQUIRED: Mautic rejected the client credentials (OAuth token). Check that this client permits client_credentials and the key pair is correct.');
           }
-          return failure('UPSTREAM_ERROR: Mautic token endpoint returned HTTP ' + token.status + ' (OAuth token). Retry later; if it persists check Mautic.');
+          return httpFailure(token.status, 'OAuth token');
         }
         const { access_token, token_type } = token.body;
         if (typeof access_token !== 'string' || !authorization.test('Bearer ' + access_token)
@@ -151,8 +176,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
           method: 'GET', headers: { authorization: auth, accept: 'application/json' },
         }, target, kind);
         if (result.status === undefined) return result;
-        const code = statusCodes[result.status] ?? 'UPSTREAM_ERROR';
-        return failure(code + ': Mautic returned HTTP ' + result.status + ' (' + target + '). ' + statusAdvice[code]);
+        return httpFailure(result.status, target);
       });
     } catch (error) {
       if (call.aborted) throw error;
@@ -169,18 +193,16 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
     }),
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async ({ emailIds }, extra) => {
-    if (new Set(emailIds).size !== emailIds.length) return failure('INVALID_INPUT: use distinct email IDs.');
-    return withReader(extra, async read => {
-      const rows = [];
-      const partial = result => failure(result.content[0].text + ' No partial rows were returned; ' + rows.length +
-        ' of ' + emailIds.length + ' emails were read successfully before this failure.');
+    if (new Set(emailIds).size !== emailIds.length) return failure('INVALID_INPUT: use distinct email IDs (emailIds).');
+    const rows = [];
+    const result = await withReader(extra, async read => {
       for (const id of emailIds) {
         const target = 'email ' + id;
         const result = await read(new URL('/api/emails/' + id, origin), target, 'comparison');
-        if (result.isError) return partial(result);
+        if (result.isError) return result;
         const row = summary(result.body.email, emailFields);
-        if (!row) return partial(invalid(target, 'a record the bridge cannot read'));
-        if (row.id !== id) return partial(different(target));
+        if (!row) return invalid(target, 'a record the bridge cannot read');
+        if (row.id !== id) return different(target);
         row.sentCount ??= null;
         row.readCount ??= null;
         row.readsPer100Sent = row.sentCount > 0 && row.readCount !== null
@@ -193,6 +215,9 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
         rows,
       });
     });
+    // Any failure, including the credential check and the token step, reports progress and returns no rows.
+    return result.isError ? failure(result.content[0].text + ' No partial rows were returned; ' + rows.length +
+      ' of ' + emailIds.length + ' emails were read successfully before this failure.') : result;
   });
 
   for (const [single, plural, verb, fields] of resources) {

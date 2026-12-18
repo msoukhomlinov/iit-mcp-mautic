@@ -43,7 +43,7 @@ Discovery works without credentials. Verify actual access with `mautic_list_emai
 
 ## Errors
 
-Every failure is a tool error `CODE: what failed (target). next step`. The target is `OAuth token`, `<record> <id>` such as `email 12`, or `<collection> page offset <n>` such as `contacts page offset 20`. Upstream body text, tokens and credentials are never included. `mautic_compare_email_counters` also reports how many emails were read before the failure and never returns partial rows.
+Every failure is a tool error `CODE: what failed (target). next step`. The target is `credentials` (local header check), `emailIds` (input check), `OAuth token`, `<record> <id>` such as `email 12`, or `<collection> page offset <n>` such as `contacts page offset 20`. Upstream body text, tokens and credentials are never included. `mautic_compare_email_counters` also reports how many emails were read before the failure and never returns partial rows.
 
 | Code | Meaning | Next step |
 |---|---|---|
@@ -54,12 +54,12 @@ Every failure is a tool error `CODE: what failed (target). next step`. The targe
 | `TIMEOUT` | One request got no answer within its 15 s limit | Retry; for a comparison use fewer email IDs |
 | `NETWORK_ERROR` | Connection, TLS or redirect failure | Retry; check `MAUTIC_ORIGIN` and that Mautic is reachable |
 | `RESPONSE_TOO_LARGE` | Response over 8 MiB | List and search tools: retry with a smaller `limit`. Get and compare: the record cannot be reduced, do not retry |
-| `INVALID_RESPONSE` | Not JSON, or a record, page or token response the bridge cannot read | Retry once; if it persists Mautic or a proxy is returning unexpected data |
-| `UPSTREAM_ERROR` | Any other Mautic HTTP error, including from the token endpoint | Retry later; check Mautic |
+| `INVALID_RESPONSE` | Not JSON (including an empty body), valid JSON of an unexpected shape such as an array, or a record, page or token response the bridge cannot read | Retry once; if it persists Mautic or a proxy is returning unexpected data |
+| `UPSTREAM_ERROR` | Any other Mautic HTTP error. The token endpoint uses the same HTTP mapping, with 400, 401 and 403 reported as `AUTH_REQUIRED` | Retry later; check Mautic |
 | `INVALID_INPUT` | Duplicate email IDs in a comparison | Use distinct IDs |
 | `INTERNAL_ERROR` | A bug in the bridge, not a Mautic problem | Do not retry; report it |
 
-A client that cancels or disconnects aborts the in-flight Mautic request and gets no reply, so it is never reported as an error.
+Cancelling a call means closing its HTTP request. That aborts the in-flight Mautic request and is never reported as an error. The bridge is stateless (a new server per POST), so an MCP `notifications/cancelled` sent as a separate POST cannot reach the original call and has no effect.
 
 ## Cortex usage guidance
 

@@ -202,7 +202,7 @@ test('each upstream request gets its own timeout and a timeout gives tool-neutra
   const ok = await (await fixture(t, waitFor(80), 200))('tools/call', compare([1, 2, 3, 4, 5, 6]), keys);
   assert.deepEqual(ok.structuredContent.rows.map(row => row.id), [1, 2, 3, 4, 5, 6]);
   const hung = await (await fixture(t, waitFor(), 20))('tools/call', compare([1, 2]), keys);
-  assert.match(hung.content[0].text, /^TIMEOUT: .*\(OAuth token\)\. Retry\.$/);
+  assert.match(hung.content[0].text, /^TIMEOUT: .*\(OAuth token\)\. Retry\. No partial rows were returned; 0 of 2 emails/);
   assert.doesNotMatch(hung.content[0].text, /smaller page/);
 });
 
@@ -220,10 +220,14 @@ test('list tool failures are classified with target and next step', async t => {
     [() => { throw new TypeError('fetch failed ' + secret); }, 20, /^NETWORK_ERROR: .*\(contacts page offset 20\)\. Retry/],
     [() => new Response(Buffer.alloc(8 * 1024 * 1024 + 1, 'x')), 1000,
       /^RESPONSE_TOO_LARGE: .*\(contacts page offset 20\)\. Retry with a smaller limit\.$/],
-    [() => new Response('<html>' + secret), 1000, /^INVALID_RESPONSE: .*not valid JSON \(contacts page offset 20\)\./],
+    [() => new Response('<html>' + secret), 1000, /^INVALID_RESPONSE: .*not JSON \(contacts page offset 20\)\./],
     [() => json({ total: 1, contacts: [{ id: 'x', email: secret }] }), 1000,
       /^INVALID_RESPONSE: .*usable ID \(contacts page offset 20\)\./],
     [() => new Response(secret, { status: 429 }), 1000, /^RATE_LIMITED: .*HTTP 429 \(contacts page offset 20\)\. Wait/],
+    [() => new Response(null, { status: 204 }), 1000, /^INVALID_RESPONSE: .*not JSON \(contacts page offset 20\)\./],
+    [() => json([secret]), 1000, /^INVALID_RESPONSE: .*unexpected response shape \(contacts page offset 20\)\./],
+    [() => json({ total: 1, contacts: [{ id: [2] }] }), 1000, /^INVALID_RESPONSE: .*usable ID \(contacts page offset 20\)\./],
+    [() => json({ total: 1, contacts: [{ id: { toString: 'bad' } }] }), 1000, /^INVALID_RESPONSE: .*usable ID \(contacts page offset 20\)\./],
   ];
   for (const [upstream, timeout, expected] of cases) {
     const result = await (await fixture(t, upstream, timeout))('tools/call', list, auth);
@@ -253,6 +257,9 @@ test('comparison failures name the email, the step and how many were read', asyn
       /^RESPONSE_TOO_LARGE: .*\(email 2\)\. This record cannot be made smaller/],
     [second(() => new Response('nope ' + secret)), 1000, /^INVALID_RESPONSE: .*\(email 2\)\./],
     [second(() => json({ email: { id: 'x' } })), 1000, /^INVALID_RESPONSE: .*\(email 2\)\./],
+    [second(() => json({ email: { id: [2] } })), 1000, /^INVALID_RESPONSE: .*\(email 2\)\./],
+    [second(() => json({ email: { id: { toString: 'bad' } } })), 1000, /^INVALID_RESPONSE: .*\(email 2\)\./],
+    [second(() => new Response(null, { status: 204 })), 1000, /^INVALID_RESPONSE: .*not JSON \(email 2\)\./],
   ];
   for (const [upstream, timeout, expected] of cases) {
     const result = await (await fixture(t, upstream, timeout))('tools/call', compare([1, 2, 3]), auth);
@@ -267,10 +274,12 @@ test('comparison failures name the email, the step and how many were read', asyn
 test('token step failures are labelled as the OAuth token step', async t => {
   const cases = [
     [() => { throw new TypeError('fetch failed'); }, /^NETWORK_ERROR: .*\(OAuth token\)/],
-    [() => new Response('<html>' + secret), /^INVALID_RESPONSE: .*not valid JSON \(OAuth token\)/],
+    [() => new Response('<html>' + secret), /^INVALID_RESPONSE: .*not JSON \(OAuth token\)/],
     [() => json({ access_token: 'bad token' }), /^INVALID_RESPONSE: .*unusable token response \(OAuth token\)/],
     [() => new Response(secret, { status: 401 }), /^AUTH_REQUIRED: .*\(OAuth token\)/],
     [() => new Response(secret, { status: 500 }), /^UPSTREAM_ERROR: .*HTTP 500 \(OAuth token\)/],
+    [() => new Response(secret, { status: 429 }), /^RATE_LIMITED: .*HTTP 429 \(OAuth token\)\. Wait/],
+    [() => new Response(secret, { status: 404 }), /^NOT_FOUND: .*HTTP 404 \(OAuth token\)\. Check that MAUTIC_ORIGIN/],
   ];
   for (const [upstream, expected] of cases) {
     const result = await (await fixture(t, upstream))('tools/call', list, keys);
@@ -279,7 +288,36 @@ test('token step failures are labelled as the OAuth token step', async t => {
   }
 });
 
-test('a client that disconnects aborts the upstream request and is not reported as a failure', async t => {
+test('a rejected grant during a comparison reports progress and returns no rows', async t => {
+  const result = await (await fixture(t, () => new Response(secret, { status: 401 })))('tools/call', compare([1, 2]), keys);
+  assert.match(result.content[0].text, /^AUTH_REQUIRED: .*\(OAuth token\)\. .*No partial rows were returned; 0 of 2 emails/);
+  assert.equal(result.structuredContent, undefined);
+  assert.doesNotMatch(JSON.stringify(result), new RegExp(secret));
+});
+
+test('local input and credential errors name their target', async t => {
+  const rpc = await fixture(t, () => assert.fail('no request expected'));
+  assert.match((await rpc('tools/call', compare([1, 1]), auth)).content[0].text, /^INVALID_INPUT: .*\(emailIds\)\.$/);
+  assert.match((await rpc('tools/call', list)).content[0].text, /^AUTH_REQUIRED: .*\(credentials\)\.$/);
+});
+
+test('a bridge bug is an honest INTERNAL_ERROR, logged server side without secrets or Mautic wording', async t => {
+  const errors = t.mock.method(console, 'error', () => {});
+  const broken = () => ({ ok: true, body: {} });
+  for (const [params, expected] of [[list, /^INTERNAL_ERROR: .*bug in the bridge/], [compare([1, 2]), /^INTERNAL_ERROR: .*No partial rows were returned; 0 of 2 emails/]]) {
+    const result = await (await fixture(t, broken))('tools/call', params, auth);
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, expected);
+    assert.doesNotMatch(JSON.stringify(result), /synthetic|NETWORK_ERROR|UPSTREAM_ERROR|readable/);
+  }
+  assert.equal(errors.mock.callCount(), 2);
+  assert.match(String(errors.mock.calls[0].arguments[1]), /not readable/);
+});
+
+// Regression guard only. The SDK drops the reply of an aborted request, so a handler that wrongly
+// converted the abort into a tool error is not observable through the public surface. This proves
+// the abort reaches request() as a client abort (not a timeout) and that nothing is logged as a bridge bug.
+test('a client that disconnects aborts the upstream request (regression guard)', async t => {
   const errors = t.mock.method(console, 'error', () => {});
   let started, aborted;
   const startedP = new Promise(resolve => { started = resolve; });
