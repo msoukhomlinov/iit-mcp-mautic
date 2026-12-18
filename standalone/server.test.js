@@ -335,6 +335,23 @@ test('a bridge bug is an honest INTERNAL_ERROR naming its target, logged server 
   }
 });
 
+test('internal error logs strip the exception message exactly, even when it looks like a stack frame', async t => {
+  const errors = t.mock.method(console, 'error', () => {});
+  const hostile = Object.assign(new Error('x ' + secret), { name: secret, toString() { throw new Error(secret); } });
+  const bugs = [new TypeError('bad data\n    at ' + secret), new Error(secret + '\nTypeError: ' + secret), hostile];
+  for (const bug of bugs) {
+    const result = await (await fixture(t, () => ({ get ok() { throw bug; } })))('tools/call', list, auth);
+    assert.match(result.content[0].text, /^INTERNAL_ERROR: .*\(contacts page offset 20\)\./);
+    assert.doesNotMatch(JSON.stringify(result), new RegExp(secret));
+  }
+  assert.equal(errors.mock.callCount(), 3);
+  const lines = errors.mock.calls.map(call => call.arguments.join(' '));
+  for (const line of lines) assert.doesNotMatch(line, new RegExp(secret));
+  assert.match(lines[0], /\(contacts page offset 20\): TypeError\n\s+at /);
+  assert.match(lines[1], /: Error\n\s+at /);
+  assert.match(lines[2], /: Error$/);
+});
+
 // Regression guard only. The SDK drops the reply of an aborted request, so a handler that wrongly
 // converted the abort into a tool error is not observable through the public surface. This proves
 // the abort reaches request() as a client abort (not a timeout) and that nothing is logged as a bridge bug.

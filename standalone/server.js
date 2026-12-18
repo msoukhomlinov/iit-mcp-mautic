@@ -85,6 +85,18 @@ const httpFailure = (status, target) => {
 };
 const different = target => failure('NOT_FOUND: Mautic returned a different record (' + target + '). Check the ID.');
 
+// The exception message can contain vendor body text. Log a plain name and the stack frames only:
+// V8 starts error.stack with String(error), so cut exactly that prefix. Anything unexpected logs no stack.
+function safeErrorLog(error) {
+  try {
+    const name = typeof error?.name === 'string' && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : 'Error';
+    const head = String(error);
+    return name + (typeof error.stack === 'string' && error.stack.startsWith(head) ? error.stack.slice(head.length) : '');
+  } catch {
+    return 'Error';
+  }
+}
+
 const authorization = /^(Bearer|Basic) [a-zA-Z0-9._~+/=-]+$/i;
 // Node joins duplicate custom headers with commas.
 const validKey = value => /^[!-~]+$/.test(value ?? '') && !value.includes(',');
@@ -186,9 +198,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
       });
     } catch (error) {
       if (call.aborted) throw error;
-      // Log only controlled data: the exception message can contain vendor body text, so keep the name and stack frames.
-      const frames = String(error?.stack).split('\n').filter(line => /^\s+at /.test(line)).join('\n');
-      console.error('mautic bridge internal error (' + (current ?? 'before any request') + '): ' + error?.name + '\n' + frames);
+      console.error('mautic bridge internal error (' + (current ?? 'before any request') + '): ' + safeErrorLog(error));
       return failure('INTERNAL_ERROR: the bridge failed handling the response (' + (current ?? 'before any request') + '). This is a bug in the bridge, not a Mautic problem. Do not retry; report it.');
     }
   }
