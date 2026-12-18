@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApp } from './server.js';
 
-async function fixture(t, upstream) {
-  const server = createApp('https://example.test', upstream).listen(0, '127.0.0.1');
+async function fixture(t, upstream, timeout) {
+  const server = createApp('https://example.test', upstream, timeout).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
   return async (method, params, headers = {}) => {
@@ -61,7 +61,7 @@ test('OAuth client credentials are form-encoded per call and never forwarded to 
       grant_type: 'client_credentials', client_id: '123_public', client_secret: secret,
     });
     assert.equal(api.split('?')[0], 'https://example.test/api/contacts');
-    assert.equal(get.signal, token.signal);
+    assert.notEqual(get.signal, token.signal);
     assert.deepEqual(get.headers, { authorization: 'Bearer token' + (seen.length - 1), accept: 'application/json' });
     assert.doesNotMatch(JSON.stringify(result), /secret|token|123_public/);
   }
@@ -122,12 +122,12 @@ test('wrong targets, unexpected payloads and upstream failures are safe errors',
 });
 
 test('email summaries preserve available lifetime counters and omit missing evidence', async t => {
-  const rpc = await fixture(t, () => Response.json({ total: 2, emails: [
-    { id: 10, sentCount: 5, readCount: 1, clicks: 3 }, { id: 11, sentCount: 0 },
+  const rpc = await fixture(t, () => Response.json({ total: 3, emails: [
+    { id: 10, sentCount: 5, readCount: 1, clicks: 3 }, { id: 11, sentCount: 0 }, { id: 12, sentCount: '7', readCount: false },
   ] }));
   const result = await rpc('tools/call', { name: 'mautic_list_emails', arguments: {} }, auth);
   assert.deepEqual(result.structuredContent.emails, [
-    { id: 10, sentCount: 5, readCount: 1 }, { id: 11, sentCount: 0 },
+    { id: 10, sentCount: 5, readCount: 1 }, { id: 11, sentCount: 0 }, { id: 12, sentCount: 7 },
   ]);
 });
 
@@ -156,7 +156,7 @@ test('one grant per comparison, input order, no invented rates or extra fields',
 test('comparison refuses invalid IDs and suppresses partial rows on denial', async t => {
   let hits = 0;
   const rpc = await fixture(t, () => ++hits === 1 ? Response.json({ email: { id: 1, subject: 'private' } })
-    : new Response('private', { status: 403 }));
+    : hits === 2 ? new Response('private', { status: 403 }) : Response.json({ email: { id: 4 } }));
   for (const ids of [[1], [1, 1], [1, 0], ['1', 2], [1, 2, 3, 4, 5, 6, 7]]) {
     const result = await rpc('tools/call', compare(ids), auth);
     assert.ok(result.isError || result.code === -32602);
@@ -164,8 +164,13 @@ test('comparison refuses invalid IDs and suppresses partial rows on denial', asy
   assert.equal(hits, 0);
   const denied = await rpc('tools/call', compare([1, 2, 3]), auth);
   assert.equal(hits, 2);
-  assert.match(denied.content[0].text, /PERMISSION_DENIED/);
-  assert.doesNotMatch(JSON.stringify(denied), /private/);
+  assert.match(denied.content[0].text, /^PERMISSION_DENIED: .*\(email 2\)$/);
+  assert.equal(denied.structuredContent, undefined);
+  assert.doesNotMatch(JSON.stringify(denied), /private|"rows"/);
+  const swapped = await rpc('tools/call', compare([3, 5]), auth);
+  assert.equal(hits, 3);
+  assert.match(swapped.content[0].text, /^NOT_FOUND: .*\(email 3\)\.$/);
+  assert.equal(swapped.structuredContent, undefined);
 });
 
 test('collection totals, duplicate IDs and literal search hints', async t => {
@@ -182,4 +187,20 @@ test('collection totals, duplicate IDs and literal search hints', async t => {
   const args = { name: segments.name, arguments: { search: '"Security - AU"' } };
   while (pages.length > 1) assert.equal((await rpc('tools/call', args, auth)).isError, true);
   assert.equal((await rpc('tools/call', args, auth)).structuredContent.total, 2);
+});
+
+const waitFor = ms => (url, { signal }) => new Promise((resolve, reject) => {
+  const id = Number(url.pathname.split('/').pop());
+  const reply = () => resolve(url.pathname === '/oauth/v2/token'
+    ? Response.json({ access_token: 'synthetic' }) : Response.json({ email: { id, sentCount: 2, readCount: 1 } }));
+  const timer = ms === undefined ? undefined : setTimeout(reply, ms);
+  signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
+});
+
+test('each upstream request gets its own timeout and a timeout gives tool-neutral advice', async t => {
+  // 7 requests x 80 ms exceed one shared 200 ms budget but each fits its own.
+  const ok = await (await fixture(t, waitFor(80), 200))('tools/call', compare([1, 2, 3, 4, 5, 6]), keys);
+  assert.deepEqual(ok.structuredContent.rows.map(row => row.id), [1, 2, 3, 4, 5, 6]);
+  const hung = await (await fixture(t, waitFor(), 20))('tools/call', compare([1, 2]), keys);
+  assert.equal(hung.content[0].text, 'UPSTREAM_ERROR: Mautic response unavailable or invalid.');
 });
