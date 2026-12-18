@@ -297,20 +297,31 @@ test('a rejected grant during a comparison reports progress and returns no rows'
 
 test('local input and credential errors name their target', async t => {
   const rpc = await fixture(t, () => assert.fail('no request expected'));
-  assert.match((await rpc('tools/call', compare([1, 1]), auth)).content[0].text, /^INVALID_INPUT: .*\(emailIds\)\.$/);
+  assert.match((await rpc('tools/call', compare([1, 1]), auth)).content[0].text, /^INVALID_INPUT: .*\(emailIds\)\. No partial rows were returned; 0 of 2 emails/);
   assert.match((await rpc('tools/call', list)).content[0].text, /^AUTH_REQUIRED: .*\(credentials\)\.$/);
 });
 
-test('a bridge bug is an honest INTERNAL_ERROR, logged server side without secrets or Mautic wording', async t => {
+test('cleanup of an HTTP error body cannot hide the HTTP status', async t => {
+  const errored = () => new Response(new ReadableStream({ start: controller => controller.error(new Error(secret)) }), { status: 403 });
+  const result = await (await fixture(t, errored))('tools/call', list, auth);
+  assert.match(result.content[0].text, /^PERMISSION_DENIED: .*HTTP 403 \(contacts page offset 20\)\./);
+  assert.doesNotMatch(JSON.stringify(result), new RegExp(secret));
+});
+
+test('a bridge bug is an honest INTERNAL_ERROR naming its target, logged server side without secrets', async t => {
   const errors = t.mock.method(console, 'error', () => {});
-  const broken = () => ({ ok: true, body: {} });
-  for (const [params, expected] of [[list, /^INTERNAL_ERROR: .*bug in the bridge/], [compare([1, 2]), /^INTERNAL_ERROR: .*No partial rows were returned; 0 of 2 emails/]]) {
-    const result = await (await fixture(t, broken))('tools/call', params, auth);
+  const bugs = [() => ({ ok: true, body: {} }), () => undefined, () => ({ ok: true, body: ['bad'] })];
+  for (const broken of bugs) {
+    const result = await (await fixture(t, broken))('tools/call', list, auth);
     assert.equal(result.isError, true);
-    assert.match(result.content[0].text, expected);
-    assert.doesNotMatch(JSON.stringify(result), /synthetic|NETWORK_ERROR|UPSTREAM_ERROR|readable/);
+    assert.match(result.content[0].text, /^INTERNAL_ERROR: .*\(contacts page offset 20\)\. .*bug in the bridge/);
+    assert.doesNotMatch(JSON.stringify(result), /synthetic|NETWORK_ERROR|UPSTREAM_ERROR|readable|bad'/);
+    let hits = 0;
+    const second = await (await fixture(t, () => ++hits === 1 ? json({ email: { id: 1 } }) : broken()))('tools/call', compare([1, 2]), auth);
+    assert.match(second.content[0].text, /^INTERNAL_ERROR: .*\(email 2\)\. .*No partial rows were returned; 1 of 2 emails/);
+    assert.equal(second.structuredContent, undefined);
   }
-  assert.equal(errors.mock.callCount(), 2);
+  assert.equal(errors.mock.callCount(), 6);
   assert.match(String(errors.mock.calls[0].arguments[1]), /not readable/);
 });
 

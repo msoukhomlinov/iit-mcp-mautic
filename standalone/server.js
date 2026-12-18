@@ -46,8 +46,8 @@ function summary(record, fields) {
   return row;
 }
 
-// Reads the stream. Returns the text, or null when over the size limit. Stream failures are thrown.
-async function readText(stream) {
+// Reads the stream. Returns the chunks, or null when over the size limit. Stream failures are thrown.
+async function readChunks(stream) {
   const chunks = [];
   let size = 0;
   for await (const chunk of stream) {
@@ -55,7 +55,7 @@ async function readText(stream) {
     if (size > 8 * 1024 * 1024) return null;
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString('utf8');
+  return chunks;
 }
 
 // Every upstream failure names its target, for example "email 12", "contacts page offset 20" or "OAuth token".
@@ -103,6 +103,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
     // Cancellation and disconnect abort the whole call; each upstream request gets its own timeout.
     const call = AbortSignal.any([extra.signal, disconnected]);
     // Resolves to { body }, { status } (HTTP error, mapped by the caller) or a classified failure.
+    let current; // target of the latest upstream request, for internal errors
     async function fetchJson(url, init, target, kind) {
       const signal = AbortSignal.any([call, AbortSignal.timeout(timeout)]);
       // Only request() and reading the body stream are I/O. Anything else thrown is a bridge bug.
@@ -115,33 +116,37 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
         return failure('NETWORK_ERROR: the request to Mautic failed at the connection, TLS or redirect level (' + target +
           '). Retry; if it persists check MAUTIC_ORIGIN and that Mautic is reachable.');
       };
+      current = target;
       let response;
       try {
         response = await request(url, { ...init, redirect: 'error', signal });
       } catch (error) {
         return io(error);
       }
-      let text;
-      try {
-        if (!response.ok) {
+      // Property access and Buffer handling stay outside the I/O catches: a failure there is a bridge bug.
+      if (!response.ok) {
+        try {
           await response.body?.cancel();
-          return { status: response.status };
+        } catch (error) {
+          // Cleanup is best effort and must not hide the HTTP status. A client abort still propagates.
+          if (call.aborted) throw error;
         }
-      } catch (error) {
-        return io(error);
+        return { status: response.status };
       }
       const stream = response.body ?? [];
       if (!(Symbol.asyncIterator in Object(stream) || Symbol.iterator in Object(stream))) {
         throw new TypeError('response body is not readable');
       }
+      let chunks;
       try {
-        text = await readText(stream);
+        chunks = await readChunks(stream);
       } catch (error) {
         return io(error);
       }
-      if (text === null) {
+      if (chunks === null) {
         return failure('RESPONSE_TOO_LARGE: the Mautic response exceeds 8 MiB (' + target + '). ' + tooLarge[kind]);
       }
+      const text = Buffer.concat(chunks).toString('utf8');
       let body;
       try {
         body = JSON.parse(text);
@@ -181,7 +186,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
     } catch (error) {
       if (call.aborted) throw error;
       console.error('mautic bridge internal error:', error);
-      return failure('INTERNAL_ERROR: the bridge failed unexpectedly. This is a bug in the bridge, not a Mautic problem. Do not retry; report it.');
+      return failure('INTERNAL_ERROR: the bridge failed handling the response (' + (current ?? 'before any request') + '). This is a bug in the bridge, not a Mautic problem. Do not retry; report it.');
     }
   }
 
@@ -193,9 +198,9 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
     }),
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async ({ emailIds }, extra) => {
-    if (new Set(emailIds).size !== emailIds.length) return failure('INVALID_INPUT: use distinct email IDs (emailIds).');
     const rows = [];
-    const result = await withReader(extra, async read => {
+    const result = new Set(emailIds).size !== emailIds.length ? failure('INVALID_INPUT: use distinct email IDs (emailIds).')
+      : await withReader(extra, async read => {
       for (const id of emailIds) {
         const target = 'email ' + id;
         const result = await read(new URL('/api/emails/' + id, origin), target, 'comparison');
@@ -215,7 +220,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
         rows,
       });
     });
-    // Any failure, including the credential check and the token step, reports progress and returns no rows.
+    // Any failure, including input, credential and token checks, reports progress and returns no rows.
     return result.isError ? failure(result.content[0].text + ' No partial rows were returned; ' + rows.length +
       ' of ' + emailIds.length + ' emails were read successfully before this failure.') : result;
   });
