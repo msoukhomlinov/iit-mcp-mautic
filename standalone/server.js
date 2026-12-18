@@ -59,12 +59,13 @@ async function readChunks(stream) {
 }
 
 // Every upstream failure names its target, for example "email 12", "contacts page offset 20" or "OAuth token".
-// kind is 'page', 'record' or 'comparison' and selects the next step.
-const retry = { page: 'Retry.', record: 'Retry.', comparison: 'Retry, or compare fewer email IDs.' };
+// kind is 'page', 'record', 'comparison' or 'token' and selects the next step.
+const retry = { page: 'Retry.', record: 'Retry.', token: 'Retry.', comparison: 'Retry, or compare fewer email IDs.' };
 const tooLarge = {
   page: 'Retry with a smaller limit.',
   record: 'This record cannot be made smaller; do not retry.',
   comparison: 'This record cannot be made smaller; do not retry.',
+  token: 'Check the OAuth endpoint, MAUTIC_ORIGIN and any proxy in front of Mautic; do not retry.',
 };
 const statusCodes = { 401: 'AUTH_REQUIRED', 403: 'PERMISSION_DENIED', 404: 'NOT_FOUND', 429: 'RATE_LIMITED' };
 const statusAdvice = {
@@ -161,7 +162,7 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
         const token = await fetchJson(new URL('/oauth/v2/token', origin), {
           method: 'POST', headers: { accept: 'application/json' },
           body: new URLSearchParams({ grant_type: 'client_credentials', client_id: publicKey, client_secret: secretKey }),
-        }, 'OAuth token', 'record');
+        }, 'OAuth token', 'token');
         if (token.isError) return token;
         if (token.status !== undefined) {
           if ([400, 401, 403].includes(token.status)) {
@@ -185,7 +186,9 @@ function serverFor(origin, { credential, publicKey, secretKey }, request, discon
       });
     } catch (error) {
       if (call.aborted) throw error;
-      console.error('mautic bridge internal error:', error);
+      // Log only controlled data: the exception message can contain vendor body text, so keep the name and stack frames.
+      const frames = String(error?.stack).split('\n').filter(line => /^\s+at /.test(line)).join('\n');
+      console.error('mautic bridge internal error (' + (current ?? 'before any request') + '): ' + error?.name + '\n' + frames);
       return failure('INTERNAL_ERROR: the bridge failed handling the response (' + (current ?? 'before any request') + '). This is a bug in the bridge, not a Mautic problem. Do not retry; report it.');
     }
   }

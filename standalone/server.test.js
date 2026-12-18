@@ -308,9 +308,15 @@ test('cleanup of an HTTP error body cannot hide the HTTP status', async t => {
   assert.doesNotMatch(JSON.stringify(result), new RegExp(secret));
 });
 
+test('an oversized OAuth token response gets token specific advice', async t => {
+  const result = await (await fixture(t, () => new Response(Buffer.alloc(8 * 1024 * 1024 + 1, 'x'))))('tools/call', list, keys);
+  assert.match(result.content[0].text, /^RESPONSE_TOO_LARGE: .*\(OAuth token\)\. Check the OAuth endpoint, MAUTIC_ORIGIN and any proxy.*do not retry\.$/);
+  assert.doesNotMatch(result.content[0].text, /record/);
+});
+
 test('a bridge bug is an honest INTERNAL_ERROR naming its target, logged server side without secrets', async t => {
   const errors = t.mock.method(console, 'error', () => {});
-  const bugs = [() => ({ ok: true, body: {} }), () => undefined, () => ({ ok: true, body: ['bad'] })];
+  const bugs = [() => ({ ok: true, body: {} }), () => undefined, () => ({ ok: true, body: [secret] })];
   for (const broken of bugs) {
     const result = await (await fixture(t, broken))('tools/call', list, auth);
     assert.equal(result.isError, true);
@@ -322,7 +328,11 @@ test('a bridge bug is an honest INTERNAL_ERROR naming its target, logged server 
     assert.equal(second.structuredContent, undefined);
   }
   assert.equal(errors.mock.callCount(), 6);
-  assert.match(String(errors.mock.calls[0].arguments[1]), /not readable/);
+  for (const { arguments: logged } of errors.mock.calls) {
+    const line = logged.join(' ');
+    assert.match(line, /\((contacts page offset 20|email 2)\): TypeError\n\s+at /);
+    assert.doesNotMatch(line, new RegExp(secret + '|bad\'|not readable'));
+  }
 });
 
 // Regression guard only. The SDK drops the reply of an aborted request, so a handler that wrongly

@@ -53,7 +53,7 @@ Every failure is a tool error `CODE: what failed (target). next step`. The targe
 | `RATE_LIMITED` | Mautic HTTP 429 | Wait, then retry |
 | `TIMEOUT` | One request got no answer within its 15 s limit | Retry; for a comparison use fewer email IDs |
 | `NETWORK_ERROR` | Connection, TLS or redirect failure | Retry; check `MAUTIC_ORIGIN` and that Mautic is reachable |
-| `RESPONSE_TOO_LARGE` | Response over 8 MiB | List and search tools: retry with a smaller `limit`. Get and compare: the record cannot be reduced, do not retry |
+| `RESPONSE_TOO_LARGE` | Response over 8 MiB | List and search tools: retry with a smaller `limit`. Get and compare: the record cannot be reduced, do not retry. For the `OAuth token` step: check the OAuth endpoint, `MAUTIC_ORIGIN` and any proxy, do not retry |
 | `INVALID_RESPONSE` | Not JSON (including an empty body), valid JSON of an unexpected shape such as an array, or a record, page or token response the bridge cannot read | Retry once; if it persists Mautic or a proxy is returning unexpected data |
 | `UPSTREAM_ERROR` | Any other Mautic HTTP error. The token endpoint uses the same HTTP mapping, with 400, 401 and 403 reported as `AUTH_REQUIRED` | Retry later; check Mautic |
 | `INVALID_INPUT` | Duplicate email IDs in a comparison (reported with the comparison progress, `0 of N`) | Use distinct IDs |
