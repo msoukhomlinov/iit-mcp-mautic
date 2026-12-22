@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bd53d43b77aae55bc35e89f32bc84d18f0912dce600f6e2f9d8732c790f23bbc",
+  "pageVersion": "sha256:ef42f1a228f1a963a7c43961b4a8fa74ceaab832be116750936e889397f06ca3",
   "claims": [
     {
       "id": "claim_2451376bcc194b118c1bbed036a4f4c0",
@@ -174,15 +174,15 @@
     },
     {
       "id": "claim_23118e2be81c4ca9aa1c5e2a95696389",
-      "statement": "The standalone REST bridge's mautic_compare_email_counters only compares 2–6 known email IDs' lifetime sentCount/readCount over the REST API (reads per 100 sends, null for missing counters); windowed engagement analysis with cohorts and click attribution exists only in the PHP plugin via mautic_report_engagement and is unavailable to a standalone-header-only environment.",
+      "statement": "The standalone REST bridge's mautic_compare_email_counters only compares 2–6 distinct email IDs' lifetime sentCount/readCount over the REST API (reads per 100 sends, null for missing counters or zero sends); windowed engagement analysis with cohorts and click attribution exists only in the PHP plugin via mautic_report_engagement and is unavailable to a standalone-header-only environment.",
       "evidence": [
         {
           "resource": "repo://docs/engagement.md#L9-L17",
           "version": "repo-lines-v1:sha256:bc2fff07bcc9ee68fbc87b35505202563beba8c8e1371b1afb4491abd81e2e71:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVlY2RmYTNkMWNmMTc2MzAyNGIwNWQ0OTRmZmU5ZmNmNzIzODVjZjkxODdmZjNmYTQ1NDA2YjU4NjEyMzg0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjlkODQzNTVjNjRjOTQ2NTU2NWEyMGJiODc5OGJiODRkZWExYmNlY2ZiODU5NjRmZDdiZjc3M2FkYWU1MTU5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ3ZThmNWE1NzJiODM3NzlmM2Y2NDUzYWZjZWM4Y2RjNjFmNjQ0ODMzMzNiZWE2YmEwNWM2NWVlYWRhMDEwNyJ9"
         },
         {
-          "resource": "repo://standalone/server.js#L110-L138",
-          "version": "repo-lines-v1:sha256:069fc31b93fc2b7ebdcc18c0d66e6074e6ec94e806df1386f0365eb4d2be2366:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NzVlMWRiNzcwZGE0N2ViMjI3ZmExMjJmNGRkNmU4OTM0NTM3YzQ3YzY3YTFmOTMwMGZiYWVjMDA1YjZiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MmRiZmY4MjgzYTEwNGQ5NmI0YzZlMGYyN2ZiNjVkZjE3Y2ZiZDZjMmI5NTRhZDBmOWI1OTlhMzI2YjI5ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNjQ4YmMyYWEyODlkNmM2YzcwZmQ2ZjIxMmY1OGQwMDU5YmYzMjUzMWU0YTQ1M2RlNzc2NjMyOTZmZDE1MzAifQ"
+          "resource": "repo://standalone/server.js#L198-L229",
+          "version": "repo-lines-v1:sha256:0c950accd1734599a74f2d8af51d505341a59c576c2b3ad296c229e971c7f921:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NzVlMWRiNzcwZGE0N2ViMjI3ZmExMjJmNGRkNmU4OTM0NTM3YzQ3YzY3YTFmOTMwMGZiYWVjMDA1YjZiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOGMwZDQzMTI5MjFmMjlmODg5YmYxM2Q3OWRiZmI3MTE2NTRhNmJkZDFiM2JiYWI2NzIyNTI5YmFlMmI5MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MmRiZmY4MjgzYTEwNGQ5NmI0YzZlMGYyN2ZiNjVkZjE3Y2ZiZDZjMmI5NTRhZDBmOWI1OTlhMzI2YjI5ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjYmRmMmIzZjFmNmVjZjdkZmE3NGI5OTljN2YxNjg4ZmEyMmFhN2VmYTVkZjI3M2VjZDVkZDMzNGI3NTAyZGIifQ"
         }
       ]
     },
@@ -205,10 +205,38 @@
           "version": "repo-lines-v1:sha256:46b47db4cc09d538bcea16ef55222c62e68e13f6c30bc6f1971c96f8c2b80cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMGFiYTM5MjhjZDYyMmFkNjdjMGY4MWVjZDVhYTg2OTllMDdmOGY0OTA4YzA0NWZlMzRmNmEyZGMwMDY3YjM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MDVmZTc1ZTIzZWI4ZjhjNDEzMGFkZWUwYzY3NjViMzc1MDM5ZGIxNDMzZmQwODhmOWZlMzc3Yjc0MDRmNmI2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_c1dd539578da4b3ba93e6d79b839aa19",
+      "statement": "In mautic_compare_email_counters (standalone/server.js), the comparison reads 2–6 distinct email IDs one at a time via GET /api/emails/<id> in the caller's input order, rejecting duplicates before any request; each row's sentCount/readCount default to null when missing, and readsPer100Sent is computed as 100*readCount/sentCount rounded to 2 decimals only when sentCount > 0 and readCount is non-null, otherwise null. The standalone test suite verifies input order is preserved and that missing counters or a zero denominator yield null rather than invented rates.",
+      "evidence": [
+        {
+          "resource": "repo://standalone/server.js#L198-L228",
+          "version": "repo-lines-v1:sha256:475936dc37e245b08301ab506d9084757ad4dd1757676e97bd321738fdb4ef42:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NzVlMWRiNzcwZGE0N2ViMjI3ZmExMjJmNGRkNmU4OTM0NTM3YzQ3YzY3YTFmOTMwMGZiYWVjMDA1YjZiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzM2M0ZjM4ZDVjYjEzMTFkYWIwYWU4OWFiNzc3ZDBiMGIzZmQxZDFlM2ZjMzQyZTNhMGU2MzhhYzkxYmNmY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MmRiZmY4MjgzYTEwNGQ5NmI0YzZlMGYyN2ZiNjVkZjE3Y2ZiZDZjMmI5NTRhZDBmOWI1OTlhMzI2YjI5ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMzhhZTQ0MjNkMWM3NzUxY2MyM2E0NTRjNDcxZWRmOTA3ODRiMDZmMmM5ODUzMTEwZmViMzRlNjliYjU3MDAifQ"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L135-L155",
+          "version": "repo-lines-v1:sha256:331507aa0228a88fbd982fa193a2d6fd3dfe3dfde01ded8bbfa2ef2cd01c9123:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZGUyZGE5NmM5ZmMwNmYzOWY4N2IwMzAxYWJlZWU0MmI5OWFiN2FlMmUxMmIzZWFkZmU1ZGNlZGQ5OGI4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzZjVkMGViODQ4MGQ4ZWM0MWQyOWM1YjlmM2UyYTkyZmM0YWY0YzRmZjJiZGFjMzM3ZmYxODY0NTJjNWVhMjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_223dca3970f343cb8f8bd3be1885ca47",
+      "statement": "Any failure in mautic_compare_email_counters — including input, credential, token and per-email upstream failures — returns no rows: the error message names the specific email being read (e.g. \"email 2\") and appends how many of the requested emails were read successfully before the failure (\"No partial rows were returned; N of M emails were read successfully\"). The test suite asserts this on a mid-comparison 403 (\"PERMISSION_DENIED: ...(email 2)... 1 of 3\") and that no partial rows or upstream body text leak into the error.",
+      "evidence": [
+        {
+          "resource": "repo://standalone/server.js#L203-L229",
+          "version": "repo-lines-v1:sha256:e4428cb8052daaf5b6335361be54cf8ec018437525c0757af0f4860aa112ec61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4OTIzZTdjOGVhZjhmMTEwZDk1YjYxM2RhYmNhZmNkYzJmYTE5YWZhNDdlNDRiNjdjZDU0YjdjOThhZjQ5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOGMwZDQzMTI5MjFmMjlmODg5YmYxM2Q3OWRiZmI3MTE2NTRhNmJkZDFiM2JiYWI2NzIyNTI5YmFlMmI5MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZTQ2ZDVhMzViNmY0M2I0YmNhOTc4YjQ1ZTMzOTk2OWUwZDNmYzJhODJhYTNmOTdlZDdiZjhjMGNlOWZlMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjYmRmMmIzZjFmNmVjZjdkZmE3NGI5OTljN2YxNjg4ZmEyMmFhN2VmYTVkZjI3M2VjZDVkZDMzNGI3NTAyZGIifQ"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L157-L177",
+          "version": "repo-lines-v1:sha256:d21b0d59673a85a20931998927063bc40ec16ac9fa3cc69af53aaac5f9eebf48:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YWU1Zjg0ODRiNDg1ZjkxNmQ0NjcxY2NlZWUyYmQ2YjA1MGI1MDcxNWVjYWJjMzIxMTIwMTA1M2NiMjM3NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMmM4M2UxZDQxNDc2NjQ3ZGI0NjNkNjQ2MmYyMWZkNzlhNjAwNTlkZTAzMWEwMzE5N2EzODk0ZDE5ZmRjMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxMTk1NzA0MjQ2OWI5ZDA0YzgxZjlhZDJiNjU0MTdkMGZhMTRiM2I5NzU3NThkNzgwZjYyNDdlNzczNjkxOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NmMxMzQ3OWU0ZTQ3NmRlYTAyNDNiZTdkNzA3MDQwNTE1YzVlMTU3ZTRmMWZhMzdkZmRlMWU3YWZmYTc1NTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:29:21.312Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T18:06:09.183Z"
   }
 }
