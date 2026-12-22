@@ -4,8 +4,8 @@ title: Engagement reporting
 description: The read-only reporting subsystem of the IntellectIT MCP bundle — mautic_report_engagement (windowed sends, cohorts, grouping, click attribution and ambiguity rules via Service/EngagementReport) and mautic_get_email_stats lifetime totals — and how it differs from the standalone bridge's counter comparison.
 tags: [reporting, engagement, email-stats, read-only, attribution, mcp]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-15T17:29:21.312Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T18:06:09.183Z
 sources:
   - id: openwiki-source-0c9ad46a82f827c23b39e9a1
     resource: repo://docs/engagement.md
@@ -17,13 +17,15 @@ sources:
     resource: repo://Service/McpServerFactory.php
   - id: openwiki-source-75f1debb919d61121122e40d
     resource: repo://standalone/server.js
+  - id: openwiki-source-2350d4b0bac9439f80103931
+    resource: repo://standalone/server.test.js
   - id: openwiki-source-f07a8023b36efc1106a6efe7
     resource: repo://tests/engagement.php
   - id: openwiki-source-2463f7b8d987e6c266e83ab4
     resource: repo://tests/functional/engagement.sh
   - id: openwiki-source-b62789ed0a500ad97db89e1b
     resource: repo://Tools/ReadTools.php
-generated: { by: "openwiki/0.9.0", at: "2026-12-15T17:29:21.312Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-22T18:06:09.183Z" }
 ---
 
 # Engagement reporting
@@ -121,7 +123,7 @@ The functional test reconciles this tool against the Mautic REST API for the sam
 
 ## Not the same as the standalone bridge's counter comparison
 
-The standalone REST bridge (`standalone/server.js`) exposes `mautic_compare_email_counters`, which only compares 2–6 known email IDs' lifetime `sentCount`/`readCount` and derives reads-per-100-sends over the Mautic REST API — no windows, cohorts, unique-people counting or click attribution. Windowed engagement analysis exists only in the PHP plugin via `mautic_report_engagement`; a Cortex environment limited to the standalone header cannot invoke it. See [Standalone REST Bridge](../integrations/standalone-rest-bridge.md).
+The standalone REST bridge (`standalone/server.js`) exposes `mautic_compare_email_counters`, which only compares 2–6 distinct email IDs' lifetime `sentCount`/`readCount`, preserving the caller's input order, and derives `readsPer100Sent` over the Mautic REST API — no windows, cohorts, unique-people counting or click attribution. Counters missing from the API response are coerced to `null`, and the ratio is `null` when a counter is missing or sends are zero, never an invented number. Any failure — including credential, token and input rejections — names the specific email it was working on (for example `email 2`), discards all partial rows, and appends how many of the requested emails were read before the failure. Windowed engagement analysis exists only in the PHP plugin via `mautic_report_engagement`; a Cortex environment limited to the standalone header cannot invoke it. The timeout budget, response-size cap and full error-code table belong to [Standalone REST Bridge](../integrations/standalone-rest-bridge.md).
 
 ## Tests
 
