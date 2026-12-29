@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-22T18:11:27.152Z",
+  "updatedAt": "2026-12-29T17:29:20.331Z",
   "command": "update",
-  "gitHead": "bfbb6166705911fc639c28b31c873c4cc9ea1eaa",
+  "gitHead": "8ee9eef96a0e992ced01359bd57707cf5dd4c18c",
   "model": "openwiki",
   "status": "complete",
   "layoutFingerprint": "e6dce2bbc0d8311e7716ee38187f8c8874a90bccebae2d5d21876be4b30767cc",

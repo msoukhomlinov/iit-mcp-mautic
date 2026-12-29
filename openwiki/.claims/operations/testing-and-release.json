@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1b52c32c939c10b2ca8994d1e1e2fa4f5f252c0daa98672c36b171c7051cc156",
+  "pageVersion": "sha256:665c6ec9324375337dce48c83ffe9d6049a548394bf6e8d7d2a46a50b60c9a55",
   "claims": [
     {
       "id": "claim_bf8d0061d6674f6eaa3e7c16c8739e8a",
@@ -159,10 +159,62 @@
           "version": "repo-lines-v1:sha256:ef6bafe1d3eb3e7557818e59e9ec844ad648e81b031efc2ef5e7134eaccf1be0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU1YWE5ODk3OGJmM2I2MGIwNmE3ZjVhNTE1NTg0OGI5ZTUxOWVmNDNlMDA4YTA5NzgxZWM5NTYyYjljYzVlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg4MWQ0OGMxZWY0YjI5YTdiNjI4MDUyOTU2N2FiMTVjZjNhNGVmNzEyNTkxODVmNjYwZGFhOTRlZTMxMzNjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE4YzdiMDNmZTFkMzMzOWVkYTdhYjc2NDBmYzA1YWQzYTBmNTdmNzEwYzhjMWYyYzQwYmU4ZjI5M2VmMzcwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTRjOGViMzAyZTc3MmRkNzgwZWQ2OTE1M2YwNjU3Y2Y2NDg1N2Y5Njc3MjdiMmNlZWYxMjgxYjU3YWU0N2MwNCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_3db29d783e4b44189b9a950fc939b014",
+      "statement": "The standalone Node test suite (standalone/server.test.js) boots the real bridge app (createApp from server.js) against an in-test upstream fake and pins the bridge behavior changed by the recent fixes: a per-request timeout signal, such that a seven-request comparison with 80 ms replies succeeds under a 200 ms per-request limit while a hung request reports TIMEOUT naming the OAuth token step and its progress; failure classification that names the failing target (for example \"(email 2)\", \"contacts page offset 20\", \"(OAuth token)\") with kind-specific next steps and, for comparison failures, the progress sentence \"No partial rows were returned; N of M emails were read successfully\" with no partial rows in structuredContent; and the shared toCount() count parsing, verified with mixed string/boolean counters (sentCount '7', readCount false) and collection totals arriving as false, '', '2' or with duplicate IDs.",
+      "evidence": [
+        {
+          "resource": "repo://standalone/server.js#L107-L121",
+          "version": "repo-lines-v1:sha256:a017bd5a804eb5eb9bc868fac9c999fc86f1d52b0b87738883b593dcd07a4e50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNmY4YWI2MDNjMTBiMmJmY2UwYTMzYmEwNTI1MTQzYjY1MDE5MTg0NDczYmU2NjZjOTk4ODRkYjNlZDJmNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYTA1YjI5MDhhODg0NTFkNzBkZTViYjA0ZDhkNjFlMjIwNjk4ZmRmOTU1MmE1NjU3Zjc2MjAzZWRiNjY5MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNDVkY2I1N2E1NTkxNjIxNmFjNjAxMTUwNjg3MTNjMjgzMWQ0NmQ0YjRiNDJjMGFmZDg5NjgwYTI2NmZlNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyYmY2YjllZTgxMTA0NjQ1ODY0MDNmZGQ1NGY2NGE1Y2UyODU4YjU5ODk3MWI0MTkwOGE3MzhhYTc4NDE3NDYifQ"
+        },
+        {
+          "resource": "repo://standalone/server.js#L282-L282",
+          "version": "repo-lines-v1:sha256:b8108f7894fa351e15d05483a81c8a785f5b5c2e958020b49deb26f2e33f9ba1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgxMDhmNzg5NGZhMzUxZTE1ZDA1NDgzYTgxYzhhNzg1ZjViNWMyZTk1ODAyMGI0OWRlYjI2ZjJlMzNmOWJhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgxMDhmNzg5NGZhMzUxZTE1ZDA1NDgzYTgxYzhhNzg1ZjViNWMyZTk1ODAyMGI0OWRlYjI2ZjJlMzNmOWJhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjI3NDJkMGQwZWUzZDJhOWM1NzU3OGE1MTYwZDY3MzhiMTk4N2ZkZDM5Y2VmZDcxMzljMGIyYTU2M2Y2ODliZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY5MGY2ZGZlYTMzMmI1NThlNzkwZWE3Nzk3MmNlNTRjZWY0YThjMjI0NTU5NTQ5YjQ0NDA2ZGQ2NTYxNDg0NyJ9"
+        },
+        {
+          "resource": "repo://standalone/server.js#L31-L34",
+          "version": "repo-lines-v1:sha256:07f3a008cf8a0b05f5ba8d2c5f483d6845e29f2fa37034de45bb1d00f8377d6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU5YjY5NmNiNWNkNjA4NDNlODQ1YjdmYmUxNzdkNjY4MmZlOGYyNTM2MTI4NDAwZWIyODIyOTAwOWU0YzIxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWExZDFhNjMzOTAyMjljNzk4MzQ3ZTgzYTA0MDU0NDFjOTQwMDAzNTI4NGFkMTY4YzFiZjZjZGYxZDcwYTM3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWVmNTU3MWNhNTkyNDAwM2IzNzQyYTliYjk3OTNkODZkZmRhYjA3NGJlMDM5ZTY4YjI5ZmQ4Y2NkODYzMGNhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ2OTEzMDdhZGJmYmFmMzhkYzRiMzNlOTE0ZDJkNjVmZTMyNGJiN2Y3ZjViMTJjODAzYzg2MGE3ZGE4YmM3OSJ9"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L126-L130",
+          "version": "repo-lines-v1:sha256:c828fcdd68b84361d097ef2ae63e17f4f423d4cfb2990ed8c719634a516827bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBlZTVmMTIxMWY5YThjZGY4NDU0NTNlYjg0NDMxMjBmMzNmMWUzNDU2OGE1NmZhNzU3MTYzNTE2NDU4ZjhiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNjNmJhOTY4YjY2NzEyODIxNmMyNGY3OTBkNjg1N2I0NmIyNDNhNzE4ODExZmJhMzljMjY0ODk1ZTUzYzY0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmRmYzE3OWZhYjg1ZjY5NDEwZWJkMjRmYzZlMGU1ZmZmYmU4Y2Q5MTZiMDAxZTlhYjAzODJjMTMwNTZkMjcyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE5NzAwZmM2ZThmNmU1ODM3MzllNjQ0ZWVjOTc1NDg1ODBkNTA0NThhYTExNmJmNjBiYzU1MWY1OWIyMTAwNCJ9"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L187-L206",
+          "version": "repo-lines-v1:sha256:58e34443fb67c613f38923301b36e29021a340d48e1cacb9dc282546e2056b02:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTM5NzdjMzUxYjU1ZTVhY2Q3YjA3NjdmYTMxNDg4Nzk4YWY3N2U4ZWUyNjE5ZGY2ZTAyZGZjMmI5NzIyNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmU5NmFmOWViM2RjYzIzNjQ0N2FjMzhkODNhNzBiMDY5NDg2Y2NhMjJjMjY3ODU3MTJjOTRhYmU3YTY5ZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2Y2NhMDVjMWMzMmMwZGEwYmQxMTIzY2I2YTg2OWJmNDMxNGExMzc3MTA4NjQ0NzU3ODFhZGY4ZDNjODZmNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlN2NjNTM3NTc1NDhkNWI1MmJmZTE2MWRlY2M2ZDAwNzA4ODhmNjkwNjJjMzcyZjdjZjQwMjJiOThiYWFjMDAifQ"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L200-L207",
+          "version": "repo-lines-v1:sha256:e4e23c2ffdf335f1ca01981c50865b806c7307e4bfb1a0e25ff5bba654c38277:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGIwZjEyZGRlZmNkMGY2Njk0NDMzYjI4Mjc5NmEzZGI3OWY2NzgwMWVkYjMzYzAzYmM2YjQ0OWNmNTZiYWEzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTBjNTRlZGQ5MjZjMTQ5MjMwMjhmZTk2MTkwNjhhNjkyNmQyZjg1MTQyODhjYWNjMGZiNGE1MzgzODA2YTA3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2ZmOTM4ZTdjMDE1MzA0MTI0OTcyMjFmNWUwMGM3NjNkNGMxMTBkZDJlNjhkMGJmZDhiMGVkMGU2OTgyNDE4ZSJ9"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L242-L270",
+          "version": "repo-lines-v1:sha256:d650a747ad250fa7b075bed72391dbae8dc864db2b55b7d8c56b824728186884:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZWUyNjEwOTdmNGFlZWU4MTkyZGI0NGE0MzgyMmE0NGU3MWY3ZGJhMTc3MTM0YzY1NWYyNDhjOGExMWM2ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyOGQyN2I4YTU4YjZjOWJiMTU5NWQ1MzViODc2Y2M2YTEzMjY1ZjU2MTc3ZWI4MDMwN2ViYjM2OTM0MjgzYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkZWY0MzI0Y2ZhNGRmYWEyYjMxOTJkMjVkOWRkY2MwN2ZiNGIxYWMwNmQ4ODdmNDI0MzRkZWIzZWI3MDZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViMWVhMTVhMGY3YjFkNzc0MWMwOTJkZTgwMmQzOWZkYTQ0MzRlY2YwNWY5NDM1OGM2ZjM2OWNhOTExNmUyMmYifQ"
+        },
+        {
+          "resource": "repo://standalone/server.test.js#L6-L19",
+          "version": "repo-lines-v1:sha256:e601cc65277e0d241cc2911a271e50de09b9329a034f268a7aecdf55772436c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ODkzNDE1ZGJmMWUwN2NhYzM0MzczNzg3M2JmODIxMzc0ODU2MmVkNDNlYWM2NDY3NWU5NThlYmJkNDRlYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3ZGI3Yjg0NTJmNGM3ZThmMjMzODE2N2I3M2VjYWMwOGM2YjcyMGM0MzBlMzQ3ODE5MzI1NjczNTAxZWIxZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzODY0NDYxMDI0MWMyY2I4Y2RiODEyNDgwYmUwNWU5NTYxMjI1ZTFmMmVjYmQ2MjI1YTUwMGJlNTZmNDU4Y2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1d2d7779e6c4141a0085851b9094f88",
+      "statement": "The standalone workflow's Node 24 matches the standalone package's engines floor (\"node\": \">=24\"), and the workflow installs with npm ci --ignore-scripts before running the package's test script (node --test).",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/standalone.yml#L21-L22",
+          "version": "repo-lines-v1:sha256:9f581bbeee60f721e8e10285e556106ce08c5196f689bacf8dd8c9f36f00262d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdlOTliMThhNTc2ODA0MzEwMjllMDJmYjE4ZjJiY2Q3ZjVhNzhhMzg2MDA0NTY4ZTg2YjNhNWQ1ZTA1ODhhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQxOTUyMmVlNmEzZjcyNGIwNTRmNTdjM2MzMTVjZDk1NTk4NmIwZWFlODllNDNmMmEwZThiY2Y1MWRlZTdjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI0NDg3MzQ3MmI1MTRiZjdjZDhlMDBlYzE0Yzc1NWYzYmU2N2YwYzM5YWQxMzU0ZGE3ZGEyOTg5ZjNjNThiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://standalone/package.json#L7-L17",
+          "version": "repo-lines-v1:sha256:80cc5af76138718d7b0da075092aa230bc8f2f94dc416e35cf37518226c2f1b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTdlYzIxOTQ3ZTFiNTdlYzFiZGE0NGM4MzkxY2M2MWE3MDQ0YThlZWEyYTc2ZWFmOGI1MzI3MjliYTA2M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ODk5MTQ5ZWYzNzkzYjdmNjgwMzllOWM2Zjc5MjkwYzQwMjljODI1MDA0ZGZlYmU3YjMzNzg1NDM3MjE3OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:29:21.312Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-29T17:23:39.794Z"
   }
 }

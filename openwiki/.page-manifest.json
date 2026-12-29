@@ -16,32 +16,32 @@
       "completedRunId": "57779b6e-1535-4cf4-ac2e-ac8f063b6359"
     },
     "/openwiki/integrations/standalone-rest-bridge.md": {
-      "pageVersion": "sha256:2b51eb7cf14c25674c3e11cefb257901658cdd50a95d29a55cf0af297a6877ed",
+      "pageVersion": "sha256:3d763f4b108082595005ec2b695f04844b569802299261dfaba2d1e851fbfa71",
       "completedBy": "openwiki",
       "completedRunId": "1fb3c32f-c0e7-40c1-86dc-8417f1d30c77",
       "gitHead": "bfbb6166705911fc639c28b31c873c4cc9ea1eaa",
       "sourceFingerprint": "sha256:f10d6fe700393bd5f48964f0a358183688a74e8c866ae476f4fad3cb38fddf41"
     },
     "/openwiki/operations/setup.md": {
-      "gitHead": "0a704c96efdf692410e1b50261031d20df85c054",
-      "sourceFingerprint": "sha256:4ff2bc8af860b06d581f55100876cd229c565fe179d6f592a7c49ceb143caa6d",
-      "pageVersion": "sha256:7c4024409971ca6b9565b75793cf401160966a7ccfcbc86c04fce0908d7b37fd",
+      "pageVersion": "sha256:cc0da4eed89fee0911566f5c31ecdefee08450c9a18b138b9fba9c407caa599a",
       "completedBy": "openwiki",
-      "completedRunId": "57779b6e-1535-4cf4-ac2e-ac8f063b6359"
+      "completedRunId": "a520e101-5506-40d1-87e3-0fffd6ed1fbc",
+      "gitHead": "8ee9eef96a0e992ced01359bd57707cf5dd4c18c",
+      "sourceFingerprint": "sha256:2003d7e4abf2a0ae7f9094e5805410312e2b84e8901bbdc588d8cfc49fe49b8c"
     },
     "/openwiki/operations/testing-and-release.md": {
-      "gitHead": "0a704c96efdf692410e1b50261031d20df85c054",
-      "sourceFingerprint": "sha256:4ff2bc8af860b06d581f55100876cd229c565fe179d6f592a7c49ceb143caa6d",
-      "pageVersion": "sha256:1b52c32c939c10b2ca8994d1e1e2fa4f5f252c0daa98672c36b171c7051cc156",
+      "pageVersion": "sha256:665c6ec9324375337dce48c83ffe9d6049a548394bf6e8d7d2a46a50b60c9a55",
       "completedBy": "openwiki",
-      "completedRunId": "57779b6e-1535-4cf4-ac2e-ac8f063b6359"
+      "completedRunId": "a520e101-5506-40d1-87e3-0fffd6ed1fbc",
+      "gitHead": "8ee9eef96a0e992ced01359bd57707cf5dd4c18c",
+      "sourceFingerprint": "sha256:2003d7e4abf2a0ae7f9094e5805410312e2b84e8901bbdc588d8cfc49fe49b8c"
     },
     "/openwiki/quickstart.md": {
-      "pageVersion": "sha256:fb965a78ea9661b525f36d20578aec4ad590719131e5b2f3616f0647d87684c9",
+      "pageVersion": "sha256:a1e85418fd6d00153059601bc24f3fa8b297752cd6ae024ac13a5cbc63884bf8",
       "completedBy": "openwiki",
-      "completedRunId": "1fb3c32f-c0e7-40c1-86dc-8417f1d30c77",
-      "gitHead": "bfbb6166705911fc639c28b31c873c4cc9ea1eaa",
-      "sourceFingerprint": "sha256:f10d6fe700393bd5f48964f0a358183688a74e8c866ae476f4fad3cb38fddf41"
+      "completedRunId": "a520e101-5506-40d1-87e3-0fffd6ed1fbc",
+      "gitHead": "8ee9eef96a0e992ced01359bd57707cf5dd4c18c",
+      "sourceFingerprint": "sha256:2003d7e4abf2a0ae7f9094e5805410312e2b84e8901bbdc588d8cfc49fe49b8c"
     },
     "/openwiki/tools/campaign-flows.md": {
       "gitHead": "0a704c96efdf692410e1b50261031d20df85c054",
@@ -72,11 +72,11 @@
       "completedRunId": "57779b6e-1535-4cf4-ac2e-ac8f063b6359"
     },
     "/openwiki/tools/engagement-reporting.md": {
-      "pageVersion": "sha256:ef42f1a228f1a963a7c43961b4a8fa74ceaab832be116750936e889397f06ca3",
+      "pageVersion": "sha256:7ac63d3c5070c26d0795996f8813e597e3ffebfd83ffe133b96fb1987cd3777b",
       "completedBy": "openwiki",
-      "completedRunId": "1fb3c32f-c0e7-40c1-86dc-8417f1d30c77",
-      "gitHead": "bfbb6166705911fc639c28b31c873c4cc9ea1eaa",
-      "sourceFingerprint": "sha256:f10d6fe700393bd5f48964f0a358183688a74e8c866ae476f4fad3cb38fddf41"
+      "completedRunId": "a520e101-5506-40d1-87e3-0fffd6ed1fbc",
+      "gitHead": "8ee9eef96a0e992ced01359bd57707cf5dd4c18c",
+      "sourceFingerprint": "sha256:2003d7e4abf2a0ae7f9094e5805410312e2b84e8901bbdc588d8cfc49fe49b8c"
     },
     "/openwiki/tools/scoring-stages-projects.md": {
       "gitHead": "0a704c96efdf692410e1b50261031d20df85c054",

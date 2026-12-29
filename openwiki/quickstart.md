@@ -5,7 +5,7 @@ description: Orientation for the Mautic MCP plugin and the standalone REST bridg
 tags: [quickstart, overview, navigation]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T18:06:09.183Z
+    at: 2026-12-29T17:23:39.794Z
 sources:
   - id: openwiki-source-30578edcd2199e7ded316a82
     resource: repo://IntellectItMcpBundle.php
