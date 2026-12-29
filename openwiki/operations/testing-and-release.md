@@ -4,8 +4,8 @@ title: Testing, CI and release
 description: The engagement-report check script, functional shell test suites run against a real Mautic 7, the PHP CI and standalone Node CI workflow triggers, and release-please versioning.
 tags: [testing, ci, release, versioning, engagement, standalone]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-15T17:29:21.312Z
+  - by: openwiki/0.11.0
+    at: 2026-12-29T17:23:39.794Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -21,6 +21,10 @@ sources:
     resource: repo://release-please-config.json
   - id: openwiki-source-b1d8a64a957b6d7487311b60
     resource: repo://standalone/package.json
+  - id: openwiki-source-75f1debb919d61121122e40d
+    resource: repo://standalone/server.js
+  - id: openwiki-source-2350d4b0bac9439f80103931
+    resource: repo://standalone/server.test.js
   - id: openwiki-source-f07a8023b36efc1106a6efe7
     resource: repo://tests/engagement.php
   - id: openwiki-source-c278cb26005830daa0ce36b9
@@ -39,7 +43,7 @@ sources:
     resource: repo://tests/functional/run.sh
   - id: openwiki-source-2cb787f648b400dae444db1a
     resource: repo://tests/functional/stateless.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-15T17:29:21.312Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-29T17:23:39.794Z" }
 ---
 
 # Testing, CI and release
@@ -95,7 +99,9 @@ Release PRs get no checks, because release-please opens them with the default to
 
 ## Standalone CI (`.github/workflows/standalone.yml`)
 
-The standalone REST bridge has its own workflow: on pull requests touching `standalone/**` (or the workflow file itself), it runs `npm ci --ignore-scripts` followed by `npm test` (`node --test` over `standalone/server.test.js`) on Node 24 in `ubuntu-24.04`, with a 5 minute timeout and read-only permissions. See [standalone-rest-bridge.md](../integrations/standalone-rest-bridge.md) for what the bridge does.
+The standalone REST bridge has its own workflow: on pull requests touching `standalone/**` (or the workflow file itself), it runs `npm ci --ignore-scripts` followed by `npm test` (`node --test` over `standalone/server.test.js`) on Node 24 in `ubuntu-24.04`, with a 5 minute timeout and read-only permissions. Node 24 matches the package's `engines` floor (`node: ">=24"`), and because `standalone/` has no lockfile, the install is `npm ci --ignore-scripts` rather than a locked install.
+
+The suite starts each test by booting the real app (`createApp` from `server.js`) against an in-test upstream fake on `127.0.0.1`, and it pins the bridge behavior changed by the recent bridge fixes: the per-request timeout signal (`createApp(base, request, timeout)` with a 200 ms per-request limit under which a seven-request comparison of 80 ms replies still succeeds, while a hung request reports `TIMEOUT` naming the OAuth token step, its advice, and progress); failure classification that names the failing target — `(email 2)`, `contacts page offset 20`, `(OAuth token)` — with kind-specific next steps and, for comparison failures, the progress sentence `No partial rows were returned; N of M emails were read successfully` and no partial rows in `structuredContent`; and the shared `toCount()` count parsing, verified with mixed-string counters (`sentCount: '7'`, `readCount: false`) and a collection `total` arriving as `false`, `''`, `0`, `'2'` or with duplicate IDs. All error results are also asserted not to echo upstream body text or credentials. See [standalone-rest-bridge.md](../integrations/standalone-rest-bridge.md) for what the bridge does and owns the failure-classification detail.
 
 ## Releases and version locations
 

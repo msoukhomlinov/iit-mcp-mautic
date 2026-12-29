@@ -5,7 +5,7 @@ description: The read-only reporting subsystem of the IntellectIT MCP bundle —
 tags: [reporting, engagement, email-stats, read-only, attribution, mcp]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T18:06:09.183Z
+    at: 2026-12-29T17:23:39.794Z
 sources:
   - id: openwiki-source-0c9ad46a82f827c23b39e9a1
     resource: repo://docs/engagement.md
@@ -17,15 +17,13 @@ sources:
     resource: repo://Service/McpServerFactory.php
   - id: openwiki-source-75f1debb919d61121122e40d
     resource: repo://standalone/server.js
-  - id: openwiki-source-2350d4b0bac9439f80103931
-    resource: repo://standalone/server.test.js
   - id: openwiki-source-f07a8023b36efc1106a6efe7
     resource: repo://tests/engagement.php
   - id: openwiki-source-2463f7b8d987e6c266e83ab4
     resource: repo://tests/functional/engagement.sh
   - id: openwiki-source-b62789ed0a500ad97db89e1b
     resource: repo://Tools/ReadTools.php
-generated: { by: "openwiki/0.9.0", at: "2026-12-22T18:06:09.183Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-29T17:23:39.794Z" }
 ---
 
 # Engagement reporting
@@ -33,6 +31,8 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-22T18:06:09.183Z" }
 This page covers the two read-only reporting tools of the PHP plugin: `mautic_report_engagement` (implemented by `ReadTools::reportEngagement` backed by `Service\EngagementReport`) and `mautic_get_email_stats` (`ReadTools::getEmailStats`). Both run as `mcp:read` tools registered read-only-annotated in `Service/McpServerFactory::server()`, and both answer only from retained Mautic evidence: `email_stats`, `page_hits`/`page_redirects`, `lead_donotcontact`, and current contact/company/segment membership.
 
 `docs/engagement.md` describes the intent and the interpretation guidance for callers; this page records what `Tools/ReadTools.php` and `Service/EngagementReport.php` actually do.
+
+Adjacent read-only reporting lives outside this page: `Tools/InsightTools.php` provides `mautic_get_campaign_health` and `mautic_get_segment_summary` (documented in [Campaign flows](campaign-flows.md) and [Contacts, segments and companies](contacts-segments-companies.md) respectively) plus `mautic_find_duplicate_contacts`. None of these reads email-engagement evidence — `mautic_get_campaign_health` answers from `campaign_leads`, `campaign_events` and campaign lead event logs, `mautic_get_segment_summary` from segment membership — so they are separate from the windowed email semantics documented here.
 
 ## Permission gating in ReadTools::reportEngagement
 
@@ -123,7 +123,7 @@ The functional test reconciles this tool against the Mautic REST API for the sam
 
 ## Not the same as the standalone bridge's counter comparison
 
-The standalone REST bridge (`standalone/server.js`) exposes `mautic_compare_email_counters`, which only compares 2–6 distinct email IDs' lifetime `sentCount`/`readCount`, preserving the caller's input order, and derives `readsPer100Sent` over the Mautic REST API — no windows, cohorts, unique-people counting or click attribution. Counters missing from the API response are coerced to `null`, and the ratio is `null` when a counter is missing or sends are zero, never an invented number. Any failure — including credential, token and input rejections — names the specific email it was working on (for example `email 2`), discards all partial rows, and appends how many of the requested emails were read before the failure. Windowed engagement analysis exists only in the PHP plugin via `mautic_report_engagement`; a Cortex environment limited to the standalone header cannot invoke it. The timeout budget, response-size cap and full error-code table belong to [Standalone REST Bridge](../integrations/standalone-rest-bridge.md).
+The standalone REST bridge (`standalone/server.js`) exposes `mautic_compare_email_counters`, a lifetime-only comparison of `sentCount`/`readCount` for 2–6 distinct email IDs — no windows, cohorts, unique-people counting or click attribution. Its input validation, ordering, null handling, failure and timeout semantics are owned by [Standalone REST Bridge](../integrations/standalone-rest-bridge.md) and are not restated here. The boundary that matters for this page: windowed engagement analysis exists only in the PHP plugin via `mautic_report_engagement`; a Cortex environment limited to the standalone header cannot invoke it.
 
 ## Tests
 

@@ -4,8 +4,8 @@ title: Setup and configuration
 description: Installing the bundle, the mautic:mcp:setup console command (key generation, redirect hosts, --check), the operator parameters it reports, and the SetupStatus report shared with the mautic_setup_status tool.
 tags: [setup, oauth, operations, cli, configuration]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-15T17:29:21.312Z
+  - by: openwiki/0.11.0
+    at: 2026-12-29T17:23:39.794Z
 sources:
   - id: openwiki-source-333dc11753c2e2523ef6a7fd
     resource: repo://Command/SetupCommand.php
@@ -23,7 +23,7 @@ sources:
     resource: repo://tests/functional/setup.sh
   - id: openwiki-source-d4d4c93f00a08dddbb372734
     resource: repo://Tools/SetupTools.php
-generated: { by: "openwiki/0.9.0", at: "2026-12-15T17:29:21.312Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-29T17:23:39.794Z" }
 ---
 
 # Setup and configuration
